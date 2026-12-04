@@ -31,7 +31,7 @@ public class OnlineSession : MonoBehaviour
     // jugador de navegador, uno de movil y uno de PC caben en la misma partida.
     private static NetworkOptions RedParaTodos() => new NetworkOptions { RelayProtocol = RelayProtocol.WSS };
 
-    [Tooltip("Jugadores maximos por defecto (se puede cambiar al crear la partida)")]
+    [Tooltip("Jugadores máximos por defecto (se puede cambiar al crear la partida)")]
     public int maxPlayers = 4;
 
     // Ajustes elegidos al crear una partida
@@ -85,7 +85,7 @@ public class OnlineSession : MonoBehaviour
         if (_session != null)
         {
             try { await _session.LeaveAsync(); }
-            catch (System.Exception e) { Debug.LogWarning("Al salir de la sesion: " + e.Message); }
+            catch (System.Exception e) { Debug.LogWarning("Al salir de la sesión: " + e.Message); }
 
             UnhookSessionEvents();
             _session = null;
@@ -113,7 +113,7 @@ public class OnlineSession : MonoBehaviour
         }
 
         if (nm.IsListening || nm.IsClient || nm.IsServer)
-            Debug.LogWarning("Netcode sigue activo tras el apagado; la conexion puede fallar.");
+            Debug.LogWarning("Netcode sigue activo tras el apagado; la conexión puede fallar.");
     }
 
     // Las partidas locales (F1/F2) fijan el puerto 7777 en el transporte. Si en el
@@ -147,7 +147,7 @@ public class OnlineSession : MonoBehaviour
             // desarrollo vale el anonimo, para las pruebas)
             if (Cuenta.Obligatoria && !Cuenta.Conectada)
             {
-                Status = "Inicia sesion en la pestana CUENTA para jugar online";
+                Status = "Inicia sesión en la pestaña CUENTA para jugar online";
                 return false;
             }
 
@@ -163,7 +163,7 @@ public class OnlineSession : MonoBehaviour
                 if (error != null) { Status = error; return false; }
                 if (!Licencia.Tiene)
                 {
-                    Status = "Tu cuenta no tiene Posuying: canjea un codigo en la pestana CUENTA";
+                    Status = "Tu cuenta no tiene Posuying: canjea un código en la pestaña CUENTA";
                     return false;
                 }
             }
@@ -226,7 +226,7 @@ public class OnlineSession : MonoBehaviour
 
                 JoinCode = _session.Code;
                 Status = config.isPrivate
-                    ? "Partida privada creada: pasa el codigo a tus companeros"
+                    ? "Partida privada creada: pasa el código a tus compañeros"
                     : "Partida creada y visible en la lista";
             }
             catch (System.Exception e)
@@ -337,7 +337,7 @@ public class OnlineSession : MonoBehaviour
         {
             host.IsLocked = locked;
             Status = locked
-                ? "Partida cerrada: no puede entrar nadie mas"
+                ? "Partida cerrada: no puede entrar nadie más"
                 : "Partida abierta: se puede entrar sobre la marcha";
         }
     }
@@ -348,7 +348,7 @@ public class OnlineSession : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(code))
         {
-            Status = "Escribe el codigo de la partida";
+            Status = "Escribe el código de la partida";
             return;
         }
 
@@ -384,9 +384,9 @@ public class OnlineSession : MonoBehaviour
             {
                 // El caso mas habitual con diferencia
                 Status = "No existe la partida '" + cleanCode + "'.\n" +
-                         "Comprueba el codigo y que el host siga dentro:\n" +
+                         "Comprueba el código y que el host siga dentro:\n" +
                          "la partida se cierra en cuanto el host sale.";
-                Debug.LogWarning("Lobby no encontrado con el codigo: " + cleanCode);
+                Debug.LogWarning("Lobby no encontrado con el código: " + cleanCode);
             }
             catch (System.Exception e)
             {
@@ -456,13 +456,13 @@ public class OnlineSession : MonoBehaviour
     // que ya somos miembros y nos rechazara.
     private void OnRemovedFromSession()
     {
-        Debug.Log("Nos han sacado de la sesion: limpiando estado local.");
+        Debug.Log("Nos han sacado de la sesión: limpiando estado local.");
         ClearSessionState("Te han sacado de la partida");
     }
 
     private void OnSessionDeleted()
     {
-        Debug.Log("La sesion ya no existe: limpiando estado local.");
+        Debug.Log("La sesión ya no existe: limpiando estado local.");
         ClearSessionState("La partida se ha cerrado");
     }
 
@@ -510,7 +510,7 @@ public class OnlineSession : MonoBehaviour
     private void OnHostChanged(string hostId)
     {
         string who = ResolvePlayerName(hostId);
-        Notifications.Show(who + " es ahora el anfitrion");
+        Notifications.Show(who + " es ahora el anfitrión");
     }
 
     // Al cambiar de anfitrion la conexion se rehace: todos salen y vuelven a entrar.
@@ -519,8 +519,8 @@ public class OnlineSession : MonoBehaviour
     {
         IsMigrating = true;
         _migrationStart = Time.time;
-        Status = "Cambiando de anfitrion...";
-        Notifications.Show("Cambiando de anfitrion: reconectando...");
+        Status = "Cambiando de anfitrión...";
+        Notifications.Show("Cambiando de anfitrión: reconectando...");
     }
 
     // ---------- Vigilancia de la conexion ----------
@@ -607,7 +607,7 @@ public class OnlineSession : MonoBehaviour
             try
             {
                 await host.DeleteAsync();
-                Debug.Log("Partida borrada: no quedaba nadie mas dentro.");
+                Debug.Log("Partida borrada: no quedaba nadie más dentro.");
                 return;
             }
             catch (System.Exception e)
@@ -631,7 +631,7 @@ public class OnlineSession : MonoBehaviour
         // Rechazados por el anfitrion (otra version, sin licencia, cuenta repetida...):
         // no tiene sentido esperar a reconectar
         string motivo = nm.DisconnectReason;
-        if (!string.IsNullOrEmpty(motivo) && (motivo.Contains("version") || motivo.StartsWith("No puedes entrar") ||
+        if (!string.IsNullOrEmpty(motivo) && ((motivo.Contains("versión") || motivo.Contains("version")) || motivo.StartsWith("No puedes entrar") ||
                                               motivo.StartsWith("No se pudo comprobar tu licencia") ||
                                               motivo.StartsWith("Has entrado con tu cuenta")))
         {
@@ -659,7 +659,7 @@ public class OnlineSession : MonoBehaviour
         if (_disconnectedAt >= 0f) return;                   // ya estabamos vigilando
 
         _disconnectedAt = Time.time;
-        Status = "Conexion perdida: intentando volver...";
+        Status = "Conexión perdida: intentando volver...";
     }
 
     // El ticket de licencia dura 30 min. Si cambia el anfitrion, todos vuelven a
@@ -701,7 +701,7 @@ public class OnlineSession : MonoBehaviour
                 // OJO: aqui no nos ha echado nadie, solo hemos tardado demasiado.
                 // Si soltamos la sesion sin abandonarla, seguimos apuntados en
                 // ella y no podremos entrar en ninguna otra.
-                AbandonSession("No se pudo reconectar tras el cambio de anfitrion");
+                AbandonSession("No se pudo reconectar tras el cambio de anfitrión");
             }
             return;
         }
@@ -719,11 +719,11 @@ public class OnlineSession : MonoBehaviour
         if (Time.time - _disconnectedAt > ReconnectGrace)
         {
             _disconnectedAt = -1f;
-            Notifications.Show("Se ha perdido la conexion con la partida");
+            Notifications.Show("Se ha perdido la conexión con la partida");
 
             // Igual que en la migracion: nadie nos ha echado, asi que hay que
             // salir de verdad y no limitarse a olvidar la sesion.
-            AbandonSession("Se ha perdido la conexion");
+            AbandonSession("Se ha perdido la conexión");
         }
     }
 
@@ -731,7 +731,7 @@ public class OnlineSession : MonoBehaviour
     {
         // El aviso normal de salida lo da PlayerName al desaparecer su personaje.
         // Aqui solo cubrimos el caso de que se fuera sin llegar a aparecer.
-        Debug.Log("Ha salido de la sesion el jugador " + playerId);
+        Debug.Log("Ha salido de la sesión el jugador " + playerId);
     }
 
     // El id de sesion es el mismo que guarda PersistentPlayerId, asi que

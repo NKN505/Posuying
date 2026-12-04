@@ -323,7 +323,7 @@ public static class Controles
         string s = k.ToString();
         if (s.StartsWith("Alpha")) return s.Substring(5);
         if (s.StartsWith("Keypad")) return "Num " + s.Substring(6);
-        if (s.StartsWith("Mouse")) return "Raton " + (int.Parse(s.Substring(5)) + 1);
+        if (s.StartsWith("Mouse")) return "Ratón " + (int.Parse(s.Substring(5)) + 1);
         return s;
     }
 
@@ -331,7 +331,7 @@ public static class Controles
     public static string Nombre(Accion a)
     {
         Cargar();
-        if (ControlesTactiles.Activos) return "el boton en pantalla";
+        if (ControlesTactiles.Activos) return "el botón en pantalla";
         return UsandoMando ? NombreBoton(_botones[(int)a]) : NombreTecla(_teclas[(int)a]);
     }
 }

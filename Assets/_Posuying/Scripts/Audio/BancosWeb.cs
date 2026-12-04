@@ -28,7 +28,7 @@ public class BancosWeb : MonoBehaviour
     public const string Carpeta = "Audio/GeneratedSoundBanks/Web";
 
     private float _progreso;
-    private string _estado = "Cargando...";
+    private string _estado = "Cargando";
 
     IEnumerator Start()
     {
@@ -95,7 +95,7 @@ public class BancosWeb : MonoBehaviour
             }
 
             _progreso = (float)hechos / archivos.Length;
-            _estado = "Cargando el sonido... " + Mathf.RoundToInt(_progreso * 100f) + " %";
+            _estado = "Preparando el sonido   " + Mathf.RoundToInt(_progreso * 100f) + " %";
             yield return null;
         }
 
@@ -103,24 +103,36 @@ public class BancosWeb : MonoBehaviour
         if (fallos == 0) File.WriteAllText(marca, version);
     }
 
+    // Misma composicion que la pantalla de carga de la pagina y que el menu:
+    // logotipo espaciado, raya de acento, y una linea fina de progreso abajo
     void OnGUI()
     {
         float h = Screen.height, w = Screen.width;
-        GUI.color = new Color(0.055f, 0.067f, 0.078f, 1f);
+        GUI.color = new Color(0.043f, 0.051f, 0.063f, 1f);
         GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture);
 
-        var estilo = new GUIStyle(GUI.skin.label)
+        var logo = new GUIStyle(GUI.skin.label)
         {
-            alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(h / 30f), fontStyle = FontStyle.Bold
+            alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(h / 11f), font = EstiloMenu.Titulos
         };
-        GUI.color = new Color(0.91f, 0.9f, 0.87f, 1f);
-        GUI.Label(new Rect(0, h * 0.42f, w, h * 0.08f), _estado, estilo);
+        GUI.color = EstiloMenu.Texto;
+        GUI.Label(new Rect(0, h * 0.34f, w, h * 0.16f), EstiloMenu.Espaciado("POSUYING"), logo);
 
-        float bw = w * 0.4f, bh = Mathf.Max(4f, h / 120f);
-        Rect barra = new Rect((w - bw) / 2f, h * 0.52f, bw, bh);
-        GUI.color = new Color(1f, 1f, 1f, 0.15f);
+        GUI.color = EstiloMenu.Acento;
+        GUI.DrawTexture(new Rect((w - 64f) / 2f, h * 0.52f, 64f, 3f), Texture2D.whiteTexture);
+
+        var estado = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(Mathf.Max(12f, h / 60f)), font = EstiloMenu.Titulos
+        };
+        GUI.color = EstiloMenu.TextoSuave;
+        GUI.Label(new Rect(0, h * 0.80f, w, h * 0.05f), _estado.ToUpperInvariant(), estado);
+
+        float bw = Mathf.Min(360f, w * 0.6f), bh = 2f;
+        Rect barra = new Rect((w - bw) / 2f, h * 0.86f, bw, bh);
+        GUI.color = new Color(0.25f, 0.25f, 0.27f, 1f);
         GUI.DrawTexture(barra, Texture2D.whiteTexture);
-        GUI.color = new Color(0.78f, 0.17f, 0.13f, 1f);
+        GUI.color = EstiloMenu.AcentoVivo;
         GUI.DrawTexture(new Rect(barra.x, barra.y, barra.width * _progreso, barra.height), Texture2D.whiteTexture);
     }
 }

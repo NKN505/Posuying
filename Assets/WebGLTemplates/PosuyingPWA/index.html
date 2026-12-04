@@ -37,15 +37,19 @@
     <div id="unity-container">
       <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1"></canvas>
       <div id="unity-loading-bar">
-        <div id="titulo">POSUYING</div>
+        <div class="marca">
+          <div id="titulo">POSUYING</div>
+          <div id="raya"></div>
+          <div id="lema">El despertar de la maldición</div>
+        </div>
+        <div id="cargando">Cargando</div>
         <div id="unity-progress-bar-empty">
           <div id="unity-progress-bar-full"></div>
         </div>
-        <div id="cargando">Cargando...</div>
       </div>
       <div id="unity-warning"> </div>
       <!-- En vertical se pide girar el movil: el juego es horizontal -->
-      <div id="gira">Gira el movil para jugar</div>
+      <div id="gira">Gira el móvil para jugar</div>
     </div>
     <script>
       // Guarda la app para poder abrirla rapido y sin volver a descargarla entera

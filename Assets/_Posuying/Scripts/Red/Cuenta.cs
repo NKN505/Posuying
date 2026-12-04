@@ -68,7 +68,7 @@ public static class Cuenta
     /// <summary>Entra con usuario y contrasena. Devuelve null si todo bien, o el error para el jugador.</summary>
     public static async Task<string> Entrar(string perfil, string usuario, string contrasena)
     {
-        string error = ValidarUsuario(usuario) ?? (string.IsNullOrEmpty(contrasena) ? "Escribe la contrasena." : null);
+        string error = ValidarUsuario(usuario) ?? (string.IsNullOrEmpty(contrasena) ? "Escribe la contraseña." : null);
         if (error != null) return error;
 
         try
@@ -126,7 +126,7 @@ public static class Cuenta
     {
         u = (u ?? "").Trim();
         if (u.Length < 3 || u.Length > 20) return "El usuario debe tener entre 3 y 20 caracteres.";
-        if (!Regex.IsMatch(u, @"^[A-Za-z0-9.\-@_]+$")) return "El usuario solo admite letras sin tilde, numeros y . - @ _";
+        if (!Regex.IsMatch(u, @"^[A-Za-z0-9.\-@_]+$")) return "El usuario solo admite letras sin tilde, números y . - @ _";
         return null;
     }
 
@@ -134,10 +134,10 @@ public static class Cuenta
     public static string ValidarContrasena(string c)
     {
         c = c ?? "";
-        if (c.Length < 8 || c.Length > 30) return "La contrasena debe tener entre 8 y 30 caracteres.";
+        if (c.Length < 8 || c.Length > 30) return "La contraseña debe tener entre 8 y 30 caracteres.";
         if (!Regex.IsMatch(c, "[A-Z]") || !Regex.IsMatch(c, "[a-z]") || !Regex.IsMatch(c, "[0-9]") ||
             !Regex.IsMatch(c, "[^A-Za-z0-9]"))
-            return "La contrasena necesita una mayuscula, una minuscula, un numero y un simbolo.";
+            return "La contraseña necesita una mayúscula, una minúscula, un número y un símbolo.";
         return null;
     }
 
@@ -146,13 +146,13 @@ public static class Cuenta
         string m = e.Message ?? "";
         Debug.LogWarning("[Cuenta] " + e);
         if (m.Contains("WRONG_USERNAME_PASSWORD") || m.Contains("Invalid username or password"))
-            return "Usuario o contrasena incorrectos.";
+            return "Usuario o contraseña incorrectos.";
         if (m.Contains("USERNAME_PASSWORD_INVALID") || m.Contains("already exists") || m.Contains("ENTITY_EXISTS"))
             return "Ese usuario ya existe. Elige otro o entra con el tuyo.";
         if (m.Contains("not enabled") || m.Contains("PROVIDER") || m.Contains("Forbidden"))
-            return "El inicio de sesion con usuario no esta activado en el proyecto de Unity Cloud.";
+            return "El inicio de sesión con usuario no está activado en el proyecto de Unity Cloud.";
         if (m.Contains("network") || m.Contains("Network") || m.Contains("Cannot connect"))
-            return "Sin conexion con Unity. Revisa tu conexion a internet.";
+            return "Sin conexión con Unity. Revisa tu conexión a internet.";
         return "No se pudo: " + m;
     }
 }
