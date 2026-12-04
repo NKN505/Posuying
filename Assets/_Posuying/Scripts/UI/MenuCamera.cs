@@ -13,6 +13,8 @@ public class MenuCamera : MonoBehaviour
     {
         _cam = GetComponent<Camera>();
         _listener = GetComponent<AudioListener>();
+        // El fondo vivo del menu: recorre el mapa mientras esta camara esta encendida
+        if (GetComponent<FondoMenu>() == null) gameObject.AddComponent<FondoMenu>();
     }
 
     // En Start y no en Awake: el motor de Wwise se inicia en el Awake de

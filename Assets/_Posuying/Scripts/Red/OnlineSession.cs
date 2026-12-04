@@ -17,9 +17,21 @@ public class OnlineSession : MonoBehaviour
     // Todas las partidas del juego comparten este tipo. Es lo que permite
     // encontrarlas al listar: por defecto el SDK pone un GUID aleatorio y
     // entonces ninguna partida veria a las demas.
-    public const string SessionType = "posuying";
+    //
+    // OJO: el tipo NO filtra la lista de partidas (el SDK no lo usa al buscar). Para
+    // que solo salgan las de tu MISMA version, cada partida lleva la version en una
+    // propiedad publica indexada (PropiedadVersion) y la busqueda filtra por ella.
+    public static string SessionType => "posuying-" + Plataforma.Version;
 
-    [Tooltip("Jugadores maximos por defecto (se puede cambiar al crear la partida)")]
+    private const string PropiedadVersion = "version";
+
+    // Todos, en cualquier plataforma, hablan con el Relay por WebSocket seguro.
+    // El navegador SOLO puede usar ese; si los de PC o movil usaran otro (DTLS,
+    // el de por defecto), mezclar los dos en una partida da problemas. Asi un
+    // jugador de navegador, uno de movil y uno de PC caben en la misma partida.
+    private static NetworkOptions RedParaTodos() => new NetworkOptions { RelayProtocol = RelayProtocol.WSS };
+
+    [Tooltip("Jugadores máximos por defecto (se puede cambiar al crear la partida)")]
     public int maxPlayers = 4;
 
     // Ajustes elegidos al crear una partida
@@ -73,7 +85,7 @@ public class OnlineSession : MonoBehaviour
         if (_session != null)
         {
             try { await _session.LeaveAsync(); }
-            catch (System.Exception e) { Debug.LogWarning("Al salir de la sesion: " + e.Message); }
+            catch (System.Exception e) { Debug.LogWarning("Al salir de la sesión: " + e.Message); }
 
             UnhookSessionEvents();
             _session = null;
@@ -101,7 +113,7 @@ public class OnlineSession : MonoBehaviour
         }
 
         if (nm.IsListening || nm.IsClient || nm.IsServer)
-            Debug.LogWarning("Netcode sigue activo tras el apagado; la conexion puede fallar.");
+            Debug.LogWarning("Netcode sigue activo tras el apagado; la conexión puede fallar.");
     }
 
     // Las partidas locales (F1/F2) fijan el puerto 7777 en el transporte. Si en el
@@ -117,6 +129,7 @@ public class OnlineSession : MonoBehaviour
         if (transport == null) return;
 
         transport.SetConnectionData("0.0.0.0", 0);
+        transport.UseWebSockets = true;   // ver RedParaTodos
     }
 
     // Unity exige identificarse antes de usar Relay (basta con un login anonimo)
@@ -124,21 +137,39 @@ public class OnlineSession : MonoBehaviour
     {
         try
         {
-            if (UnityServices.State != ServicesInitializationState.Initialized)
-                await UnityServices.InitializeAsync();
+            // El perfil define QUIEN eres para Unity. Sin esto, el editor y la
+            // build del mismo PC comparten identidad y no puedes unirte a tu
+            // propia partida ("ya estas conectado"). Si hay una sesion guardada
+            // en este dispositivo, se entra en esa cuenta.
+            await Cuenta.Preparar(ResolveProfileName());
+
+            // Para jugar online hace falta cuenta (en el editor y en builds de
+            // desarrollo vale el anonimo, para las pruebas)
+            if (Cuenta.Obligatoria && !Cuenta.Conectada)
+            {
+                Status = "Inicia sesión en la pestaña CUENTA para jugar online";
+                return false;
+            }
 
             if (!AuthenticationService.Instance.IsSignedIn)
-            {
-                // El perfil define QUIEN eres para Unity. Sin esto, el editor y la
-                // build del mismo PC comparten identidad y no puedes unirte a tu
-                // propia partida ("ya estas conectado").
-                string profile = ResolveProfileName();
-                if (!string.IsNullOrEmpty(profile))
-                    AuthenticationService.Instance.SwitchProfile(profile);
-
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
-                CurrentProfile = AuthenticationService.Instance.Profile;
+            CurrentProfile = AuthenticationService.Instance.Profile;
+
+            // Licencia: sin el juego en la cuenta no se crea ni se une a partidas
+            // (en el editor y builds de desarrollo no hace falta, para las pruebas)
+            if (Licencia.Obligatoria)
+            {
+                string error = await Licencia.Comprobar();
+                if (error != null) { Status = error; return false; }
+                if (!Licencia.Tiene)
+                {
+                    Status = "Tu cuenta no tiene Posuying: canjea un código en la pestaña CUENTA";
+                    return false;
+                }
             }
+
+            // El ticket viaja con la peticion de conexion: el anfitrion lo comprueba
+            SalaEspera.PrepararDatosConexion(Licencia.Obligatoria ? await Licencia.TicketVigente() : "");
 
             return true;
         }
@@ -178,12 +209,16 @@ public class OnlineSession : MonoBehaviour
                     IsPrivate = config.isPrivate,
                     Type = SessionType
                 };
+                // Indice de texto 3: el SDK se reserva el 1 y el 2
+                options.SessionProperties[PropiedadVersion] = new SessionProperty(
+                    Plataforma.VersionRed, VisibilityPropertyOptions.Public, PropertyIndex.String3);
 
                 if (!string.IsNullOrWhiteSpace(config.password))
                     options.Password = config.password.Trim();
 
                 options = options
                     .WithRelayNetwork()
+                    .WithNetworkOptions(RedParaTodos())
                     .WithHostMigration(new WorldMigrationHandler());
 
                 _session = await MultiplayerService.Instance.CreateSessionAsync(options);
@@ -191,7 +226,7 @@ public class OnlineSession : MonoBehaviour
 
                 JoinCode = _session.Code;
                 Status = config.isPrivate
-                    ? "Partida privada creada: pasa el codigo a tus companeros"
+                    ? "Partida privada creada: pasa el código a tus compañeros"
                     : "Partida creada y visible en la lista";
             }
             catch (System.Exception e)
@@ -232,6 +267,7 @@ public class OnlineSession : MonoBehaviour
             try
             {
                 var query = new QuerySessionsOptions { Count = 25 };
+                query.FilterOptions.Add(new FilterOption(FilterField.StringIndex3, Plataforma.VersionRed, FilterOperation.Equal));
                 QuerySessionsResults results = await MultiplayerService.Instance
                     .QuerySessionsAsync(query);
 
@@ -269,6 +305,7 @@ public class OnlineSession : MonoBehaviour
                 await SessionCleanup.PurgeGhostSessionsAsync();
 
                 var joinOptions = new JoinSessionOptions()
+                    .WithNetworkOptions(RedParaTodos())
                     .WithHostMigration(new WorldMigrationHandler());
 
                 if (!string.IsNullOrWhiteSpace(password))
@@ -300,7 +337,7 @@ public class OnlineSession : MonoBehaviour
         {
             host.IsLocked = locked;
             Status = locked
-                ? "Partida cerrada: no puede entrar nadie mas"
+                ? "Partida cerrada: no puede entrar nadie más"
                 : "Partida abierta: se puede entrar sobre la marcha";
         }
     }
@@ -311,7 +348,7 @@ public class OnlineSession : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(code))
         {
-            Status = "Escribe el codigo de la partida";
+            Status = "Escribe el código de la partida";
             return;
         }
 
@@ -333,6 +370,7 @@ public class OnlineSession : MonoBehaviour
 
                 // Tambien aqui: cualquiera de los dos puede acabar siendo el host
                 var joinOptions = new JoinSessionOptions()
+                    .WithNetworkOptions(RedParaTodos())
                     .WithHostMigration(new WorldMigrationHandler());
 
                 _session = await MultiplayerService.Instance
@@ -346,9 +384,9 @@ public class OnlineSession : MonoBehaviour
             {
                 // El caso mas habitual con diferencia
                 Status = "No existe la partida '" + cleanCode + "'.\n" +
-                         "Comprueba el codigo y que el host siga dentro:\n" +
+                         "Comprueba el código y que el host siga dentro:\n" +
                          "la partida se cierra en cuanto el host sale.";
-                Debug.LogWarning("Lobby no encontrado con el codigo: " + cleanCode);
+                Debug.LogWarning("Lobby no encontrado con el código: " + cleanCode);
             }
             catch (System.Exception e)
             {
@@ -359,10 +397,14 @@ public class OnlineSession : MonoBehaviour
         Busy = false;
     }
 
-    public async void LeaveOnlineGame()
+    public void LeaveOnlineGame()
     {
         if (_session == null) return;
+        Salir("Desconectado");
+    }
 
+    private async void Salir(string estadoFinal)
+    {
         _leavingOnPurpose = true;   // que no lo confunda con una caida
         UnhookSessionEvents();
 
@@ -376,7 +418,7 @@ public class OnlineSession : MonoBehaviour
         JoinCode = "";
         IsMigrating = false;
         _disconnectedAt = -1f;
-        Status = "Desconectado";
+        Status = estadoFinal;
 
         // El SDK ya apaga Netcode al dejar la sesion. Hacerlo tambien nosotros
         // es justo lo que rompia la siguiente conexion.
@@ -414,13 +456,13 @@ public class OnlineSession : MonoBehaviour
     // que ya somos miembros y nos rechazara.
     private void OnRemovedFromSession()
     {
-        Debug.Log("Nos han sacado de la sesion: limpiando estado local.");
+        Debug.Log("Nos han sacado de la sesión: limpiando estado local.");
         ClearSessionState("Te han sacado de la partida");
     }
 
     private void OnSessionDeleted()
     {
-        Debug.Log("La sesion ya no existe: limpiando estado local.");
+        Debug.Log("La sesión ya no existe: limpiando estado local.");
         ClearSessionState("La partida se ha cerrado");
     }
 
@@ -468,7 +510,7 @@ public class OnlineSession : MonoBehaviour
     private void OnHostChanged(string hostId)
     {
         string who = ResolvePlayerName(hostId);
-        Notifications.Show(who + " es ahora el anfitrion");
+        Notifications.Show(who + " es ahora el anfitrión");
     }
 
     // Al cambiar de anfitrion la conexion se rehace: todos salen y vuelven a entrar.
@@ -477,8 +519,8 @@ public class OnlineSession : MonoBehaviour
     {
         IsMigrating = true;
         _migrationStart = Time.time;
-        Status = "Cambiando de anfitrion...";
-        Notifications.Show("Cambiando de anfitrion: reconectando...");
+        Status = "Cambiando de anfitrión...";
+        Notifications.Show("Cambiando de anfitrión: reconectando...");
     }
 
     // ---------- Vigilancia de la conexion ----------
@@ -565,7 +607,7 @@ public class OnlineSession : MonoBehaviour
             try
             {
                 await host.DeleteAsync();
-                Debug.Log("Partida borrada: no quedaba nadie mas dentro.");
+                Debug.Log("Partida borrada: no quedaba nadie más dentro.");
                 return;
             }
             catch (System.Exception e)
@@ -586,7 +628,27 @@ public class OnlineSession : MonoBehaviour
         // Si seguimos dentro es que se fue OTRO jugador: no es asunto nuestro
         if (nm.IsServer || nm.IsConnectedClient) return;
 
+        // Rechazados por el anfitrion (otra version, sin licencia, cuenta repetida...):
+        // no tiene sentido esperar a reconectar
+        string motivo = nm.DisconnectReason;
+        if (!string.IsNullOrEmpty(motivo) && ((motivo.Contains("versión") || motivo.Contains("version")) || motivo.StartsWith("No puedes entrar") ||
+                                              motivo.StartsWith("No se pudo comprobar tu licencia") ||
+                                              motivo.StartsWith("Has entrado con tu cuenta")))
+        {
+            Notifications.Show(motivo);
+            SalirConMotivo(motivo);
+            return;
+        }
+
         BeginReconnectWatch();
+    }
+
+    // Sale de la partida dejando el motivo a la vista (con LeaveOnlineGame a secas,
+    // el "Desconectado" del final borraba al instante el motivo del rechazo)
+    private void SalirConMotivo(string motivo)
+    {
+        Status = motivo;
+        if (_session != null) Salir(motivo);
     }
 
     private void OnTransportFailure() => BeginReconnectWatch();
@@ -597,11 +659,28 @@ public class OnlineSession : MonoBehaviour
         if (_disconnectedAt >= 0f) return;                   // ya estabamos vigilando
 
         _disconnectedAt = Time.time;
-        Status = "Conexion perdida: intentando volver...";
+        Status = "Conexión perdida: intentando volver...";
+    }
+
+    // El ticket de licencia dura 30 min. Si cambia el anfitrion, todos vuelven a
+    // pedir entrar con el ticket guardado: se mira cada minuto (sin llamar al servidor)
+    // y se renueva cuando le quedan menos de 6, para que siempre valga.
+    private float _proximoTicket;
+
+    private async void RenovarTicket()
+    {
+        try { SalaEspera.PrepararDatosConexion(await Licencia.TicketVigente()); }
+        catch (System.Exception e) { Debug.LogWarning("[Licencia] " + e.Message); }
     }
 
     void Update()
     {
+        if (_session != null && Licencia.Obligatoria && Licencia.Tiene && Time.unscaledTime > _proximoTicket)
+        {
+            _proximoTicket = Time.unscaledTime + 60f;
+            RenovarTicket();
+        }
+
         var nm = NetworkManager.Singleton;
         bool backInGame = nm != null && (nm.IsConnectedClient || (nm.IsServer && nm.IsListening));
 
@@ -622,7 +701,7 @@ public class OnlineSession : MonoBehaviour
                 // OJO: aqui no nos ha echado nadie, solo hemos tardado demasiado.
                 // Si soltamos la sesion sin abandonarla, seguimos apuntados en
                 // ella y no podremos entrar en ninguna otra.
-                AbandonSession("No se pudo reconectar tras el cambio de anfitrion");
+                AbandonSession("No se pudo reconectar tras el cambio de anfitrión");
             }
             return;
         }
@@ -640,11 +719,11 @@ public class OnlineSession : MonoBehaviour
         if (Time.time - _disconnectedAt > ReconnectGrace)
         {
             _disconnectedAt = -1f;
-            Notifications.Show("Se ha perdido la conexion con la partida");
+            Notifications.Show("Se ha perdido la conexión con la partida");
 
             // Igual que en la migracion: nadie nos ha echado, asi que hay que
             // salir de verdad y no limitarse a olvidar la sesion.
-            AbandonSession("Se ha perdido la conexion");
+            AbandonSession("Se ha perdido la conexión");
         }
     }
 
@@ -652,7 +731,7 @@ public class OnlineSession : MonoBehaviour
     {
         // El aviso normal de salida lo da PlayerName al desaparecer su personaje.
         // Aqui solo cubrimos el caso de que se fuera sin llegar a aparecer.
-        Debug.Log("Ha salido de la sesion el jugador " + playerId);
+        Debug.Log("Ha salido de la sesión el jugador " + playerId);
     }
 
     // El id de sesion es el mismo que guarda PersistentPlayerId, asi que
@@ -678,7 +757,7 @@ public class OnlineSession : MonoBehaviour
     //   1) argumento de arranque  -profile <nombre>   (para lanzar 2 builds a la vez)
     //   2) el campo del Inspector
     //   3) automatico: el editor y la build usan perfiles distintos
-    private string ResolveProfileName()
+    public string ResolveProfileName()
     {
         string[] args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i < args.Length - 1; i++)

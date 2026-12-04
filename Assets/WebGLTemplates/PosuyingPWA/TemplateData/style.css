@@ -1,0 +1,51 @@
+/* Pagina del juego: todo el espacio para el juego, sin seleccionar texto,
+   sin rebotes ni zoom al tocar (para jugar con los dedos) */
+html, body {
+  padding: 0; margin: 0; width: 100%; height: 100%; overflow: hidden;
+  background: #0E1114; color: #E9E6DF;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#unity-container { position: fixed; inset: 0; }
+#unity-canvas { width: 100%; height: 100%; display: block; background: #0E1114; touch-action: none; }
+
+/* Pantalla de carga con la misma identidad que el menu del juego */
+@font-face { font-family: "Oswald"; src: url("Oswald-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+#unity-loading-bar {
+  position: absolute; inset: 0; display: none;
+  background: radial-gradient(ellipse at 50% 45%, #141820 0%, #0B0D10 70%);
+}
+#unity-loading-bar .marca { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); text-align: center; width: 90%; }
+#titulo {
+  font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 700;
+  font-size: clamp(42px, 8vw, 92px); letter-spacing: 0.42em; padding-left: 0.42em;
+  color: #EDE8E0; line-height: 1;
+}
+#lema { margin-top: 18px; font-style: italic; font-size: 17px; color: rgba(237, 232, 224, 0.55); }
+#raya { width: 64px; height: 3px; background: #A3271C; margin: 22px auto 0; }
+#unity-progress-bar-empty {
+  position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%);
+  width: min(360px, 60vw); height: 2px; background: rgba(237, 232, 224, 0.12);
+}
+#unity-progress-bar-full { width: 0%; height: 2px; background: #C8352A; transition: width 0.25s ease-out; }
+#cargando {
+  position: absolute; left: 50%; bottom: calc(14% + 16px); transform: translateX(-50%);
+  font-family: "Oswald", "Arial Narrow", sans-serif; font-size: 13px; letter-spacing: 0.24em;
+  color: rgba(237, 232, 224, 0.5); text-transform: uppercase;
+}
+
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); padding: 0; display: none }
+
+/* En vertical: aviso de girar el movil por encima del juego */
+#gira {
+  display: none; position: absolute; inset: 0; z-index: 10;
+  background: #0E1114; color: #E9E6DF;
+  align-items: center; justify-content: center; text-align: center;
+  font-size: 22px; padding: 24px;
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  #gira { display: flex; }
+}

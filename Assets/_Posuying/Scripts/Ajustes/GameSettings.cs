@@ -19,6 +19,8 @@ public static class GameSettings
     private const string KeyShadowDistance = "opt_shadow_dist";
     private const string KeyRenderScale = "opt_render_scale";
     private const string KeyShowFps = "opt_show_fps";
+    private const string KeyFogQuality = "opt_fog_quality";
+    private const string KeyFogDensity = "opt_fog_density";
     private const string KeySensitivity = "opt_sensitivity";
     private const string KeyInvertY = "opt_invert_y";
     private const string KeyFov = "opt_fov";
@@ -29,11 +31,7 @@ public static class GameSettings
     private const string KeyNpcCount = "opt_npc_count";
     private const string KeyMinimap = "opt_minimap";
     private const string KeyMinimapRange = "opt_minimap_range";
-    private const string KeyChatKey = "opt_key_chat";
-    private const string KeyVoiceKey = "opt_key_voice";
-    private const string KeyPingKey = "opt_key_ping";
-    private const string KeyDropKey = "opt_key_drop";
-    private const string KeyUseKey = "opt_key_use";
+    private const string KeyTips = "opt_tips";
     private const string KeyVoiceOn = "opt_voice_on";
     private const string KeyVoiceVol = "opt_vol_voice";
     private const string KeyMic = "opt_mic";
@@ -50,6 +48,15 @@ public static class GameSettings
     public static float ShadowDistance = 50f;
     public static float RenderScale = 1f;
     public static bool ShowFps = false;
+
+    // Bruma (ver Bruma.cs). Calidad: 0 = sin volumen (solo la niebla de fondo),
+    // 1 = baja, 2 = media, 3 = alta. Densidad: 0 = ligera, 1 = normal, 2 = espesa.
+    public static int FogQuality = 2;
+    public static int FogDensity = 1;
+    public static readonly string[] FogQualityNames = { "Sin volumen", "Baja", "Media", "Alta" };
+    public static readonly string[] FogDensityNames = { "Ligera", "Normal", "Espesa" };
+    /// <summary>Por cuanto se multiplica la distancia a la que se ve, segun la densidad elegida.</summary>
+    public static float FogVisibilityFactor => FogDensity <= 0 ? 1.35f : FogDensity == 1 ? 1f : 0.75f;
 
     public static float MouseSensitivity = 1f;
     public const float MinSensitivity = 0.05f;
@@ -71,14 +78,18 @@ public static class GameSettings
     public static bool MinimapEnabled = true;
     public static float MinimapRange = 40f;
 
-    // Teclas configurables (Opciones > Controles)
-    public static KeyCode ChatKey = KeyCode.T;
-    public static KeyCode VoiceKey = KeyCode.V;   // pulsar para hablar
-    public static KeyCode PingKey = KeyCode.Q;    // marcar lo que miras para el equipo
-    public static KeyCode DropKey = KeyCode.G;    // soltar el objeto elegido (o la bomba)
+    // Las teclas y los botones del mando estan en Controles (Opciones > Controles).
+    // Estos atajos se conservan para el codigo que ya los usaba.
+    public static KeyCode ChatKey => Controles.Tecla(Accion.Chat);
+    public static KeyCode VoiceKey => Controles.Tecla(Accion.Voz);
+    public static KeyCode PingKey => Controles.Tecla(Accion.Marcar);
+    public static KeyCode DropKey => Controles.Tecla(Accion.Soltar);
+    public static KeyCode UseKey => Controles.Tecla(Accion.Usar);
+    public static KeyCode MeleeKey => Controles.Tecla(Accion.Golpe);
     // Usar el objeto elegido. Antes era la F, la misma tecla que la linterna:
     // curarse la encendia o la apagaba.
-    public static KeyCode UseKey = KeyCode.X;
+    // Consejos de controles al empezar cada partida
+    public static bool ShowTips = true;
 
     // Chat de voz: cada jugador decide si lo usa y a que volumen oye a los demas
     public static bool VoiceEnabled = true;
@@ -106,10 +117,13 @@ public static class GameSettings
         if (_loaded) return;
 
         TargetFps = PlayerPrefs.GetInt(KeyFps, -1);   // -1 = VSync
-        QualityLevel = PlayerPrefs.GetInt(KeyQuality, QualitySettings.GetQualityLevel());
+        // La primera vez, en movil y navegador se empieza con graficos bajos
+        QualityLevel = PlayerPrefs.GetInt(KeyQuality, Plataforma.CalidadPorDefecto());
         ShadowDistance = PlayerPrefs.GetFloat(KeyShadowDistance, 50f);
         RenderScale = PlayerPrefs.GetFloat(KeyRenderScale, 1f);
         ShowFps = PlayerPrefs.GetInt(KeyShowFps, 0) == 1;
+        FogQuality = Mathf.Clamp(PlayerPrefs.GetInt(KeyFogQuality, Plataforma.BrumaPorDefecto), 0, 3);
+        FogDensity = Mathf.Clamp(PlayerPrefs.GetInt(KeyFogDensity, 1), 0, 2);
 
         MouseSensitivity = PlayerPrefs.GetFloat(KeySensitivity, 1f);
         InvertY = PlayerPrefs.GetInt(KeyInvertY, 0) == 1;
@@ -125,11 +139,7 @@ public static class GameSettings
         MinimapEnabled = PlayerPrefs.GetInt(KeyMinimap, 1) == 1;
         MinimapRange = PlayerPrefs.GetFloat(KeyMinimapRange, 40f);
 
-        ChatKey = (KeyCode)PlayerPrefs.GetInt(KeyChatKey, (int)KeyCode.T);
-        VoiceKey = (KeyCode)PlayerPrefs.GetInt(KeyVoiceKey, (int)KeyCode.V);
-        PingKey = (KeyCode)PlayerPrefs.GetInt(KeyPingKey, (int)KeyCode.Q);
-        DropKey = (KeyCode)PlayerPrefs.GetInt(KeyDropKey, (int)KeyCode.G);
-        UseKey = (KeyCode)PlayerPrefs.GetInt(KeyUseKey, (int)KeyCode.X);
+        ShowTips = PlayerPrefs.GetInt(KeyTips, 1) == 1;
         VoiceEnabled = PlayerPrefs.GetInt(KeyVoiceOn, 1) == 1;
         VoiceVolume = PlayerPrefs.GetFloat(KeyVoiceVol, 1f);
         MicDevice = PlayerPrefs.GetString(KeyMic, "");
@@ -144,6 +154,8 @@ public static class GameSettings
         PlayerPrefs.SetFloat(KeyShadowDistance, ShadowDistance);
         PlayerPrefs.SetFloat(KeyRenderScale, RenderScale);
         PlayerPrefs.SetInt(KeyShowFps, ShowFps ? 1 : 0);
+        PlayerPrefs.SetInt(KeyFogQuality, FogQuality);
+        PlayerPrefs.SetInt(KeyFogDensity, FogDensity);
 
         PlayerPrefs.SetFloat(KeySensitivity, MouseSensitivity);
         PlayerPrefs.SetInt(KeyInvertY, InvertY ? 1 : 0);
@@ -159,11 +171,7 @@ public static class GameSettings
         PlayerPrefs.SetInt(KeyMinimap, MinimapEnabled ? 1 : 0);
         PlayerPrefs.SetFloat(KeyMinimapRange, MinimapRange);
 
-        PlayerPrefs.SetInt(KeyChatKey, (int)ChatKey);
-        PlayerPrefs.SetInt(KeyVoiceKey, (int)VoiceKey);
-        PlayerPrefs.SetInt(KeyPingKey, (int)PingKey);
-        PlayerPrefs.SetInt(KeyDropKey, (int)DropKey);
-        PlayerPrefs.SetInt(KeyUseKey, (int)UseKey);
+        PlayerPrefs.SetInt(KeyTips, ShowTips ? 1 : 0);
         PlayerPrefs.SetInt(KeyVoiceOn, VoiceEnabled ? 1 : 0);
         PlayerPrefs.SetFloat(KeyVoiceVol, VoiceVolume);
         PlayerPrefs.SetString(KeyMic, MicDevice);
@@ -202,7 +210,7 @@ public static class GameSettings
     // La lista da la vuelta y empieza por "predeterminado del sistema".
     public static void StepMic(int direction)
     {
-        string[] devices = Microphone.devices;
+        string[] devices = Microfonos;
         int index = System.Array.IndexOf(devices, MicDevice);   // -1 = predeterminado
         int count = devices.Length + 1;
         int next = ((index + 1 + direction) % count + count) % count - 1;
@@ -216,33 +224,30 @@ public static class GameSettings
     // mientras tanto se usa el predeterminado.
     public static string MicLabel()
     {
-        if (Microphone.devices.Length == 0) return "No hay microfonos";
+        if (!Plataforma.HayChatDeVoz) return "No disponible en " + Plataforma.Nombre;
+        if (Microfonos.Length == 0) return "No hay microfonos";
         if (string.IsNullOrEmpty(MicDevice)) return "Predeterminado del sistema";
-        if (System.Array.IndexOf(Microphone.devices, MicDevice) < 0) return MicDevice + " (desconectado)";
+        if (System.Array.IndexOf(Microfonos, MicDevice) < 0) return MicDevice + " (desconectado)";
         return MicDevice;
     }
+
+    // El navegador no tiene la clase Microphone de Unity
+    private static string[] Microfonos =>
+#if UNITY_WEBGL && !UNITY_EDITOR
+        new string[0];
+#else
+        Microphone.devices;
+#endif
 
     // Las teclas se guardan en cuanto se eligen, sin pasar por APLICAR
     public static void SaveKeys()
     {
-        PlayerPrefs.SetInt(KeyChatKey, (int)ChatKey);
-        PlayerPrefs.SetInt(KeyVoiceKey, (int)VoiceKey);
-        PlayerPrefs.SetInt(KeyPingKey, (int)PingKey);
-        PlayerPrefs.SetInt(KeyDropKey, (int)DropKey);
-        PlayerPrefs.SetInt(KeyUseKey, (int)UseKey);
+        PlayerPrefs.SetInt(KeyTips, ShowTips ? 1 : 0);
         PlayerPrefs.Save();
     }
 
     // Nombre legible de una tecla para la interfaz
-    public static string KeyLabel(KeyCode key)
-    {
-        string s = key.ToString();
-        if (s.StartsWith("Alpha")) return s.Substring(5);
-        if (s.StartsWith("Keypad")) return "Num " + s.Substring(6);
-        if (s == "Mouse2") return "Raton central";
-        if (s.StartsWith("Mouse")) return "Raton " + (int.Parse(s.Substring(5)) + 1);
-        return s;
-    }
+    public static string KeyLabel(KeyCode key) => Controles.NombreTecla(key);
 
     // Guarda y aplica de golpe (lo llama el boton APLICAR del menu)
     public static void SaveAndApply()
@@ -309,6 +314,7 @@ public static class GameSettings
 
     private static void ApplySavedResolution()
     {
+        if (!Plataforma.EligeResolucion) return;     // movil y navegador: la pantalla la decide el sistema
         if (!PlayerPrefs.HasKey(KeyWidth)) return;   // primera vez: se deja lo del build
 
         Screen.SetResolution(
@@ -319,6 +325,7 @@ public static class GameSettings
 
     public static void ApplyResolution(Vector2Int resolution, bool fullscreen)
     {
+        if (!Plataforma.EligeResolucion) return;
         PlayerPrefs.SetInt(KeyWidth, resolution.x);
         PlayerPrefs.SetInt(KeyHeight, resolution.y);
         PlayerPrefs.SetInt(KeyFullscreen, fullscreen ? 1 : 0);
@@ -348,7 +355,7 @@ public static class GameSettings
     public static string FpsLabel(int fps)
     {
         if (fps == -1) return "VSync (monitor)";
-        if (fps <= 0) return "Sin limite";
+        if (fps <= 0) return "Sin límite";
         return fps + " FPS";
     }
     public static string OnOff(bool value) => value ? "Activado" : "Desactivado";
