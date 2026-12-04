@@ -355,7 +355,7 @@ public static class GameSettings
     public static string FpsLabel(int fps)
     {
         if (fps == -1) return "VSync (monitor)";
-        if (fps <= 0) return "Sin limite";
+        if (fps <= 0) return "Sin límite";
         return fps + " FPS";
     }
     public static string OnOff(bool value) => value ? "Activado" : "Desactivado";

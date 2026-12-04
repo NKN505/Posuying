@@ -24,16 +24,16 @@ public class SalaEspera : NetworkBehaviour
 
     [Header("Donde se colocan los jugadores")]
     [Tooltip("Centro de la fila; su 'adelante' (flecha azul) es hacia donde miran, que es " +
-             "donde se pone la camara. Vacio = se elige solo, junto a los puntos de aparicion.")]
+             "donde se pone la cámara. Vacio = se elige solo, junto a los puntos de aparicion.")]
     public Transform punto;
     [Tooltip("Separacion entre jugadores en la fila (metros)")]
     public float separacion = 1.15f;
 
-    [Header("Camara")]
+    [Header("Cámara")]
     public float distanciaCamara = 5.4f;
     public float alturaCamara = 1.35f;
     public float campoDeVision = 38f;
-    [Tooltip("A que altura del jugador apunta la camara. Mas alto = los personajes quedan mas abajo en pantalla")]
+    [Tooltip("A que altura del jugador apunta la cámara. Más alto = los personajes quedan más abajo en pantalla")]
     public float alturaMirada = 1.45f;
 
     [Header("Luz de la sala")]
@@ -43,7 +43,7 @@ public class SalaEspera : NetworkBehaviour
     public Color colorLuz = new Color(1f, 0.93f, 0.82f);
 
     [Header("Empezar")]
-    [Tooltip("Segundos de cuenta atras desde que el anfitrion pulsa EMPEZAR")]
+    [Tooltip("Segundos de cuenta atras desde que el anfitrión pulsa EMPEZAR")]
     public float segundosCuentaAtras = 3f;
 
     [Header("Solicitudes con la partida empezada")]
@@ -171,7 +171,7 @@ public class SalaEspera : NetworkBehaviour
         {
             respuesta.Approved = false;
             respuesta.CreatePlayerObject = false;
-            respuesta.Reason = "El anfitrion tiene la version " + Plataforma.Version +
+            respuesta.Reason = "El anfitrión tiene la versión " + Plataforma.Version +
                                " y tu la " + (version.Length > 0 ? version : "antigua") + ". Actualizad el juego.";
             return;
         }
@@ -182,9 +182,9 @@ public class SalaEspera : NetworkBehaviour
         {
             respuesta.Approved = false;
             respuesta.CreatePlayerObject = false;
-            respuesta.Reason = "El anfitrion tiene otra build de la version " + Plataforma.Version +
+            respuesta.Reason = "El anfitrión tiene otra build de la versión " + Plataforma.Version +
                                " (" + Plataforma.Huella + ", la tuya " + (huella.Length > 0 ? huella : "antigua") +
-                               "). Actualizad todos el juego a la ultima.";
+                               "). Actualizad todos el juego a la última.";
             return;
         }
 
@@ -218,7 +218,7 @@ public class SalaEspera : NetworkBehaviour
         if (ok && !string.IsNullOrEmpty(cuenta))
         {
             string propia = Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
-            if (cuenta == propia) { ok = false; motivo = "esa cuenta ya esta en la partida (es la del anfitrion)"; }
+            if (cuenta == propia) { ok = false; motivo = "esa cuenta ya está en la partida (es la del anfitrión)"; }
             else SoltarConexionVieja(cuenta);
         }
 
@@ -480,7 +480,7 @@ public class SalaEspera : NetworkBehaviour
     private void RechazadoClientRpc(ClientRpcParams p = default)
     {
         EsperandoPermiso = false;
-        Notifications.Show("El anfitrion no te ha dejado entrar en la partida");
+        Notifications.Show("El anfitrión no te ha dejado entrar en la partida");
         NetworkUI.LeaveGame();   // sale por la sesion, como si pulsara "Salir de la partida"
     }
 
@@ -536,6 +536,10 @@ public class SalaEspera : NetworkBehaviour
     {
         _ultimaFase = (Fase)ahora;
         if ((Fase)ahora != Fase.EnJuego || (Fase)antes == Fase.EnJuego) return;
+
+        // Corte a negro y la partida aparece poco a poco: tapa el salto de la camara
+        // de la sala a la del jugador y la colocacion en el punto de salida
+        Fundido.DesdeNegro(1.1f);
 
         var yo = NetworkPlayer.LocalPlayer;
         if (yo == null) return;
@@ -669,7 +673,8 @@ public class SalaEspera : NetworkBehaviour
     {
         var estilo = new GUIStyle(GUI.skin.label)
         {
-            alignment = TextAnchor.LowerCenter, richText = true, fontSize = Mathf.RoundToInt(Screen.height / 42f)
+            alignment = TextAnchor.LowerCenter, richText = true, fontSize = Mathf.RoundToInt(Screen.height / 40f),
+            font = EstiloMenu.Titulos   // la misma letra que los menus
         };
 
         foreach (var p in NetworkPlayer.AllPlayers)
@@ -684,7 +689,7 @@ public class SalaEspera : NetworkBehaviour
             bool listo = EstaListo(p.OwnerClientId);
 
             string texto = "<b>" + (nombre != null ? nombre.Name : "Jugador") + "</b>\n" +
-                           (anfitrion ? "<color=#ffd27a>ANFITRION</color>"
+                           (anfitrion ? "<color=#ffd27a>ANFITRIÓN</color>"
                             : listo ? "<color=#7CFF8A>LISTO</color>" : "<color=#ff8a7a>NO LISTO</color>");
 
             Rect zona = new Rect(sp.x - 160f, Screen.height - sp.y - 80f, 320f, 80f);
@@ -707,16 +712,17 @@ public class SalaEspera : NetworkBehaviour
         Color antes = GUI.color;
         GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.9f);
         GUI.DrawTexture(caja, Texture2D.whiteTexture);
-        GUI.color = new Color(0.55f, 0.12f, 0.12f, 1f);
+        GUI.color = EstiloMenu.Acento;
         GUI.DrawTexture(new Rect(caja.x, caja.y, 5f * escala, caja.height), Texture2D.whiteTexture);
         GUI.color = antes;
 
         var estilo = new GUIStyle(GUI.skin.label)
         {
-            richText = true, alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(20f * escala)
+            richText = true, alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(20f * escala),
+            font = EstiloMenu.TextoFuente
         };
         int quedan = Mathf.CeilToInt(segundosSolicitud - (Time.unscaledTime - s.llego));
-        string mas = _solicitudes.Count > 1 ? "  (+" + (_solicitudes.Count - 1) + " mas)" : "";
+        string mas = _solicitudes.Count > 1 ? "  (+" + (_solicitudes.Count - 1) + " más)" : "";
         if (Plataforma.Tactil)
         {
             GUI.Label(new Rect(caja.x + 18f * escala, caja.y + 8f * escala, caja.width - 24f * escala, 80f * escala),

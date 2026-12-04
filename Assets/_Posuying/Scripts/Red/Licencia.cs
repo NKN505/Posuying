@@ -92,7 +92,7 @@ public static class Licencia
         // Vale pegar el codigo con espacios, en minusculas o junto a otros (se coge el primero)
         var hallado = System.Text.RegularExpressions.Regex.Match((codigo ?? "").ToUpperInvariant(),
                                                                  "PSY-[A-Z0-9]{4}-[A-Z0-9]{4}");
-        if (!hallado.Success) return (false, "Escribe un codigo con el formato PSY-XXXX-XXXX.");
+        if (!hallado.Success) return (false, "Escribe un código con el formato PSY-XXXX-XXXX.");
 
         try
         {

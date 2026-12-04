@@ -118,6 +118,9 @@ public class Bruma : MonoBehaviour
 
         float visibilidad = Mathf.Lerp(_ajustes.visibilidadMaxima, _ajustes.visibilidadMinima, cerrada)
                           * GameSettings.FogVisibilityFactor;
+        // En el menu (aun sin personaje) la bruma es mas cerrada: las calles se pierden
+        // antes y el fondo gana misterio. Al entrar en partida hay un fundido a negro.
+        if (NetworkPlayer.LocalPlayer == null) visibilidad *= 0.62f;
         if (!EsNumero(visibilidad) || visibilidad < 1f)
         {
             AvisarUnaVez(ref _avisoVisibilidad, "visibilidad no valida (" + visibilidad + ")");
