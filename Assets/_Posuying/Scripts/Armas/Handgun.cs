@@ -223,8 +223,9 @@ public class Handgun : Weapon
 
                 Debug.Log(
                     $"Impacto en {hit.collider.name} a {hit.distance:0.0} m " +
-                    $"-> {dano:0} de dano " +
-                    $"(x{GetDamageMultiplier(hit.distance):0.00})"
+                    $"-> {dano:0} de dano en {LastHitZone} " +
+                    $"(x{ZonasCuerpo.Multiplicador(LastHitZone):0.00} zona, " +
+                    $"x{GetDamageMultiplier(hit.distance):0.00} distancia)"
                 );
             }
         }

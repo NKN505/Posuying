@@ -174,12 +174,16 @@ public class ZonasCuerpo : MonoBehaviour
             {
                 if (cabeza == null) cabeza = b;
             }
-            else if ((n.Contains("hand") || n.Contains("palm")) && padre.Contains("arm"))
+            // Manos y pies: por el hueso del que cuelgan (brazo, pierna) o por sus
+            // dedos (hay esqueletos con las manos y los pies colgando de la raiz)
+            else if ((n.Contains("hand") || n.Contains("palm")) && !n.Contains("finger") &&
+                     (padre.Contains("arm") || TieneHijo(b, "fing", "index", "thumb", "digit")))
             {
                 if (!conCollider.Contains(b)) AnadirMano(b);
             }
             else if (n.Contains("foot") && !n.Contains("finger") &&
-                     (padre.Contains("leg") || padre.Contains("calf") || padre.Contains("shin")))
+                     (padre.Contains("leg") || padre.Contains("calf") || padre.Contains("shin") ||
+                      TieneHijo(b, "toe", "ball", "fing", "digit")))
             {
                 if (!conCollider.Contains(b)) AnadirPie(b);
             }
@@ -195,11 +199,22 @@ public class ZonasCuerpo : MonoBehaviour
             float largo = subida.magnitude;
             float r = Mathf.Clamp(largo * 1.15f, 0.1f * _escala, 0.3f);
             Vector3 dirCabeza = largo > 1e-4f ? subida / largo : transform.up;
-            AnadirEsfera(ZonaCuerpo.Cabeza, cabeza, cabeza.position + dirCabeza * r * 0.7f, r);
+            float avance = 0.7f;
+
+            // Cuello vertical con mucho hueco hasta lo alto de la capsula (bichos
+            // que son casi todo cabeza): la esfera crece hasta cubrir el craneo
+            if (cc != null && Vector3.Dot(dirCabeza, transform.up) > 0.7f)
+            {
+                Vector3 tope = transform.TransformPoint(cc.center + Vector3.up * cc.height * 0.5f);
+                float hueco = Vector3.Dot(tope - cabeza.position, transform.up);
+                if (hueco * 0.5f > r) { r = Mathf.Min(hueco * 0.5f, 0.3f); avance = 0.9f; }
+            }
+            AnadirEsfera(ZonaCuerpo.Cabeza, cabeza, cabeza.position + dirCabeza * r * avance, r);
         }
 
         // Corazon: en el pecho (el hueso del que sale el cuello), un poco mas
-        // abajo, a la izquierda del enemigo y hacia delante
+        // abajo, a la izquierda del enemigo y hacia delante. Pequeno y fuera del
+        // centro: un tiro al medio del pecho es torso; hay que apuntar al corazon.
         Transform baseCuello = cuello;
         while (baseCuello.parent != null && baseCuello.parent.name.ToLowerInvariant().Contains("neck"))
             baseCuello = baseCuello.parent;
@@ -207,11 +222,11 @@ public class ZonasCuerpo : MonoBehaviour
         if (pecho != null)
         {
             Vector3 centro = pecho.position + (pecho.position - baseCuello.position) * 0.3f
-                           - transform.right * 0.05f * _escala + transform.forward * 0.03f * _escala;
+                           - transform.right * 0.08f * _escala + transform.forward * 0.03f * _escala;
             _corazon = new Pieza
             {
                 zona = ZonaCuerpo.Corazon, hueso = pecho,
-                centroLocal = pecho.InverseTransformPoint(centro), radio = 0.085f * _escala
+                centroLocal = pecho.InverseTransformPoint(centro), radio = 0.07f * _escala
             };
         }
     }
@@ -231,7 +246,7 @@ public class ZonasCuerpo : MonoBehaviour
         if (largo > 0.02f)
         {
             // Entre la muneca y el nacimiento de los dedos, cubriendo los dedos
-            r = Mathf.Clamp(largo, 0.05f * _escala, 0.15f * _escala);
+            r = Mathf.Clamp(largo, 0.05f * _escala, 0.12f * _escala);
             centro = Vector3.Lerp(mano.position, dedos, 0.6f);
         }
         else
@@ -253,7 +268,7 @@ public class ZonasCuerpo : MonoBehaviour
             if (largo > 0.02f)
             {
                 centro = Vector3.Lerp(pie.position, dedo, 0.5f);
-                r = Mathf.Clamp(largo * 0.6f, 0.05f * _escala, 0.15f * _escala);
+                r = Mathf.Clamp(largo * 0.6f, 0.05f * _escala, 0.12f * _escala);
             }
         }
         AnadirEsfera(ZonaCuerpo.ManoPie, pie, centro, r);
@@ -282,6 +297,17 @@ public class ZonasCuerpo : MonoBehaviour
     private static bool EsIK(string n)
     {
         return n.StartsWith("ik") || n.Contains("_ik") || n.Contains(" ik");
+    }
+
+    private static bool TieneHijo(Transform t, params string[] claves)
+    {
+        for (int i = 0; i < t.childCount; i++)
+        {
+            string h = t.GetChild(i).name.ToLowerInvariant();
+            for (int k = 0; k < claves.Length; k++)
+                if (h.Contains(claves[k])) return true;
+        }
+        return false;
     }
 
     // ---------- Cruces del rayo con cada forma ----------

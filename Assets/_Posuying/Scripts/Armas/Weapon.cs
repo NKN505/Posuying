@@ -766,6 +766,9 @@ public abstract class Weapon : MonoBehaviour{
     torcer el cuerpo por donde entro la bala. Devuelve el dano aplicado por
     si quien llama quiere acumularlo (escopeta) o mostrarlo. */
 
+    // Zona del cuerpo del ultimo impacto de ApplyDamage (para el registro)
+    protected ZonaCuerpo LastHitZone { get; private set; }
+
     protected float ApplyDamage(RaycastHit hit, Vector3 direction)
     {
         EnemyBehaviour enemy = hit.collider.GetComponentInParent<EnemyBehaviour>();
@@ -779,6 +782,7 @@ public abstract class Weapon : MonoBehaviour{
         // (ZonasCuerpo). El numero y el empujon del ragdoll salen del punto del
         // cuerpo donde entra la bala, no del borde de la capsula.
         ZonaCuerpo zona = ZonasCuerpo.Clasificar(enemy, hit, direction, out Vector3 punto);
+        LastHitZone = zona;
 
         float finalDamage = damage * GetDamageMultiplier(hit.distance) * ZonasCuerpo.Multiplicador(zona);
 
