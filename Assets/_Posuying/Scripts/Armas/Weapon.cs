@@ -775,16 +775,21 @@ public abstract class Weapon : MonoBehaviour{
             return 0.0f;
         }
 
-        float finalDamage = damage * GetDamageMultiplier(hit.distance);
+        // Donde ha dado: cabeza, corazon, torso, brazos y piernas, o manos y pies
+        // (ZonasCuerpo). El numero y el empujon del ragdoll salen del punto del
+        // cuerpo donde entra la bala, no del borde de la capsula.
+        ZonaCuerpo zona = ZonasCuerpo.Clasificar(enemy, hit, direction, out Vector3 punto);
+
+        float finalDamage = damage * GetDamageMultiplier(hit.distance) * ZonasCuerpo.Multiplicador(zona);
 
         // Aviso visual para quien dispara (marca en la reticula y numero de dano).
         // A un cadaver no: sus huesos siguen ahi unos segundos y confundiria.
         if (!enemy.IsDead)
         {
-            FeedbackCombate.Impacto(hit.point, finalDamage, enemy.GetHealth() - finalDamage <= 0.0f);
+            FeedbackCombate.Impacto(punto, finalDamage, enemy.GetHealth() - finalDamage <= 0.0f, zona);
         }
 
-        enemy.RequestDamage(finalDamage, hit.point, direction);
+        enemy.RequestDamage(finalDamage, punto, direction);
 
         return finalDamage;
     }
