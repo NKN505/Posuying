@@ -12,7 +12,7 @@ using UnityEngine.UI;
 // tenga el mismo aspecto.
 public class MainMenuUI : MonoBehaviour
 {
-    private enum Tab { Crear, Buscar, Codigo, Opciones, Pausa }
+    private enum Tab { Crear, Buscar, Codigo, Opciones, Cuenta, Pausa }
 
     // Lo que se esta mostrando: decide que pestanas y que fondo se ven
     private enum Vista { Inicio, Pausa, OpcionesEnPartida, Sala, Oculto }
@@ -92,6 +92,11 @@ public class MainMenuUI : MonoBehaviour
 
     // Union
     private InputField _codeInput;
+
+    // Pestana CUENTA
+    private InputField _usuarioInput, _contrasenaInput;
+    private Text _cuentaEstado;
+    private bool _cuentaOcupada;
     private InputField _joinPasswordInput;
     private string _selectedSessionId = "";
 
@@ -230,7 +235,7 @@ public class MainMenuUI : MonoBehaviour
         }
 
         // Pestanas
-        string[] names = { "CREAR", "BUSCAR", "CODIGO", "OPCIONES" };
+        string[] names = { "CREAR", "BUSCAR", "CODIGO", "OPCIONES", "CUENTA" };
         float tabW = (w - 40f) / names.Length;
 
         for (int i = 0; i < names.Length; i++)
@@ -315,6 +320,7 @@ public class MainMenuUI : MonoBehaviour
             case Tab.Buscar: BuildBrowseTab(); break;
             case Tab.Codigo: BuildCodeTab(); break;
             case Tab.Opciones: BuildOptionsTab(); break;
+            case Tab.Cuenta: BuildAccountTab(); break;
             case Tab.Pausa: BuildPauseTab(); break;
         }
     }
@@ -358,7 +364,7 @@ public class MainMenuUI : MonoBehaviour
             18, TextAnchor.MiddleCenter, Color.white);
         _salaCopiar = Button("Copiar codigo", barra, new Vector2(-270f, -6f), new Vector2(170f, 28f), () =>
         {
-            if (onlineSession != null) GUIUtility.systemCopyBuffer = onlineSession.JoinCode;
+            if (onlineSession != null) Portapapeles.Copiar(onlineSession.JoinCode);
         }).gameObject;
 
         Button principal = Button("LISTO", barra, new Vector2(0f, 14f), new Vector2(280f, 60f), PulsarBotonSala, accentColor);
@@ -509,7 +515,7 @@ public class MainMenuUI : MonoBehaviour
             Label("codigo", "CODIGO:  " + session.JoinCode, _content, new Vector2(-70f, y),
                 new Vector2(w - 160f, 28f), 20, TextAnchor.MiddleLeft, Color.white);
             Button("Copiar", _content, new Vector2(w / 2f - 70f, y), new Vector2(130f, 28f),
-                () => GUIUtility.systemCopyBuffer = session.JoinCode);
+                () => Portapapeles.Copiar(session.JoinCode));
         }
 
         // Solo el anfitrion decide si puede entrar gente con la partida empezada
@@ -727,6 +733,188 @@ public class MainMenuUI : MonoBehaviour
             new Color(1f, 1f, 1f, 0.6f));
     }
 
+    // ---------- Pestana CUENTA ----------
+    // Usuario y contrasena en los servicios de Unity (ver Cuenta.cs). Es la base
+    // de las licencias: lo comprado se apuntara en la cuenta.
+
+    private void BuildAccountTab()
+    {
+        float w = _content.sizeDelta.x;
+        string perfil = onlineSession != null ? onlineSession.ResolveProfileName() : "";
+
+        // La primera vez, recuperar la sesion guardada en este dispositivo (si la hay)
+        if (!_cuentaPreparada)
+        {
+            _cuentaPreparada = true;
+            RecuperarSesion(perfil);
+        }
+
+        if (Cuenta.Conectada)
+        {
+            BuildAccountConnected(w);
+            return;
+        }
+
+        Label("c_titulo", Cuenta.Obligatoria ? "Inicia sesion para jugar online"
+                                              : "Inicia sesion (en pruebas tambien se puede jugar sin cuenta)",
+            _content, new Vector2(0f, 98f), new Vector2(w, 24f), 15, TextAnchor.MiddleCenter, Color.white);
+
+        Label("c_lu", "Usuario", _content, new Vector2(-170f, 60f), new Vector2(120f, 24f),
+            14, TextAnchor.MiddleLeft, Color.white);
+        _usuarioInput = Input("usuario", "", _content, new Vector2(40f, 60f), new Vector2(300f, 34f), false);
+        _usuarioInput.characterLimit = 20;
+
+        Label("c_lc", "Contrasena", _content, new Vector2(-170f, 18f), new Vector2(120f, 24f),
+            14, TextAnchor.MiddleLeft, Color.white);
+        _contrasenaInput = Input("contrasena", "", _content, new Vector2(40f, 18f), new Vector2(300f, 34f), true);
+        _contrasenaInput.characterLimit = 30;
+
+        Button("ENTRAR", _content, new Vector2(-80f, -32f), new Vector2(150f, 38f),
+            () => UsarCuenta(perfil, false), accentColor);
+        Button("CREAR CUENTA", _content, new Vector2(90f, -32f), new Vector2(170f, 38f),
+            () => UsarCuenta(perfil, true));
+
+        _cuentaEstado = Label("c_estado", "", _content, new Vector2(0f, -76f), new Vector2(w, 36f),
+            13, TextAnchor.MiddleCenter, new Color(1f, 0.75f, 0.6f, 1f));
+        Label("c_reglas", "Contrasena: 8 a 30 caracteres, con mayuscula, minuscula, numero y simbolo.",
+            _content, new Vector2(0f, -106f), new Vector2(w, 22f), 11, TextAnchor.MiddleCenter,
+            new Color(1f, 1f, 1f, 0.5f));
+    }
+
+    private static bool _cuentaPreparada;
+    private InputField _codigoLicencia;
+    private Text _licenciaMensaje;
+    private List<string> _codigosCreados = new List<string>();
+
+    // Con sesion iniciada: quien eres, si tienes el juego, canjear codigos y (admins) crearlos
+    private void BuildAccountConnected(float w)
+    {
+        Label("c_hola", "Conectado como", _content, new Vector2(0f, 112f), new Vector2(w, 22f),
+            14, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.7f));
+        Label("c_usuario", Cuenta.Usuario, _content, new Vector2(0f, 84f), new Vector2(w, 32f),
+            22, TextAnchor.MiddleCenter, Color.white);
+
+        if (!Licencia.Comprobada && _errorLicencia != null)
+        {
+            // Fallo al preguntar (sin internet, servidor caido): se reintenta a mano.
+            // Antes se volvia a preguntar sin parar mientras la pestana estaba abierta.
+            Label("c_lic", _errorLicencia, _content, new Vector2(0f, 50f), new Vector2(w, 24f),
+                13, TextAnchor.MiddleCenter, new Color(1f, 0.6f, 0.5f, 1f));
+            Button("REINTENTAR", _content, new Vector2(0f, 12f), new Vector2(160f, 32f), () =>
+            {
+                _errorLicencia = null;
+                ShowTab(Tab.Cuenta);
+            }, accentColor);
+        }
+        else if (!Licencia.Comprobada)
+        {
+            Label("c_lic", "Comprobando la licencia...", _content, new Vector2(0f, 50f), new Vector2(w, 24f),
+                15, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.7f));
+            if (!_comprobandoLicencia) ComprobarLicenciaYMostrar();
+        }
+        else if (Licencia.Tiene)
+        {
+            Label("c_lic", "Tienes Posuying: vale en PC, movil y navegador", _content, new Vector2(0f, 50f),
+                new Vector2(w, 24f), 15, TextAnchor.MiddleCenter, new Color(0.55f, 0.95f, 0.6f, 1f));
+        }
+        else
+        {
+            Label("c_lic", "Esta cuenta aun no tiene Posuying", _content, new Vector2(0f, 50f),
+                new Vector2(w, 24f), 15, TextAnchor.MiddleCenter, new Color(1f, 0.6f, 0.5f, 1f));
+            _codigoLicencia = Input("codigoLicencia", "", _content, new Vector2(-60f, 12f), new Vector2(260f, 34f), false);
+            _codigoLicencia.characterLimit = 0;   // sin limite: al pegar varios codigos se coge el primero
+            Button("CANJEAR", _content, new Vector2(140f, 12f), new Vector2(120f, 34f), CanjearCodigo, accentColor);
+        }
+
+        if (Licencia.EsAdmin && _codigosCreados.Count > 0)
+        {
+            Button("CREAR 5 CODIGOS", _content, new Vector2(-115f, -30f), new Vector2(210f, 32f), CrearCodigosAdmin);
+            Button("COPIAR CODIGOS", _content, new Vector2(115f, -30f), new Vector2(210f, 32f), () =>
+            {
+                Portapapeles.Copiar(string.Join("\n", _codigosCreados));
+                if (_licenciaMensaje != null) _licenciaMensaje.text = string.Join("   ", _codigosCreados) + "\n(copiados)";
+            }, accentColor);
+        }
+        else if (Licencia.EsAdmin)
+            Button("CREAR 5 CODIGOS", _content, new Vector2(0f, -30f), new Vector2(220f, 32f), CrearCodigosAdmin);
+
+        _licenciaMensaje = Label("c_msg", "", _content, new Vector2(0f, -72f), new Vector2(w, 44f),
+            13, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.6f, 1f));
+
+        Button("CERRAR SESION", _content, new Vector2(0f, -122f), new Vector2(200f, 32f),
+            () => { Cuenta.Salir(); Licencia.Olvidar(); _codigosCreados.Clear(); _errorLicencia = null; ShowTab(Tab.Cuenta); }, new Color(0.35f, 0.1f, 0.1f, 1f));
+    }
+
+    private bool _comprobandoLicencia;
+    private string _errorLicencia;
+
+    private async void ComprobarLicenciaYMostrar()
+    {
+        _comprobandoLicencia = true;
+        string error = await Licencia.Comprobar();
+        _comprobandoLicencia = false;
+        _errorLicencia = error;
+        if (this == null || _tab != Tab.Cuenta) return;
+        ShowTab(Tab.Cuenta);
+    }
+
+    private async void CanjearCodigo()
+    {
+        if (_cuentaOcupada || _codigoLicencia == null) return;
+        _cuentaOcupada = true;
+        if (_licenciaMensaje != null) _licenciaMensaje.text = "Canjeando...";
+        var (ok, mensaje) = await Licencia.Canjear(_codigoLicencia.text);
+        _cuentaOcupada = false;
+        if (this == null || _tab != Tab.Cuenta) return;
+        if (ok) { PostUI(uiStart); ShowTab(Tab.Cuenta); }
+        if (_licenciaMensaje != null) _licenciaMensaje.text = mensaje;
+    }
+
+    private async void CrearCodigosAdmin()
+    {
+        if (_cuentaOcupada) return;
+        _cuentaOcupada = true;
+        if (_licenciaMensaje != null) _licenciaMensaje.text = "Creando codigos...";
+        var (codigos, mensaje) = await Licencia.CrearCodigos(5, "Creados desde el juego");
+        _cuentaOcupada = false;
+        // Se guardan antes de mirar la pantalla: si se cambio de pestana mientras tanto,
+        // siguen ahi al volver (antes se perdian aunque ya existian en el servidor)
+        if (codigos.Count > 0) _codigosCreados = codigos;
+        if (this == null || _licenciaMensaje == null) return;
+        if (codigos.Count > 0)
+        {
+            // En el navegador solo se puede copiar justo al pulsar: por eso el boton COPIAR
+            if (_tab == Tab.Cuenta) ShowTab(Tab.Cuenta);
+            Portapapeles.Copiar(string.Join("\n", codigos));
+            if (_licenciaMensaje != null)
+                _licenciaMensaje.text = string.Join("   ", codigos) + "\n(si no se han copiado, pulsa COPIAR CODIGOS)";
+        }
+        else _licenciaMensaje.text = mensaje;
+    }
+
+    private async void RecuperarSesion(string perfil)
+    {
+        try { await Cuenta.Preparar(perfil); }
+        catch (System.Exception e) { Debug.LogWarning("[Cuenta] " + e.Message); return; }
+        if (this != null && _tab == Tab.Cuenta && Cuenta.Conectada) ShowTab(Tab.Cuenta);
+    }
+
+    private async void UsarCuenta(string perfil, bool crear)
+    {
+        if (_cuentaOcupada || _usuarioInput == null) return;
+        _cuentaOcupada = true;
+        if (_cuentaEstado != null) _cuentaEstado.text = crear ? "Creando la cuenta..." : "Entrando...";
+
+        string error = crear
+            ? await Cuenta.Crear(perfil, _usuarioInput.text, _contrasenaInput.text)
+            : await Cuenta.Entrar(perfil, _usuarioInput.text, _contrasenaInput.text);
+        _cuentaOcupada = false;
+
+        if (this == null) return;   // se cerro el menu mientras tanto
+        if (error == null) { Licencia.Olvidar(); _errorLicencia = null; _codigosCreados.Clear(); PostUI(uiStart); ShowTab(Tab.Cuenta); }
+        else if (_cuentaEstado != null) _cuentaEstado.text = error;
+    }
+
     // ---------- Pestana OPCIONES ----------
 
     private void BuildOptionsTab()
@@ -799,10 +987,19 @@ public class MainMenuUI : MonoBehaviour
         Label("lname", "Tu nombre", _content, new Vector2(-w / 2f + 85f, y),
             new Vector2(170f, 22f), 14, TextAnchor.MiddleLeft, Color.white);
 
-        InputField nameField = Input("nombreJugador", PlayerProfile.Name, _content,
-            new Vector2(w / 2f - 130f, y), new Vector2(220f, 28f), false);
-        nameField.characterLimit = PlayerProfile.MaxLength;
-        nameField.onEndEdit.AddListener(value => PlayerProfile.Name = value);
+        if (PlayerProfile.NombreDeCuenta)
+        {
+            // Con cuenta, el nombre es el de la cuenta (ver PlayerProfile)
+            Label("vname", PlayerProfile.Name + "  (el de tu cuenta)", _content, new Vector2(w / 2f - 130f, y),
+                new Vector2(220f, 28f), 14, TextAnchor.MiddleLeft, Color.white);
+        }
+        else
+        {
+            InputField nameField = Input("nombreJugador", PlayerProfile.Name, _content,
+                new Vector2(w / 2f - 130f, y), new Vector2(220f, 28f), false);
+            nameField.characterLimit = PlayerProfile.MaxLength;
+            nameField.onEndEdit.AddListener(value => PlayerProfile.Name = value);
+        }
 
         // Deslizante y en vivo: con los pasos de 0,25 de antes no se podia afinar,
         // y asi se nota al momento si la ajustas con la partida en marcha
@@ -851,7 +1048,9 @@ public class MainMenuUI : MonoBehaviour
         }
         else
         {
-            Label("plataforma", "Jugando en " + Plataforma.Nombre + " · version " + Plataforma.Version,
+            // La build tambien: para comprobar de un vistazo que todos tienen la misma
+            Label("plataforma", "Jugando en " + Plataforma.Nombre + " · version " + Plataforma.Version +
+                                " · build " + Plataforma.Huella,
                 _content, new Vector2(0f, RowY(0) - _rowStep * 0.5f), new Vector2(_content.sizeDelta.x, 24f),
                 13, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.6f));
         }
@@ -1073,6 +1272,7 @@ public class MainMenuUI : MonoBehaviour
     private Accion _capturando;
     private bool _capturaDeMando;
     private Text _textoCaptura;
+    private RectTransform _botonCaptura;   // el boton de la fila que se esta cambiando
     private int _frameCaptura;
     private float _capturaDesde;
 
@@ -1092,6 +1292,7 @@ public class MainMenuUI : MonoBehaviour
         button = Button(TextoControl(accion), _content, new Vector2(w / 2f - 110f, y), new Vector2(190f, 26f), () =>
         {
             CancelKeyCapture();
+            _botonCaptura = button.GetComponent<RectTransform>();
             _textoCaptura = button.GetComponentInChildren<Text>();
             _textoCaptura.text = _controlesMando ? "Pulsa un boton..." : "Pulsa una tecla...";
             _capturando = accion;
@@ -1106,7 +1307,17 @@ public class MainMenuUI : MonoBehaviour
     {
         if (_textoCaptura != null) _textoCaptura.text = TextoControl(_capturando);
         _textoCaptura = null;
+        _botonCaptura = null;
         CapturingKey = false;
+    }
+
+    // El raton esta encima del boton que se esta cambiando
+    private bool SobreBotonCaptura()
+    {
+        if (_botonCaptura == null) return false;
+        Canvas raiz = canvas != null ? canvas.rootCanvas : null;
+        Camera camara = raiz != null && raiz.renderMode != RenderMode.ScreenSpaceOverlay ? raiz.worldCamera : null;
+        return RectTransformUtility.RectangleContainsScreenPoint(_botonCaptura, UnityEngine.Input.mousePosition, camara);
     }
 
     private void UpdateKeyCapture()
@@ -1114,7 +1325,7 @@ public class MainMenuUI : MonoBehaviour
         if (!CapturingKey) return;
 
         // Si la fila ya no existe (se cambio de pestana o se cerro el menu), se cancela
-        if (_textoCaptura == null || !_textoCaptura.gameObject.activeInHierarchy) { CapturingKey = false; _textoCaptura = null; return; }
+        if (_textoCaptura == null || !_textoCaptura.gameObject.activeInHierarchy) { CapturingKey = false; _textoCaptura = null; _botonCaptura = null; return; }
         if (Time.frameCount <= _frameCaptura + 1) return;   // el propio clic que abre la espera no cuenta
 
         if (UnityEngine.Input.GetKeyDown(KeyCode.Escape) || Time.unscaledTime - _capturaDesde > 8f) { CancelKeyCapture(); return; }
@@ -1128,6 +1339,16 @@ public class MainMenuUI : MonoBehaviour
         else
         {
             if (!UnityEngine.Input.anyKeyDown) return;
+
+            // Clic izquierdo: solo se asigna si es sobre el propio boton que se esta
+            // cambiando. Fuera de el, cancela. Antes, hacer clic en otro sitio para
+            // cancelar asignaba el clic izquierdo a la accion y se lo quitaba a
+            // Disparar: el jugador se quedaba sin poder disparar.
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Mouse0) && !SobreBotonCaptura())
+            {
+                CancelKeyCapture();
+                return;
+            }
 
             // Suprimir deja la accion sin tecla
             if (UnityEngine.Input.GetKeyDown(KeyCode.Delete)) Controles.PonerTecla(_capturando, KeyCode.None);
@@ -1147,6 +1368,7 @@ public class MainMenuUI : MonoBehaviour
         // Se repinta la pagina entera: al asignar un control, otra accion puede haberlo perdido
         CapturingKey = false;
         _textoCaptura = null;
+        _botonCaptura = null;
         ShowTab(Tab.Opciones);
     }
 

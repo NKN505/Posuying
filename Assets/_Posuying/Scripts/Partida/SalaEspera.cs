@@ -47,8 +47,10 @@ public class SalaEspera : NetworkBehaviour
     public float segundosCuentaAtras = 3f;
 
     [Header("Solicitudes con la partida empezada")]
-    public KeyCode teclaAceptar = KeyCode.F5;
-    public KeyCode teclaRechazar = KeyCode.F6;
+    // 8 y 9 (fila de arriba o teclado numerico). Antes eran F5/F6, pero en el
+    // navegador F5 recarga la pagina. Fijas en el codigo, no en la escena (1-4 son el inventario).
+    [System.NonSerialized] public KeyCode teclaAceptar = KeyCode.Alpha8;
+    [System.NonSerialized] public KeyCode teclaRechazar = KeyCode.Alpha9;
     [Tooltip("Segundos que una solicitud espera respuesta antes de rechazarse sola")]
     public float segundosSolicitud = 45f;
 
@@ -111,11 +113,36 @@ public class SalaEspera : NetworkBehaviour
 
         nm.NetworkConfig.ConnectionApproval = true;
         nm.ConnectionApprovalCallback = AprobarConexion;
-        // Con la peticion de conexion viajan la version del juego (para no dejar
-        // entrar a alguien con otra) y el nombre (para que el anfitrion sepa quien pide entrar)
-        nm.NetworkConfig.ConnectionData = System.Text.Encoding.UTF8.GetBytes(
-            Plataforma.Version + "\n" + (PlayerProfile.Name ?? ""));
+        // OJO: con el ticket ya guardado. Este OnEnable puede volver a ejecutarse
+        // mientras se arranca la red al unirse, y si aqui se mandaba un ticket vacio
+        // el anfitrion echaba a todos con "no tiene el juego".
+        PrepararDatosConexion(_ticketGuardado);
     }
+
+    // Ultimo ticket que dio OnlineSession: sobrevive a que este objeto se desactive
+    // y se vuelva a activar (o a que se cargue de nuevo la escena)
+    private static string _ticketGuardado = "";
+
+    /// <summary>
+    /// Lo que viaja con la peticion de conexion: la version del juego (para no dejar
+    /// entrar a alguien con otra), el nombre (para que el anfitrion sepa quien pide
+    /// entrar) y el ticket de licencia (ver Licencia). OnlineSession lo llama con el
+    /// ticket justo antes de unirse a una partida.
+    /// </summary>
+    public static void PrepararDatosConexion(string ticket)
+    {
+        _ticketGuardado = ticket ?? "";
+        // Se puede cambiar aunque la red este arrancando: Netcode lo lee al enviar
+        // la peticion de conexion, no al arrancar
+        var nm = NetworkManager.Singleton;
+        if (nm == null || nm.IsServer) return;
+        string nombre = (PlayerProfile.Name ?? "").Replace("\n", " ");
+        nm.NetworkConfig.ConnectionData = System.Text.Encoding.UTF8.GetBytes(
+            Plataforma.VersionRed + "\n" + nombre + "\n" + (ticket ?? ""));
+    }
+
+    // Cuenta de Unity de cada cliente conectado: la misma cuenta no puede estar dos veces
+    private readonly Dictionary<ulong, string> _cuentaDe = new Dictionary<ulong, string>();
 
     private void AprobarConexion(NetworkManager.ConnectionApprovalRequest peticion,
                                  NetworkManager.ConnectionApprovalResponse respuesta)
@@ -129,9 +156,15 @@ public class SalaEspera : NetworkBehaviour
         string datos = "";
         try { datos = System.Text.Encoding.UTF8.GetString(peticion.Payload ?? new byte[0]); }
         catch (System.Exception) { }
-        int salto = datos.IndexOf('\n');
-        string version = salto >= 0 ? datos.Substring(0, salto) : "";
-        string nombre = salto >= 0 ? datos.Substring(salto + 1) : datos;
+        string[] partes = datos.Split('\n');
+        string version = partes.Length > 1 ? partes[0] : "";
+        string nombre = partes.Length > 1 ? partes[1] : datos;
+        string ticket = partes.Length > 2 ? partes[2] : "";
+
+        // "0.2.0+huella" (ver Plataforma.Huella); las builds antiguas mandan solo "0.2.0"
+        string huella = "";
+        int mas = version.IndexOf('+');
+        if (mas >= 0) { huella = version.Substring(mas + 1); version = version.Substring(0, mas); }
 
         // Juego cruzado: PC, movil y navegador juegan juntos, pero con la misma version
         if (!esElAnfitrion && version != Plataforma.Version)
@@ -143,7 +176,89 @@ public class SalaEspera : NetworkBehaviour
             return;
         }
 
-        if (esElAnfitrion || !IsSpawned || FaseActual != Fase.EnJuego) return;
+        // ...y de la misma build: con el mismo numero de version pero codigo distinto
+        // la red no cuadra (personajes que no se ven, partidas que no arrancan...)
+        if (!esElAnfitrion && huella != "dev" && Plataforma.Huella != "dev" && huella != Plataforma.Huella)
+        {
+            respuesta.Approved = false;
+            respuesta.CreatePlayerObject = false;
+            respuesta.Reason = "El anfitrion tiene otra build de la version " + Plataforma.Version +
+                               " (" + Plataforma.Huella + ", la tuya " + (huella.Length > 0 ? huella : "antigua") +
+                               "). Actualizad todos el juego a la ultima.";
+            return;
+        }
+
+        if (esElAnfitrion) return;
+
+        // Licencia: el servidor de Unity dice si su ticket vale y de que cuenta es.
+        // Mientras contesta, la conexion queda en espera (Pending).
+        if (Licencia.Obligatoria)
+        {
+            respuesta.Pending = true;
+            VerificarLicencia(peticion.ClientNetworkId, nombre, ticket, respuesta);
+            return;
+        }
+
+        DecidirEntrada(peticion.ClientNetworkId, nombre, respuesta);
+    }
+
+    private async void VerificarLicencia(ulong cliente, string nombre, string ticket,
+                                         NetworkManager.ConnectionApprovalResponse respuesta)
+    {
+        var (ok, cuenta, motivo, sinRespuesta) = await Licencia.Verificar(ticket);
+
+        // Se ha ido mientras se comprobaba, o se ha apagado la red: nada que decidir
+        var nm = NetworkManager.Singleton;
+        if (nm == null || !nm.IsServer || !nm.PendingClients.ContainsKey(cliente)) return;
+
+        // Tras un cambio de anfitrion vuelven todos a la vez, y ya los habia comprobado
+        // el anfitrion anterior: si el servidor de licencias no contesta, se les deja pasar
+        if (!ok && sinRespuesta && Time.unscaledTime < _graciaMigracionHasta) ok = true;
+
+        if (ok && !string.IsNullOrEmpty(cuenta))
+        {
+            string propia = Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
+            if (cuenta == propia) { ok = false; motivo = "esa cuenta ya esta en la partida (es la del anfitrion)"; }
+            else SoltarConexionVieja(cuenta);
+        }
+
+        if (!ok)
+        {
+            respuesta.Approved = false;
+            respuesta.CreatePlayerObject = false;
+            respuesta.Reason = sinRespuesta
+                ? "No se pudo comprobar tu licencia ahora mismo. Prueba a entrar otra vez."
+                : "No puedes entrar: " + motivo + ".";
+        }
+        else
+        {
+            if (!string.IsNullOrEmpty(cuenta)) _cuentaDe[cliente] = cuenta;
+            DecidirEntrada(cliente, nombre, respuesta);
+        }
+        respuesta.Pending = false;
+    }
+
+    // La misma cuenta ya estaba dentro con otra conexion. Casi siempre es esa misma
+    // persona que vuelve (recargo la pagina, se le corto la red) antes de que el
+    // anfitrion note que la conexion vieja ha muerto: se suelta la vieja y entra la
+    // nueva. Antes se rechazaba a la nueva y ya no podia volver a entrar.
+    private void SoltarConexionVieja(string cuenta)
+    {
+        var viejas = new List<ulong>();
+        foreach (var par in _cuentaDe)
+            if (par.Value == cuenta) viejas.Add(par.Key);
+
+        foreach (ulong vieja in viejas)
+        {
+            _cuentaDe.Remove(vieja);
+            if (NetworkManager.ConnectedClients.ContainsKey(vieja))
+                NetworkManager.DisconnectClient(vieja, "Has entrado con tu cuenta desde otro sitio.");
+        }
+    }
+
+    private void DecidirEntrada(ulong cliente, string nombre, NetworkManager.ConnectionApprovalResponse respuesta)
+    {
+        if (!IsSpawned || FaseActual != Fase.EnJuego) return;
 
         // Tras un cambio de anfitrion todos vuelven a entrar: no son gente nueva
         if (Time.unscaledTime < _graciaMigracionHasta) return;
@@ -154,7 +269,7 @@ public class SalaEspera : NetworkBehaviour
         if (string.IsNullOrWhiteSpace(nombre)) nombre = "Un jugador";
         if (nombre.Length > 24) nombre = nombre.Substring(0, 24);
 
-        _solicitudes.Add(new Solicitud { cliente = peticion.ClientNetworkId, nombre = nombre, llego = Time.unscaledTime });
+        _solicitudes.Add(new Solicitud { cliente = cliente, nombre = nombre, llego = Time.unscaledTime });
     }
 
     public override void OnNetworkSpawn()
@@ -164,17 +279,29 @@ public class SalaEspera : NetworkBehaviour
         if (IsServer)
         {
             netListos.Clear();
+            _cuentaDe.Clear();   // lo de una partida anterior no cuenta
             NetworkManager.OnClientDisconnectCallback += AlDesconectarse;
 
-            // Si somos el anfitrion NUEVO tras una migracion, la partida ya estaba en marcha
+            // Si somos el anfitrion NUEVO tras una migracion, se sigue donde se estaba:
+            // en partida si ya habia empezado, y si no en la sala (antes se empezaba la
+            // partida para todos aunque nadie hubiera marcado LISTO)
             var sesion = FindFirstObjectByType<OnlineSession>();
             bool migrando = sesion != null && sesion.IsMigrating;
-            netFase.Value = (int)(migrando ? Fase.EnJuego : Fase.Sala);
+            bool yaJugaban = migrando && _ultimaFase == Fase.EnJuego;
+            netFase.Value = (int)(yaJugaban ? Fase.EnJuego : Fase.Sala);
             if (migrando) _graciaMigracionHasta = Time.unscaledTime + 45f;
         }
 
+        _ultimaFase = FaseActual;
         _estabaEnSala = FaseActual != Fase.EnJuego;
     }
+
+    // Ultima fase que ha visto esta maquina. Si el anfitrion se va, el nuevo anfitrion
+    // (que era un cliente) sabe por ella si la partida ya habia empezado.
+    private static Fase _ultimaFase = Fase.Sala;
+
+    /// <summary>La partida ya habia empezado (lo usa WorldRestorer tras un cambio de anfitrion).</summary>
+    public static bool PartidaEmpezada => _ultimaFase == Fase.EnJuego;
 
     public override void OnNetworkDespawn()
     {
@@ -182,6 +309,7 @@ public class SalaEspera : NetworkBehaviour
         if (NetworkManager != null) NetworkManager.OnClientDisconnectCallback -= AlDesconectarse;
 
         _solicitudes.Clear();
+        _cuentaDe.Clear();
         EsperandoPermiso = false;
         UIState.SalaAbierta = false;
         if (_camara != null) _camara.enabled = false;
@@ -192,6 +320,7 @@ public class SalaEspera : NetworkBehaviour
     private void AlDesconectarse(ulong cliente)
     {
         if (!IsServer) return;
+        _cuentaDe.Remove(cliente);
         netListos.Remove(cliente);
         _solicitudes.RemoveAll(s => s.cliente == cliente);
     }
@@ -277,11 +406,13 @@ public class SalaEspera : NetworkBehaviour
         bool tocaAceptar = false, tocaRechazar = false;
         if (Plataforma.Tactil) TocarSolicitud(out tocaAceptar, out tocaRechazar);
 
-        if ((teclas && Input.GetKeyDown(teclaAceptar)) || tocaAceptar) Resolver(primera, true);
-        else if (caducada || (teclas && Input.GetKeyDown(teclaRechazar)) || tocaRechazar) Resolver(primera, false);
+        bool aceptar = teclas && (Input.GetKeyDown(teclaAceptar) || Input.GetKeyDown(KeyCode.Keypad8));
+        bool rechazar = teclas && (Input.GetKeyDown(teclaRechazar) || Input.GetKeyDown(KeyCode.Keypad9));
+        if (aceptar || tocaAceptar) Resolver(primera, true);
+        else if (caducada || rechazar || tocaRechazar) Resolver(primera, false);
     }
 
-    // En movil no hay F5/F6: el aviso lleva dos botones que se tocan
+    // En movil no hay teclas: el aviso lleva dos botones que se tocan
     private static void ZonasSolicitud(out Rect caja, out Rect aceptar, out Rect rechazar)
     {
         float escala = Screen.height / 1080f;
@@ -403,6 +534,7 @@ public class SalaEspera : NetworkBehaviour
     // (la posicion la manda el dueno) y recupera su camara.
     private void AlCambiarFase(int antes, int ahora)
     {
+        _ultimaFase = (Fase)ahora;
         if ((Fase)ahora != Fase.EnJuego || (Fase)antes == Fase.EnJuego) return;
 
         var yo = NetworkPlayer.LocalPlayer;
@@ -602,8 +734,12 @@ public class SalaEspera : NetworkBehaviour
 
         GUI.Label(new Rect(caja.x + 18f * escala, caja.y, caja.width - 24f * escala, caja.height),
             "<b>" + s.nombre + "</b> quiere entrar en la partida" + mas + "\n" +
-            "<color=#7CFF8A><b>" + teclaAceptar + "</b> aceptar</color>     " +
-            "<color=#ff8a7a><b>" + teclaRechazar + "</b> rechazar</color>     " +
+            "<color=#7CFF8A><b>" + NombreTecla(teclaAceptar) + "</b> aceptar</color>     " +
+            "<color=#ff8a7a><b>" + NombreTecla(teclaRechazar) + "</b> rechazar</color>     " +
             "<color=#9da3ad>(" + quedan + " s)</color>", estilo);
     }
+
+    // "Alpha8" -> "8"
+    private static string NombreTecla(KeyCode k) =>
+        k >= KeyCode.Alpha0 && k <= KeyCode.Alpha9 ? ((int)(k - KeyCode.Alpha0)).ToString() : k.ToString();
 }
