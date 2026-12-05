@@ -63,6 +63,9 @@ public class NetworkUI : MonoBehaviour
             {
                 if (MainMenuUI.Instance != null && MainMenuUI.Instance.OptionsOverlayOpen)
                     MainMenuUI.Instance.CloseOptionsOverlay();
+                // En la sala, con la taquilla abierta, Escape la cierra
+                else if (MainMenuUI.Instance != null && MainMenuUI.Instance.TaquillaAbierta && !_menuOpen)
+                    MainMenuUI.Instance.CerrarTaquilla();
                 else
                     _menuOpen = !_menuOpen;
             }

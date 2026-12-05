@@ -7,12 +7,7 @@ public static class PlayerProfile
     private const string Key = "player_name";
     public const int MaxLength = 16;
 
-    // Color del uniforme elegido en la sala de espera (indice de AspectoJugador.Opciones)
-    public static int ColorIndex
-    {
-        get { return PlayerPrefs.GetInt("player_color", 0); }
-        set { PlayerPrefs.SetInt("player_color", value); PlayerPrefs.Save(); }
-    }
+    // El aspecto (traje, color, accesorios) esta en PreferenciasAspecto
 
     /// <summary>Con sesion iniciada, el nombre es el de la cuenta y no se puede cambiar.</summary>
     public static bool NombreDeCuenta => !string.IsNullOrEmpty(Cuenta.Usuario);

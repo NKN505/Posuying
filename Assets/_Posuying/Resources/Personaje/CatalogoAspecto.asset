@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42a8bade7d5edb045bfe19f175ec4cb4, type: 3}
+  m_Name: CatalogoAspecto
+  m_EditorClassIdentifier: 
+  trajes:
+  - id: militar
+    nombre: Militar
+    material: {fileID: 2100000, guid: d8edebe3398152f49bbf365af9034452, type: 2}
+    icono: {fileID: 2800000, guid: 809c7d400e19c2941ae7a258b36aea69, type: 3}
+    muestra: {r: 0.37864843, g: 0.3498149, b: 0.31532258, a: 1}
+  - id: swat
+    nombre: SWAT
+    material: {fileID: 2100000, guid: 78688440f372a334d977a227f3981d48, type: 2}
+    icono: {fileID: 2800000, guid: 44272cc0d36214743a5e9f04bdd2bb93, type: 3}
+    muestra: {r: 0.19563203, g: 0.20493028, b: 0.22943732, a: 1}
+  - id: delta
+    nombre: Desierto
+    material: {fileID: 2100000, guid: d48fdc280eb5dd24e818254961d9398a, type: 2}
+    icono: {fileID: 2800000, guid: 2cec91c8075f47242972f1464b7599f6, type: 3}
+    muestra: {r: 0.28065068, g: 0.2490608, b: 0.21490987, a: 1}
+  - id: mercenario
+    nombre: Mercenario
+    material: {fileID: 2100000, guid: e60464e4d0c5c204aaaa67258796f759, type: 2}
+    icono: {fileID: 2800000, guid: 4d9a11ff8ac6a6349ba943db11815b9b, type: 3}
+    muestra: {r: 0.19164385, g: 0.17792432, b: 0.17546484, a: 1}
+  - id: norte
+    nombre: Norte
+    material: {fileID: 2100000, guid: 2000ada591ddaa34398363388892662a, type: 2}
+    icono: {fileID: 2800000, guid: 947dbe7358f7f5e4cb7f51591669fd22, type: 3}
+    muestra: {r: 0.25003418, g: 0.23253809, b: 0.20393486, a: 1}
+  colores:
+  - id: original
+    nombre: Original
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - id: rojo
+    nombre: Rojo
+    color: {r: 0.95, g: 0.45, b: 0.4, a: 1}
+  - id: azul
+    nombre: Azul
+    color: {r: 0.45, g: 0.62, b: 0.98, a: 1}
+  - id: verde
+    nombre: Verde
+    color: {r: 0.5, g: 0.9, b: 0.5, a: 1}
+  - id: amarillo
+    nombre: Arena
+    color: {r: 0.98, g: 0.88, b: 0.42, a: 1}
+  - id: morado
+    nombre: Morado
+    color: {r: 0.74, g: 0.52, b: 0.95, a: 1}
+  - id: naranja
+    nombre: Naranja
+    color: {r: 1, g: 0.66, b: 0.36, a: 1}
+  - id: negro
+    nombre: Noche
+    color: {r: 0.35, g: 0.35, b: 0.38, a: 1}
+  accesorios: []
+  posesSala:
+  - {fileID: -2576967968662016515, guid: 56fd86b76fc74d24d83522069f5deb9b, type: 3}
+  - {fileID: 3094330708855449807, guid: 9508ccae6dd32b54cb61bd81eda00380, type: 3}
