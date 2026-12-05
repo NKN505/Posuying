@@ -76,6 +76,8 @@ public class ZonasCuerpo : MonoBehaviour
 
         // La primera pieza que atraviesa el rayo. Si otra entra casi a la vez
         // (se solapan: mano y antebrazo, cabeza y pecho) gana la mas concreta.
+        // Manos y pies con el doble de margen: el final de la capsula del
+        // antebrazo o de la espinilla les tapa medio volumen.
         if (_t == null || _t.Length != _piezas.Count) _t = new float[_piezas.Count];
         float tPrimera = float.MaxValue;
         for (int i = 0; i < _piezas.Count; i++)
@@ -94,7 +96,7 @@ public class ZonasCuerpo : MonoBehaviour
         if (tPrimera < float.MaxValue)
             for (int i = 0; i < _piezas.Count; i++)
             {
-                if (_t[i] > tPrimera + margen) continue;
+                if (_t[i] > tPrimera + (_piezas[i].zona == ZonaCuerpo.ManoPie ? margen * 2f : margen)) continue;
                 if (elegida == null || Concrecion(_piezas[i].zona) > Concrecion(elegida.zona))
                 {
                     elegida = _piezas[i];

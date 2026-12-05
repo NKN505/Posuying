@@ -206,7 +206,10 @@ public class FeedbackCombate : MonoBehaviour
             Color antes = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, alfa * 0.8f);
             GUI.Label(new Rect(zona.x + 2f, zona.y + 2f, zona.width, zona.height), _numeros[i].texto, estilo);
-            GUI.color = _numeros[i].muerte ? new Color(1f, 0.3f, 0.25f, alfa) : ColorZona(_numeros[i].zona, alfa);
+            // Cabeza y corazon siempre en dorado, maten o no (que mata ya lo dice
+            // la marca roja de la mira); el resto, en rojo si mata
+            GUI.color = _numeros[i].muerte && !EsCritica(_numeros[i].zona)
+                      ? new Color(1f, 0.3f, 0.25f, alfa) : ColorZona(_numeros[i].zona, alfa);
             GUI.Label(zona, _numeros[i].texto, estilo);
             GUI.color = antes;
         }
