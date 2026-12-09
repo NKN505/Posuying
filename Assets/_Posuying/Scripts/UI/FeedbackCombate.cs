@@ -31,11 +31,13 @@ public class FeedbackCombate : MonoBehaviour
         public string texto;
         public float nace;
         public bool muerte;
+        public ZonaCuerpo zona;
     }
 
     private readonly List<Numero> _numeros = new List<Numero>();
     private float _marcaHasta;
     private bool _marcaMuerte;
+    private bool _marcaCritica;
 
     private Character _jugador;
     private float _vidaAnterior = -1f;
@@ -57,12 +59,19 @@ public class FeedbackCombate : MonoBehaviour
     /// <summary>Lo llama el arma del jugador local cuando su disparo da a un enemigo.</summary>
     public static void Impacto(Vector3 punto, float dano, bool muerte)
     {
+        Impacto(punto, dano, muerte, ZonaCuerpo.Torso);
+    }
+
+    /// <summary>Igual, sabiendo por que zona del cuerpo entro: cambia el tamano y el color del numero.</summary>
+    public static void Impacto(Vector3 punto, float dano, bool muerte, ZonaCuerpo zona)
+    {
         if (_instancia == null) return;
         _instancia._marcaHasta = Time.unscaledTime + _instancia.segundosMarca * (muerte ? 1.6f : 1f);
         _instancia._marcaMuerte = muerte;
+        _instancia._marcaCritica = EsCritica(zona);
         _instancia._numeros.Add(new Numero
         {
-            punto = punto, texto = Mathf.RoundToInt(dano).ToString(), nace = Time.unscaledTime, muerte = muerte
+            punto = punto, texto = Mathf.RoundToInt(dano).ToString(), nace = Time.unscaledTime, muerte = muerte, zona = zona
         });
         if (_instancia._numeros.Count > 24) _instancia._numeros.RemoveAt(0);
     }
@@ -187,14 +196,20 @@ public class FeedbackCombate : MonoBehaviour
             if (p.z <= 0f) continue;
 
             float x = p.x, y = Screen.height - p.y - t * Screen.height * 0.07f;
-            estilo.fontSize = Mathf.RoundToInt(Screen.height / (_numeros[i].muerte ? 30f : 38f));
+            float tam = Screen.height / (_numeros[i].muerte ? 30f : 38f) * TamanoZona(_numeros[i].zona);
+            // Cabeza y corazon entran con un golpe de tamano
+            if (EsCritica(_numeros[i].zona) && t < 0.15f) tam *= Mathf.Lerp(1.45f, 1f, t / 0.15f);
+            estilo.fontSize = Mathf.RoundToInt(tam);
             float alfa = 1f - t * t;
 
-            Rect zona = new Rect(x - 60f, y - 20f, 120f, 40f);
+            Rect zona = new Rect(x - tam * 3f, y - tam, tam * 6f, tam * 2f);
             Color antes = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, alfa * 0.8f);
             GUI.Label(new Rect(zona.x + 2f, zona.y + 2f, zona.width, zona.height), _numeros[i].texto, estilo);
-            GUI.color = _numeros[i].muerte ? new Color(1f, 0.3f, 0.25f, alfa) : new Color(1f, 0.95f, 0.7f, alfa);
+            // Cabeza y corazon siempre en dorado, maten o no (que mata ya lo dice
+            // la marca roja de la mira); el resto, en rojo si mata
+            GUI.color = _numeros[i].muerte && !EsCritica(_numeros[i].zona)
+                      ? new Color(1f, 0.3f, 0.25f, alfa) : ColorZona(_numeros[i].zona, alfa);
             GUI.Label(zona, _numeros[i].texto, estilo);
             GUI.color = antes;
         }
@@ -208,11 +223,12 @@ public class FeedbackCombate : MonoBehaviour
         if (queda <= 0f) return;
 
         Vector2 centro = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-        float largo = Screen.height * 0.016f, grosor = Mathf.Max(2f, Screen.height / 400f), hueco = Screen.height * 0.012f;
+        float largo = Screen.height * 0.016f * (_marcaCritica ? 1.35f : 1f), grosor = Mathf.Max(2f, Screen.height / 400f), hueco = Screen.height * 0.012f;
 
         Matrix4x4 antesM = GUI.matrix;
         Color antes = GUI.color;
         GUI.color = _marcaMuerte ? new Color(1f, 0.2f, 0.15f, Mathf.Clamp01(queda / 0.1f))
+                                 : _marcaCritica ? new Color(1f, 0.75f, 0.2f, Mathf.Clamp01(queda / 0.1f))
                                  : new Color(1f, 1f, 1f, Mathf.Clamp01(queda / 0.1f));
         // Un aspa: cuatro rayas en diagonal que dejan libre el centro
         for (int i = 0; i < 4; i++)
@@ -222,6 +238,33 @@ public class FeedbackCombate : MonoBehaviour
             GUI.matrix = antesM;
         }
         GUI.color = antes;
+    }
+
+    // ---------- Aspecto segun la zona del cuerpo ----------
+
+    private static bool EsCritica(ZonaCuerpo z)
+    {
+        return z == ZonaCuerpo.Cabeza || z == ZonaCuerpo.Corazon;
+    }
+
+    private static float TamanoZona(ZonaCuerpo z)
+    {
+        switch (z)
+        {
+            case ZonaCuerpo.Cabeza:     return 1.3f;
+            case ZonaCuerpo.Corazon:    return 1.15f;
+            case ZonaCuerpo.Extremidad: return 0.88f;
+            case ZonaCuerpo.ManoPie:    return 0.78f;
+            default:                    return 1f;
+        }
+    }
+
+    // Dorado = critico (cabeza, corazon); apagado = poco dano (extremidades, manos, pies)
+    private static Color ColorZona(ZonaCuerpo z, float alfa)
+    {
+        if (EsCritica(z)) return new Color(1f, 0.75f, 0.2f, alfa);
+        if (z == ZonaCuerpo.Extremidad || z == ZonaCuerpo.ManoPie) return new Color(0.8f, 0.78f, 0.72f, alfa);
+        return new Color(1f, 0.95f, 0.7f, alfa);
     }
 
     // ---------- Texturas hechas por codigo ----------

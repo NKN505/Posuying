@@ -121,6 +121,8 @@ public class Bruma : MonoBehaviour
         // En el menu (aun sin personaje) la bruma es mas cerrada: las calles se pierden
         // antes y el fondo gana misterio. Al entrar en partida hay un fundido a negro.
         if (NetworkPlayer.LocalPlayer == null) visibilidad *= 0.62f;
+        // En el plato de la sala de espera manda el plato
+        if (EnPlato) visibilidad = _platoVisibilidad;
         if (!EsNumero(visibilidad) || visibilidad < 1f)
         {
             AvisarUnaVez(ref _avisoVisibilidad, "visibilidad no valida (" + visibilidad + ")");
@@ -130,7 +132,7 @@ public class Bruma : MonoBehaviour
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = _ajustes.color;
+        RenderSettings.fogColor = ColorActual;
         RenderSettings.fogDensity = Corte / _visibilidad;
 
         PonerCamaras();
@@ -139,6 +141,27 @@ public class Bruma : MonoBehaviour
     }
 
     private static bool EsNumero(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
+
+    // ---------- Plato de la sala de espera ----------
+    // Mientras se ve la sala, su plato (lejos del mapa) pide su propia bruma: mas
+    // oscura y a la distancia justa para que el suelo se funda con el fondo. Hay
+    // que pedirlo cada fotograma; si se deja de pedir, vuelve la del mapa.
+
+    private static int _platoFotograma = -10;
+    private static Color _platoColor;
+    private static float _platoVisibilidad = 26f, _platoSuelo;
+
+    public static void Plato(Color color, float visibilidad, float suelo)
+    {
+        _platoFotograma = Time.frameCount;
+        _platoColor = color;
+        _platoVisibilidad = Mathf.Max(2f, visibilidad);
+        _platoSuelo = suelo;
+    }
+
+    private static bool EnPlato => Time.frameCount - _platoFotograma <= 1;
+
+    private Color ColorActual => EnPlato ? _platoColor : _ajustes.color;
 
     private bool _avisoReloj, _avisoVisibilidad;
 
@@ -199,6 +222,7 @@ public class Bruma : MonoBehaviour
     {
         // Margen sobre la visibilidad mas larga posible, fijo, para que el corte no vaya y venga
         float lejos = _ajustes.visibilidadMaxima * GameSettings.FogVisibilityFactor * 1.15f;
+        if (EnPlato) lejos = Mathf.Max(lejos, _platoVisibilidad * 1.2f);
 
         foreach (var camara in Camera.allCameras)
         {
@@ -215,7 +239,7 @@ public class Bruma : MonoBehaviour
             if (_ajustes.taparCielo)
             {
                 camara.clearFlags = CameraClearFlags.SolidColor;
-                camara.backgroundColor = _ajustes.color;
+                camara.backgroundColor = ColorActual;
             }
             else camara.clearFlags = antes.fondo;
 
@@ -286,11 +310,12 @@ public class Bruma : MonoBehaviour
         // Alto: el oscurecer con la distancia ya lo hace la niebla de fondo
         _niebla.attenuationDistance.value = _visibilidad * 4f;
 
-        // La altura va con la camara: el mapa tiene desniveles y no hay un "suelo" unico
+        // La altura va con la camara: el mapa tiene desniveles y no hay un "suelo" unico.
+        // En el plato, desde su suelo: la luz de los focos se ve en el aire de toda la sala
         Camera camara = Camera.main;
         float y = camara != null ? camara.transform.position.y : 0f;
-        _niebla.baseHeight.value = y + 2f;
-        _niebla.maximumHeight.value = y + _ajustes.alturaVolumen;
+        _niebla.baseHeight.value = EnPlato ? _platoSuelo - 0.5f : y + 2f;
+        _niebla.maximumHeight.value = EnPlato ? _platoSuelo + 7f : y + _ajustes.alturaVolumen;
         _niebla.enableGround.value = false;
 
         // La luna
@@ -324,7 +349,9 @@ public class Bruma : MonoBehaviour
             if (volumetrica == null) volumetrica = luz.gameObject.AddComponent<VolumetricAdditionalLight>();
 
             bool foco = luz.type == LightType.Spot;
-            volumetrica.Scattering = foco ? _ajustes.brilloFocos : _ajustes.brilloPuntuales;
+            var ajuste = luz.GetComponent<AjusteLuzBruma>();
+            float propio = ajuste != null ? ajuste.dispersion : 1f;
+            volumetrica.Scattering = (foco ? _ajustes.brilloFocos : _ajustes.brilloPuntuales) * propio;
             volumetrica.Anisotropy = _ajustes.concentracion;
             // En un foco, radio alto: si no, mirando a lo largo del haz (tu propia
             // linterna) el arranque de la luz quema la pantalla en blanco

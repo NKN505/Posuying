@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // Fuera de partida es el menu de inicio. Dentro, el mismo panel hace de menu de
 // pausa (tecla Escape, que gestiona NetworkUI) y de opciones, para que todo
 // tenga el mismo aspecto.
-public class MainMenuUI : MonoBehaviour
+public partial class MainMenuUI : MonoBehaviour
 {
     private enum Tab { Crear, Buscar, Codigo, Opciones, Cuenta, Pausa }
 
@@ -145,6 +145,7 @@ public class MainMenuUI : MonoBehaviour
             Vista antes = _vista;
             _vista = vista;
             _root.gameObject.SetActive(vista != Vista.Oculto);
+            if (vista != Vista.Sala) CerrarTaquilla(true);
 
             bool inicio = vista == Vista.Inicio;
             // El fondo del menu (mapa en directo, vineta, grano) solo fuera de partida
@@ -726,179 +727,9 @@ public class MainMenuUI : MonoBehaviour
     }
 
     // ---------- SALA DE ESPERA ----------
-    // Solo los botones y los textos: a los jugadores se les ve en 3D detras
-    // (los coloca y los enfoca SalaEspera). Por eso aqui no hay panel central,
-    // solo un titulo arriba y una barra abajo.
+    // La interfaz de la sala y la taquilla estan en MainMenuUISala.cs (misma clase).
 
     private RectTransform _panel;
-    private RectTransform _sala;
-    private Text _salaTitulo, _salaSubtitulo, _salaCodigo, _salaAviso, _salaBotonTexto;
-    private GameObject _salaBoton, _salaCopiar;
-    private Button _salaBotonComp;
-    private BotonMenu _salaBotonEstilo;
-
-    private void BuildSala()
-    {
-        _sala = NewRect("Sala", _root, Vector2.zero);
-        _sala.anchorMin = Vector2.zero;
-        _sala.anchorMax = Vector2.one;
-        _sala.offsetMin = Vector2.zero;
-        _sala.offsetMax = Vector2.zero;
-        _sala.gameObject.SetActive(false);
-
-        // Arriba: titulo y cuantos sois
-        RectTransform arriba = NewRect("Arriba", _sala, new Vector2(900f, 110f));
-        arriba.anchorMin = arriba.anchorMax = new Vector2(0.5f, 1f);
-        arriba.anchoredPosition = new Vector2(0f, -110f);
-        _salaTitulo = Label("Titulo", "SALA DE ESPERA", arriba, new Vector2(0f, 22f), new Vector2(900f, 56f),
-            40, TextAnchor.MiddleCenter, Color.white);
-        _salaSubtitulo = Label("Subtitulo", "", arriba, new Vector2(0f, -26f), new Vector2(900f, 30f),
-            18, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.8f));
-
-        // Abajo: codigo, boton principal y salir
-        RectTransform barra = NewRect("Barra", _sala, new Vector2(820f, 132f));
-        barra.anchorMin = barra.anchorMax = new Vector2(0.5f, 0f);
-        barra.anchoredPosition = new Vector2(0f, 120f);
-        AddImage(barra, EstiloMenu.Panel);
-
-        _salaCodigo = Label("Código", "", barra, new Vector2(-270f, 30f), new Vector2(240f, 30f),
-            18, TextAnchor.MiddleCenter, Color.white);
-        _salaCopiar = Button("Copiar código", barra, new Vector2(-270f, -6f), new Vector2(170f, 28f), () =>
-        {
-            if (onlineSession != null) Portapapeles.Copiar(onlineSession.JoinCode);
-        }).gameObject;
-
-        Button principal = Button("LISTO", barra, new Vector2(0f, 14f), new Vector2(280f, 60f), PulsarBotonSala, accentColor);
-        _salaBoton = principal.gameObject;
-        _salaBotonComp = principal;
-        _salaBotonEstilo = principal.GetComponent<BotonMenu>();
-        _salaBotonTexto = principal.GetComponentInChildren<Text>();
-        _salaBotonTexto.resizeTextMaxSize = 24;
-        _salaBotonTexto.fontSize = 24;
-
-        Button("SALIR DE LA SALA", barra, new Vector2(270f, 14f), new Vector2(190f, 36f),
-            NetworkUI.LeaveGame, new Color(0.35f, 0.1f, 0.1f, 1f));
-
-        _salaAviso = Label("Aviso", "", barra, new Vector2(0f, -44f), new Vector2(780f, 26f),
-            14, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.75f));
-
-        // Encima de la barra: el color del uniforme, un cuadrado por opcion
-        int n = AspectoJugador.Opciones.Length;
-        _salaColores = NewRect("Colores", _sala, new Vector2(120f + n * 40f, 44f));
-        _salaColores.anchorMin = _salaColores.anchorMax = new Vector2(0.5f, 0f);
-        _salaColores.anchoredPosition = new Vector2(0f, 214f);
-        AddImage(_salaColores, EstiloMenu.Panel);
-        Label("Rotulo", "UNIFORME", _salaColores, new Vector2(-n * 20f, 0f), new Vector2(110f, 30f),
-            14, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.8f));
-
-        _salaMarcos = new Image[n];
-        for (int i = 0; i < n; i++)
-        {
-            int indice = i;
-            float x = 60f - n * 20f + i * 40f + 20f;
-
-            // Marco (se ilumina en el elegido) con el color dentro
-            RectTransform marco = NewRect("Marco" + i, _salaColores, new Vector2(34f, 34f));
-            marco.anchoredPosition = new Vector2(x, 0f);
-            _salaMarcos[i] = AddImage(marco, buttonColor);
-            _salaMarcos[i].raycastTarget = false;
-
-            Button muestra = Button("", _salaColores, new Vector2(x, 0f), new Vector2(26f, 26f), () =>
-            {
-                var yo = NetworkPlayer.LocalPlayer;
-                var aspecto = yo != null ? yo.GetComponent<AspectoJugador>() : null;
-                if (aspecto != null) aspecto.Elegir(indice);
-                else PlayerProfile.ColorIndex = indice;
-            }, AspectoJugador.Opciones[i].color);
-            // Los botones del menu tintan al pasar el raton: aqui el color es el dato
-            var colores = muestra.colors;
-            colores.highlightedColor = Color.white;
-            colores.pressedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
-            muestra.colors = colores;
-        }
-    }
-
-    private RectTransform _salaColores;
-    private Image[] _salaMarcos;
-
-    private void PulsarBotonSala()
-    {
-        var sala = SalaEspera.Instance;
-        if (sala == null || !sala.IsSpawned) return;
-
-        if (sala.IsServer) { PostUI(uiStart); sala.Empezar(); }
-        else sala.CambiarListo();
-    }
-
-    private void UpdateSala()
-    {
-        var sala = SalaEspera.Instance;
-        if (sala == null || !sala.IsSpawned) return;
-
-        string codigo = onlineSession != null ? onlineSession.JoinCode : "";
-        _salaCodigo.text = string.IsNullOrEmpty(codigo) ? "Partida local" : "CÓDIGO:  " + codigo;
-        _salaCopiar.SetActive(!string.IsNullOrEmpty(codigo));
-
-        // El color elegido, marcado; sin personaje todavia no hay nada que vestir
-        bool esperando = sala.EsperandoPermiso || sala.FaseActual == SalaEspera.Fase.EnJuego;
-        if (_salaColores != null)
-        {
-            _salaColores.gameObject.SetActive(!esperando);
-            var yoAspecto = NetworkPlayer.LocalPlayer != null ? NetworkPlayer.LocalPlayer.GetComponent<AspectoJugador>() : null;
-            int elegido = yoAspecto != null && yoAspecto.IsSpawned ? yoAspecto.Indice : PlayerProfile.ColorIndex;
-            for (int i = 0; i < _salaMarcos.Length; i++)
-                _salaMarcos[i].color = i == elegido ? Color.white : buttonColor;
-        }
-
-        // Llegue con la partida empezada: solo queda esperar
-        if (sala.EsperandoPermiso || (sala.FaseActual == SalaEspera.Fase.EnJuego))
-        {
-            _salaTitulo.text = "PARTIDA EN CURSO";
-            _salaSubtitulo.text = "Esperando a que el anfitrión te deje entrar...";
-            _salaBoton.SetActive(false);
-            _salaAviso.text = "Si no responde en unos segundos, la solicitud se rechaza sola";
-            return;
-        }
-
-        int jugadores = sala.JugadoresEnSala();
-        int faltan = sala.FaltanPorEstarListos();
-        _salaBoton.SetActive(true);
-
-        if (sala.FaseActual == SalaEspera.Fase.CuentaAtras)
-        {
-            _salaTitulo.text = "LA PARTIDA EMPIEZA EN  " + Mathf.CeilToInt(sala.SegundosParaEmpezar);
-            _salaSubtitulo.text = "";
-        }
-        else
-        {
-            _salaTitulo.text = "SALA DE ESPERA";
-            _salaSubtitulo.text = jugadores + (jugadores == 1 ? " jugador" : " jugadores") +
-                                  (faltan > 0 ? "   ·   faltan " + faltan + " por estar listos" : "   ·   todos listos");
-        }
-
-        string tecla = Controles.NombreTecla(Controles.Tecla(Accion.Chat));
-        if (sala.IsServer)
-        {
-            bool puede = faltan == 0 && sala.FaseActual == SalaEspera.Fase.Sala;
-            _salaBotonTexto.text = sala.FaseActual == SalaEspera.Fase.CuentaAtras ? "EMPEZANDO..." : "EMPEZAR PARTIDA";
-            // Sin poder empezar, el boton se ve apagado (lo pinta BotonMenu)
-            _salaBotonComp.interactable = puede;
-            _salaBotonEstilo.QuitarColorBase();
-            _salaAviso.text = faltan > 0
-                ? "Eres el anfitrión: podrás empezar cuando todos estén listos.   " + tecla + ": chat"
-                : "Eres el anfitrión: empieza cuando quieras.   " + tecla + ": chat";
-        }
-        else
-        {
-            bool listo = sala.LocalListo;
-            _salaBotonTexto.text = listo ? "LISTO  (pulsa para cancelar)" : "ESTOY LISTO";
-            _salaBotonComp.interactable = true;
-            if (listo) _salaBotonEstilo.FijarColorBase(new Color(0.2f, 0.42f, 0.27f, 1f));
-            else _salaBotonEstilo.QuitarColorBase();
-            _salaAviso.text = (listo ? "Esperando a que el anfitrión empiece la partida." : "Marca LISTO cuando lo estés.") +
-                              "   " + tecla + ": chat";
-        }
-    }
 
     // ---------- PAUSA (Escape dentro de la partida) ----------
 
