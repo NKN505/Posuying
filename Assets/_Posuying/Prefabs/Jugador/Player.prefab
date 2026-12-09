@@ -1162,6 +1162,21 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 9500000, guid: a980fb7137f2e194a8a2e064607659c8, type: 3}
   m_PrefabInstance: {fileID: 8706869791174039202}
   m_PrefabAsset: {fileID: 0}
+--- !u!137 &8706869791170960640 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 13700002, guid: a980fb7137f2e194a8a2e064607659c8, type: 3}
+  m_PrefabInstance: {fileID: 8706869791174039202}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8706869791170960642 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 13700000, guid: a980fb7137f2e194a8a2e064607659c8, type: 3}
+  m_PrefabInstance: {fileID: 8706869791174039202}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8706869791170960646 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 13700004, guid: a980fb7137f2e194a8a2e064607659c8, type: 3}
+  m_PrefabInstance: {fileID: 8706869791174039202}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &8706869791174135810 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 100000, guid: a980fb7137f2e194a8a2e064607659c8, type: 3}
@@ -1204,7 +1219,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 1881604731
+  GlobalObjectIdHash: 3610567159
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1683,6 +1698,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
+  cuerpo:
+  - {fileID: 8706869791170960642}
+  - {fileID: 8706869791170960640}
+  - {fileID: 8706869791170960646}
+  ranuraMaterial: 0
 --- !u!1 &8706869791174135812 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 100006, guid: a980fb7137f2e194a8a2e064607659c8, type: 3}

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 // Sala de espera antes de la partida, al estilo de Fortnite: al crear o unirse
 // no se aparece directamente en el mapa, sino en una sala donde se ve a todos los
@@ -8,8 +9,10 @@ using UnityEngine;
 // empieza la partida cuando lo estan todos.
 //
 // Ocurre en la MISMA escena del mapa (no hay carga de escena en red): los
-// jugadores se colocan en fila en un punto, quietos, y se miran con una camara
-// fija. Mientras tanto no hay enemigos ni mision.
+// jugadores se colocan en fila en el plato de la sala (PlatoSala, un estudio a
+// oscuras lejos del mapa), en pose de reposo, y se miran con una camara que se
+// mueve despacio. Desde la taquilla (MainMenuUI) la camara se acerca a tu
+// personaje para personalizarlo. Mientras tanto no hay enemigos ni mision.
 //
 // QUIEN LLEGA CON LA PARTIDA EMPEZADA no entra por las buenas: se queda en
 // espera y al anfitrion le sale la solicitud para aceptarla o rechazarla.
@@ -92,6 +95,21 @@ public class SalaEspera : NetworkBehaviour
     private Vector3 _centro, _adelante;
     private bool _sitioCalculado;
     private bool _estabaEnSala;
+    private PlatoSala _plato;
+
+    /// <summary>La taquilla esta abierta: la camara se acerca a mi personaje (lo pone MainMenuUI).</summary>
+    public static bool TaquillaAbierta;
+    /// <summary>Grados que el jugador ha girado su personaje arrastrando en la taquilla.</summary>
+    public static float GiroTaquilla;
+
+    // Camara: se mueve hacia donde toca con suavidad
+    private bool _camaraLista;
+    private Vector3 _camPos, _camMira, _velPos, _velMira;
+    private float _fov;
+
+    // Destello bajo los pies de quien cambia de aspecto
+    private readonly Dictionary<ulong, ulong> _aspectoVisto = new Dictionary<ulong, ulong>();
+    private readonly Dictionary<ulong, float> _destello = new Dictionary<ulong, float>();
 
     void Awake()
     {
@@ -314,7 +332,11 @@ public class SalaEspera : NetworkBehaviour
         UIState.SalaAbierta = false;
         if (_camara != null) _camara.enabled = false;
         if (_luz != null) _luz.enabled = false;
+        if (_plato != null) _plato.Mostrar(false);
+        QuitarPoses();
+        TaquillaAbierta = false;
         _sitioCalculado = false;
+        _camaraLista = false;
     }
 
     private void AlDesconectarse(ulong cliente)
@@ -494,6 +516,7 @@ public class SalaEspera : NetworkBehaviour
             UIState.SalaAbierta = false;
             if (_camara != null && _camara.enabled) _camara.enabled = false;
             if (_luz != null && _luz.enabled) _luz.enabled = false;
+            if (_plato != null) _plato.Mostrar(false);
             return;
         }
 
@@ -516,7 +539,14 @@ public class SalaEspera : NetworkBehaviour
 
         if (camaraDeSala) ColocarCamara();
         if (_camara != null && _camara.enabled != camaraDeSala) _camara.enabled = camaraDeSala;
-        if (_luz != null && _luz.enabled != camaraDeSala) _luz.enabled = camaraDeSala;
+        // El foco de antes solo si no hay plato (el plato trae sus luces)
+        bool luzVieja = camaraDeSala && _plato == null;
+        if (_luz != null && _luz.enabled != luzVieja) _luz.enabled = luzVieja;
+        if (!camaraDeSala)
+        {
+            _camaraLista = false;   // la proxima vez vuelve a entrar acercandose
+            if (_plato != null) _plato.Mostrar(false);
+        }
 
         if (yo != null)
         {
@@ -527,7 +557,85 @@ public class SalaEspera : NetworkBehaviour
             if (enSala) ColocarmeEnLaFila(yo);
         }
 
+        ActualizarFigurantes(enSala && camaraDeSala);
+        if (!enSala) { TaquillaAbierta = false; GiroTaquilla = 0f; }
+
         _estabaEnSala = enSala;
+    }
+
+    // ---------- Los jugadores en la sala: pose de reposo y anillo bajo los pies ----------
+
+    private readonly List<PlayerController> _enFila = new List<PlayerController>();
+
+    private void ActualizarFigurantes(bool enSala)
+    {
+        if (!enSala)
+        {
+            QuitarPoses();
+            return;
+        }
+
+        // El mismo orden que la fila (por id de cliente): igual en todas las maquinas
+        _enFila.Clear();
+        foreach (var p in NetworkPlayer.AllPlayers)
+            if (p != null && p.GetComponent<NetworkPlayer>() != null) _enFila.Add(p);
+        _enFila.Sort((a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+
+        var catalogo = CatalogoAspecto.Instancia;
+        float ahora = Time.unscaledTime;
+
+        for (int i = 0; i < _enFila.Count; i++)
+        {
+            var p = _enFila[i];
+
+            // De pie, en reposo: cada uno con su animacion y a su ritmo
+            if (catalogo != null && catalogo.posesSala != null && catalogo.posesSala.Length > 0)
+            {
+                var pose = p.GetComponent<PoseSala>();
+                if (pose == null) pose = p.gameObject.AddComponent<PoseSala>();
+                int cual = (int)(p.OwnerClientId % (ulong)catalogo.posesSala.Length);
+                pose.Poner(catalogo.posesSala[cual], (p.OwnerClientId * 0.37f) % 1f);
+                _posesPuestas = true;
+            }
+
+            if (_plato == null) continue;
+
+            // Destello cuando cambia de aspecto (al elegir en la taquilla)
+            var aspecto = p.GetComponent<AspectoJugador>();
+            if (aspecto != null && aspecto.IsSpawned)
+            {
+                ulong ahoraAspecto = aspecto.Actual.Empaquetar();
+                if (_aspectoVisto.TryGetValue(p.OwnerClientId, out ulong antes) && antes != ahoraAspecto)
+                    _destello[p.OwnerClientId] = ahora;
+                _aspectoVisto[p.OwnerClientId] = ahoraAspecto;
+            }
+
+            bool anfitrion = p.OwnerClientId == NetworkManager.ServerClientId;
+            bool listo = EstaListo(p.OwnerClientId);
+            Color color = anfitrion ? EstiloMenu.Aviso : listo ? EstiloMenu.Ok : new Color(0.72f, 0.76f, 0.84f);
+            float brillo = anfitrion || listo ? 0.95f : 0.55f;
+            if (p.IsOwner) brillo += 0.3f + 0.12f * Mathf.Sin(ahora * 2.2f);
+            if (_destello.TryGetValue(p.OwnerClientId, out float cuando))
+                brillo += 1.4f * Mathf.Exp(-(ahora - cuando) * 4.5f);
+
+            _plato.Anillo(i, p.transform.position, color, brillo);
+        }
+
+        if (_plato != null) _plato.OcultarAnillosDesde(_enFila.Count);
+    }
+
+    private bool _posesPuestas;
+
+    private void QuitarPoses()
+    {
+        if (!_posesPuestas) return;
+        _posesPuestas = false;
+        foreach (var p in NetworkPlayer.AllPlayers)
+        {
+            if (p == null) continue;
+            var pose = p.GetComponent<PoseSala>();
+            if (pose != null && pose.Activa) pose.Quitar();
+        }
     }
 
     // Empieza la partida: cada uno lleva a SU personaje a un punto de aparicion
@@ -560,6 +668,15 @@ public class SalaEspera : NetworkBehaviour
         if (_sitioCalculado) return;
         _sitioCalculado = true;
 
+        // Lo normal: el plato de la sala (si falta su prefab, lo de antes)
+        _plato = PlatoSala.Asegurar();
+        if (_plato != null)
+        {
+            _centro = _plato.Centro;
+            _adelante = _plato.Adelante;
+            return;
+        }
+
         if (punto != null)
         {
             _centro = punto.position;
@@ -591,7 +708,8 @@ public class SalaEspera : NetworkBehaviour
         CalcularSitio();
         Vector3 lado = Vector3.Cross(Vector3.up, _adelante);
         // Centrados: con 1 jugador en medio, con 2 uno a cada lado...
-        float desvio = (indice - (total - 1) * 0.5f) * separacion;
+        float paso = _plato != null ? _plato.separacion : separacion;
+        float desvio = (indice - (total - 1) * 0.5f) * paso;
         return _centro + lado * desvio;
     }
 
@@ -617,8 +735,8 @@ public class SalaEspera : NetworkBehaviour
             if (cc != null) cc.enabled = true;
         }
 
-        // De cara a la camara
-        yo.transform.rotation = Quaternion.LookRotation(_adelante, Vector3.up);
+        // De cara a la camara (en la taquilla, girado lo que haya arrastrado el jugador)
+        yo.transform.rotation = Quaternion.LookRotation(_adelante, Vector3.up) * Quaternion.Euler(0f, GiroTaquilla, 0f);
     }
 
     private void ColocarCamara()
@@ -631,6 +749,12 @@ public class SalaEspera : NetworkBehaviour
             _camara = go.AddComponent<Camera>();
             _camara.enabled = false;
             _camara.depth = 5f;
+            _camara.nearClipPlane = 0.1f;
+            // Con postprocesado (brillo, vineta, desenfoque del fondo): sin el se veia plano
+            var datos = _camara.GetUniversalAdditionalCameraData();
+            datos.renderPostProcessing = true;
+            datos.antialiasing = Plataforma.Tactil ? AntialiasingMode.FastApproximateAntialiasing
+                                                   : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             // Ve los cuerpos de todos (tambien el mio) y nunca las manos de primera persona
             go.AddComponent<SpectatorCameraVisual>();
 
@@ -647,6 +771,12 @@ public class SalaEspera : NetworkBehaviour
             _luz.enabled = false;
         }
 
+        if (_plato != null)
+        {
+            CamaraDelPlato();
+            return;
+        }
+
         _luz.color = colorLuz;
         _luz.intensity = intensidadLuz;
         _luz.transform.rotation = Quaternion.LookRotation((_centro + Vector3.up * 1.1f) - _luz.transform.position, Vector3.up);
@@ -655,6 +785,58 @@ public class SalaEspera : NetworkBehaviour
         _camara.transform.position = _centro + _adelante * distanciaCamara + Vector3.up * alturaCamara;
         _camara.transform.rotation = Quaternion.LookRotation(
             (_centro + Vector3.up * alturaMirada) - _camara.transform.position, Vector3.up);
+    }
+
+    // En el plato: plano de la fila o, con la taquilla abierta, de mi personaje a
+    // la izquierda (el panel va a la derecha). Entra acercandose y se mece despacio.
+    private void CamaraDelPlato()
+    {
+        var plato = _plato;
+        Vector3 lado = Vector3.Cross(Vector3.up, _adelante);
+        Vector3 derechaPantalla = -lado;   // la camara mira hacia -adelante
+
+        Vector3 mira = _centro + Vector3.up * plato.alturaMirada;
+        Vector3 pos = _centro + _adelante * plato.distanciaCamara + Vector3.up * plato.alturaCamara;
+        float fov = plato.campoDeVision;
+
+        var yo = NetworkPlayer.LocalPlayer;
+        if (TaquillaAbierta && yo != null)
+        {
+            Vector3 pies = new Vector3(yo.transform.position.x, _centro.y, yo.transform.position.z);
+            mira = pies + Vector3.up * plato.alturaMiradaTaquilla + derechaPantalla * plato.desplazamientoTaquilla;
+            pos = mira + _adelante * plato.distanciaTaquilla + Vector3.up * (plato.alturaTaquilla - plato.alturaMiradaTaquilla);
+            fov = plato.campoDeVisionTaquilla;
+        }
+
+        // Vaiven lento, que no se note como movimiento sino como "vida"
+        float t = Time.unscaledTime;
+        pos += lado * (Mathf.Sin(t * 0.21f) * plato.vaiven) +
+               Vector3.up * (Mathf.Sin(t * 0.13f + 1.3f) * plato.vaiven * 0.4f);
+
+        float dt = Time.unscaledDeltaTime;
+        if (!_camaraLista)
+        {
+            // Al entrar en la sala, desde mas atras y mas alto
+            _camPos = pos + _adelante * 2.6f + Vector3.up * 0.7f;
+            _camMira = mira;
+            _velPos = _velMira = Vector3.zero;
+            _fov = fov;
+            _camaraLista = true;
+        }
+        _camPos = Vector3.SmoothDamp(_camPos, pos, ref _velPos, 0.6f, Mathf.Infinity, dt);
+        _camMira = Vector3.SmoothDamp(_camMira, mira, ref _velMira, 0.5f, Mathf.Infinity, dt);
+        _fov = Mathf.Lerp(_fov, fov, 1f - Mathf.Exp(-dt * 4f));
+
+        _camara.transform.position = _camPos;
+        _camara.transform.rotation = Quaternion.LookRotation(_camMira - _camPos, Vector3.up);
+        _camara.fieldOfView = _fov;
+
+        // Nitidez: los jugadores enfocados; el atrezo del fondo, suave
+        float d = Vector3.Distance(_camPos, _camMira);
+        plato.Enfocar(d + (TaquillaAbierta ? 1.2f : 2.6f), d + (TaquillaAbierta ? 6f : 12f));
+
+        plato.Mostrar(true);
+        Bruma.Plato(plato.colorBruma, plato.visibilidad, _centro.y);
     }
 
     // ---------- Sobre cada jugador: nombre y si esta listo ----------
@@ -669,37 +851,104 @@ public class SalaEspera : NetworkBehaviour
         if (IsServer && _solicitudes.Count > 0) DibujarSolicitud();
     }
 
+    // Nombre grande y, debajo, un punto de color con el estado: LISTO, NO LISTO o
+    // ANFITRION. Encima de la cabeza (del hueso, sirve para cualquier modelo). En
+    // la taquilla no: la camara esta encima de tu personaje.
+    private static Texture2D _punto;
+
     private void DibujarEtiquetas()
     {
-        var estilo = new GUIStyle(GUI.skin.label)
+        if (TaquillaAbierta) return;
+
+        float escala = Screen.height / 1080f;
+        var estiloNombre = new GUIStyle(GUI.skin.label)
         {
-            alignment = TextAnchor.LowerCenter, richText = true, fontSize = Mathf.RoundToInt(Screen.height / 40f),
-            font = EstiloMenu.Titulos   // la misma letra que los menus
+            alignment = TextAnchor.LowerCenter, fontSize = Mathf.RoundToInt(30f * escala),
+            font = EstiloMenu.Titulos, clipping = TextClipping.Overflow
         };
+        var estiloEstado = new GUIStyle(estiloNombre)
+        {
+            alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(15f * escala)
+        };
+        var estiloTu = new GUIStyle(estiloEstado) { alignment = TextAnchor.LowerCenter, fontSize = Mathf.RoundToInt(13f * escala) };
+        if (_punto == null) _punto = Circulo(32);
 
         foreach (var p in NetworkPlayer.AllPlayers)
         {
             if (p == null || p.GetComponent<NetworkPlayer>() == null) continue;
 
-            Vector3 sp = _camara.WorldToScreenPoint(p.transform.position + Vector3.up * 2.05f);
+            Vector3 sp = _camara.WorldToScreenPoint(PuntoCabeza(p) + Vector3.up * 0.34f);
             if (sp.z <= 0f) continue;
+            float x = sp.x, y = Screen.height - sp.y;
 
             var nombre = p.GetComponent<PlayerName>();
             bool anfitrion = p.OwnerClientId == NetworkManager.ServerClientId;
             bool listo = EstaListo(p.OwnerClientId);
+            string estado = EstiloMenu.Espaciado(anfitrion ? "ANFITRIÓN" : listo ? "LISTO" : "NO LISTO");
+            Color colorEstado = anfitrion ? EstiloMenu.Aviso : listo ? EstiloMenu.Ok : EstiloMenu.TextoSuave;
 
-            string texto = "<b>" + (nombre != null ? nombre.Name : "Jugador") + "</b>\n" +
-                           (anfitrion ? "<color=#ffd27a>ANFITRIÓN</color>"
-                            : listo ? "<color=#7CFF8A>LISTO</color>" : "<color=#ff8a7a>NO LISTO</color>");
+            // Nombre
+            var zonaNombre = new Rect(x - 220f * escala, y - 46f * escala, 440f * escala, 40f * escala);
+            ConSombra(zonaNombre, nombre != null ? nombre.Name : "Jugador", estiloNombre, EstiloMenu.Texto, escala);
 
-            Rect zona = new Rect(sp.x - 160f, Screen.height - sp.y - 80f, 320f, 80f);
+            // TU, encima del tuyo
+            if (p.IsOwner)
+                ConSombra(new Rect(zonaNombre.x, zonaNombre.y - 20f * escala, zonaNombre.width, 20f * escala),
+                          EstiloMenu.Espaciado("TÚ"), estiloTu, EstiloMenu.AcentoTexto, escala);
+
+            // Punto + estado, centrados bajo el nombre
+            float ancho = estiloEstado.CalcSize(new GUIContent(estado)).x;
+            float punto = 9f * escala, hueco = 8f * escala;
+            float izq = x - (punto + hueco + ancho) * 0.5f;
+            float medio = y + 8f * escala;
             Color antes = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.85f);
-            GUI.Label(new Rect(zona.x + 2f, zona.y + 2f, zona.width, zona.height),
-                      System.Text.RegularExpressions.Regex.Replace(texto, "</?color[^>]*>", ""), estilo);
+            GUI.color = colorEstado;
+            GUI.DrawTexture(new Rect(izq, medio - punto * 0.5f, punto, punto), _punto);
             GUI.color = antes;
-            GUI.Label(zona, texto, estilo);
+            ConSombra(new Rect(izq + punto + hueco, medio - 12f * escala, ancho + 4f, 24f * escala),
+                      estado, estiloEstado, colorEstado, escala);
         }
+    }
+
+    private static void ConSombra(Rect zona, string texto, GUIStyle estilo, Color color, float escala)
+    {
+        Color antes = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, 0.8f * color.a);
+        GUI.Label(new Rect(zona.x + 1.5f * escala, zona.y + 1.5f * escala, zona.width, zona.height), texto, estilo);
+        GUI.color = color;
+        GUI.Label(zona, texto, estilo);
+        GUI.color = antes;
+    }
+
+    private static Vector3 PuntoCabeza(PlayerController p)
+    {
+        var animator = p.GetComponent<Animator>();
+        if (animator != null && animator.isHuman)
+        {
+            Transform cabeza = animator.GetBoneTransform(HumanBodyBones.Head);
+            if (cabeza != null) return cabeza.position;
+        }
+        return p.transform.position + Vector3.up * 1.7f;
+    }
+
+    private static Texture2D Circulo(int lado)
+    {
+        var tex = new Texture2D(lado, lado, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp
+        };
+        var px = new Color32[lado * lado];
+        float r = lado * 0.5f;
+        for (int y = 0; y < lado; y++)
+            for (int x = 0; x < lado; x++)
+            {
+                float d = Mathf.Sqrt((x + 0.5f - r) * (x + 0.5f - r) + (y + 0.5f - r) * (y + 0.5f - r));
+                byte a = (byte)(Mathf.Clamp01(r - d) * 255f);
+                px[y * lado + x] = new Color32(255, 255, 255, a);
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return tex;
     }
 
     // Aviso al anfitrion, arriba a la derecha, sin sacarle del juego: responde con dos teclas
