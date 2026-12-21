@@ -15,12 +15,19 @@ public class AjustesGore : ScriptableObject
     public Material carne;
     [Tooltip("Hueso que asoma en el corte limpio (machete)")]
     public GameObject munonLimpio;
-    [Tooltip("Tapon del miembro reventado (escopeta, mas adelante)")]
+    [Tooltip("Hueso astillado del miembro arrancado (escopeta)")]
     public GameObject munonDesgarrado;
     [Tooltip("Salpicadura en el momento del corte")]
     public GameObject sangreCorte;
     [Tooltip("Chorro que sale del munon durante un rato")]
     public GameObject sangreMunon;
+
+    [Tooltip("Pedazo de carne que salta al arrancar un miembro")]
+    public GameObject grumo;
+    [Tooltip("Agujero de bala o de perdigon")]
+    public Material herida;
+    [Tooltip("Herida abierta, con el hueso a la vista")]
+    public Material heridaGrande;
 
     [Tooltip("Machete que cruza la vista al golpear")]
     public GameObject machete;
@@ -59,6 +66,20 @@ public class AjustesGore : ScriptableObject
     public float impulsoArriba = 2f;
     [Tooltip("Giro al salir despedido (rad/s)")]
     public float giro = 8f;
+
+    [Header("Escopeta: pedazos que saltan")]
+    public int grumos = 5;
+    public int grumosCabeza = 14;
+
+    [Header("Heridas de bala")]
+    [Tooltip("Radio de la mancha de un balazo (m)")]
+    public float radioHerida = 0.045f;
+    [Tooltip("Radio de la herida abierta (m)")]
+    public float radioHeridaGrande = 0.1f;
+    [Tooltip("Dos balazos a menos de esto (m) se juntan en una herida abierta")]
+    public float juntarHeridas = 0.05f;
+    [Tooltip("Heridas a la vez en un enemigo; al pasar, se borra la mas vieja")]
+    public int maxHeridas = 14;
 
     [Header("Munon")]
     [Tooltip("Tamano del hueso respecto al grosor del miembro. 1 = su grosor natural.")]

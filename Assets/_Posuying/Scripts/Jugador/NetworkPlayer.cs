@@ -102,24 +102,27 @@ public class NetworkPlayer : NetworkBehaviour
     // avisa al servidor, que lo reparte, y cada maquina lo hace sonar en la copia
     // de ese jugador.
 
-    public void AvisarDisparo()
+    // Viaja que arma es (su orden entre las del jugador), para que suene la suya
+    public void AvisarDisparo(ArmaDeFuego arma)
     {
-        if (IsSpawned && IsOwner) DisparoServerRpc();
+        if (!IsSpawned || !IsOwner) return;
+        int cual = System.Array.IndexOf(GetComponentsInChildren<ArmaDeFuego>(true), arma);
+        DisparoServerRpc((byte)Mathf.Max(0, cual));
     }
 
     [ServerRpc(Delivery = RpcDelivery.Unreliable)]
-    private void DisparoServerRpc()
+    private void DisparoServerRpc(byte arma)
     {
-        DisparoClientRpc();
+        DisparoClientRpc(arma);
     }
 
     [ClientRpc(Delivery = RpcDelivery.Unreliable)]
-    private void DisparoClientRpc()
+    private void DisparoClientRpc(byte cual)
     {
         if (IsOwner) return;   // el mio ya ha sonado al disparar
 
-        var arma = GetComponentInChildren<Handgun>(true);
-        if (arma != null) arma.PlayRemoteShot(gameObject);
+        var armas = GetComponentsInChildren<ArmaDeFuego>(true);
+        if (cual < armas.Length) armas[cual].PlayRemoteShot(gameObject);
         SondaPruebas.DisparosOidos++;
     }
 

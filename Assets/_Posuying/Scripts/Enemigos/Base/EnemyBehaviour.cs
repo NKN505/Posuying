@@ -127,7 +127,7 @@ public abstract class EnemyBehaviour : Character
         if (!IsServer && _cortadas.Value != 0)
         {
             _cuerpo = Desmembrable.De(this);
-            _cuerpo.AplicarMascara(_cortadas.Value);
+            _cuerpo.AplicarMascara(_cortadas.Value, _desgarradas.Value);
         }
     }
 
@@ -431,6 +431,10 @@ public abstract class EnemyBehaviour : Character
     private readonly NetworkVariable<int> _cortadas = new NetworkVariable<int>(
         0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+    // De esas, cuales arranco la escopeta (el munon es otro)
+    private readonly NetworkVariable<int> _desgarradas = new NetworkVariable<int>(
+        0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
     /// <summary>Velocidad que le queda (1 entero). Multiplicar por esto al poner agent.speed.</summary>
     public float FactorVelocidad { get { return _cuerpo != null ? _cuerpo.FactorVelocidad : 1f; } }
     /// <summary>Dano que le queda a sus golpes (1 entero).</summary>
@@ -479,14 +483,89 @@ public abstract class EnemyBehaviour : Character
             // Sin cabeza no hay enemigo
             if (cuerpo.Tipo(pieza) == TipoMiembro.Cabeza) TakeDamage(GetHealth(), punto, direccion);
         }
+        Perder(pieza, direccion, false);
+    }
 
+    private void Perder(int pieza, Vector3 direccion, bool desgarrado)
+    {
         // Despues del dano: el ClientRpc del ragdoll sale antes que el del corte
         float antes = FactorVelocidad;
         _cortadas.Value |= 1 << pieza;
-        CortarRpc(pieza, direccion);
+        if (desgarrado) _desgarradas.Value |= 1 << pieza;
+        CortarRpc(pieza, direccion, desgarrado);
 
         // Los que ponen la velocidad una sola vez (los de horda) se frenan aqui
         if (agent != null) agent.speed *= FactorVelocidad / Mathf.Max(0.01f, antes);
+    }
+
+    // ---------- Escopeta ----------
+    // Un solo aviso por disparo: el dano total y cuanto se ha llevado cada miembro
+    // (0 si estaba lejos: entonces solo hiere).
+
+    public void RequestDamagePerdigones(float total, Vector3 punto, Vector3 direccion, byte[] piezas, float[] danos)
+    {
+        if (IsServer)
+        {
+            UltimoAtacante = NetworkManager.LocalClientId;
+            AplicarPerdigones(total, punto, direccion, piezas, danos);
+        }
+        else PerdigonesRpc(total, punto, direccion, piezas, danos);
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void PerdigonesRpc(float total, Vector3 punto, Vector3 direccion, byte[] piezas, float[] danos, RpcParams rpcParams = default)
+    {
+        UltimoAtacante = rpcParams.Receive.SenderClientId;
+        AplicarPerdigones(total, punto, direccion, piezas, danos);
+    }
+
+    private void AplicarPerdigones(float total, Vector3 punto, Vector3 direccion, byte[] piezas, float[] danos)
+    {
+        bool estabaVivo = GetHealth() > 0f;
+        TakeDamage(total, punto, direccion);
+        if (!estabaVivo || piezas == null || danos == null) return;
+
+        var cuerpo = Desmembrable.De(this);
+        for (int i = 0; i < piezas.Length && i < danos.Length; i++)
+        {
+            int pieza = piezas[i];
+            if (!cuerpo.SePuedeCortar(pieza)) continue;
+            float vida = VidaDeMiembro(cuerpo.Tipo(pieza)), queda;
+            if (!_vidaMiembro.TryGetValue(pieza, out queda)) queda = vida;
+            queda -= danos[i];
+            _vidaMiembro[pieza] = queda;
+
+            // Si el tiro lo mata, basta con haberle destrozado medio miembro
+            if (queda > (GetHealth() > 0f ? 0f : vida * 0.5f)) continue;
+
+            if (GetHealth() > 0f && cuerpo.Tipo(pieza) == TipoMiembro.Cabeza) TakeDamage(GetHealth(), punto, direccion);
+            Perder(pieza, direccion, true);
+        }
+    }
+
+    // ---------- Heridas ----------
+
+    /// <summary>
+    /// Marca en la piel los balazos, en todas las maquinas. Se llama donde se dispara
+    /// y devuelve donde ha dado cada bala en la malla (las que la tocan).
+    /// </summary>
+    public System.Collections.Generic.List<Desmembrable.Toque> MarcarHeridas(Vector3 origen, Vector3[] direcciones, float distancia)
+    {
+        // La distancia es hasta la capsula: el cuerpo puede estar algo mas adentro
+        var toques = Desmembrable.De(this).Tocar(origen, direcciones, distancia + 1.5f);
+        if (toques.Count > 0 && IsSpawned)
+        {
+            var heridas = new Desmembrable.HeridaRed[toques.Count];
+            for (int i = 0; i < heridas.Length; i++) heridas[i] = toques[i].herida;
+            HeridasRpc(heridas);
+        }
+        return toques;
+    }
+
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Everyone)]
+    private void HeridasRpc(Desmembrable.HeridaRed[] heridas)
+    {
+        Desmembrable.De(this).Marcar(heridas);
     }
 
     private float VidaDeMiembro(TipoMiembro tipo)
@@ -498,10 +577,10 @@ public abstract class EnemyBehaviour : Character
     }
 
     [Rpc(SendTo.Everyone)]
-    private void CortarRpc(int pieza, Vector3 direccion)
+    private void CortarRpc(int pieza, Vector3 direccion, bool desgarrado)
     {
         _cuerpo = Desmembrable.De(this);
-        _cuerpo.Cortar(pieza, direccion);
+        _cuerpo.Cortar(pieza, direccion, true, desgarrado);
     }
 
     void OnDrawGizmosSelected()

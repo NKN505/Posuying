@@ -41,6 +41,9 @@ public class ItemPickup : NetworkBehaviour
 
         foreach (var c in GetComponentsInChildren<Collider>(true))
             c.enabled = !isTaken;
+
+        foreach (var l in GetComponentsInChildren<Light>(true))
+            l.enabled = !isTaken;
     }
 
     void OnTriggerEnter(Collider other)
@@ -62,5 +65,8 @@ public class ItemPickup : NetworkBehaviour
         }
 
         taken.Value = true;
+
+        var pertenencias = other.GetComponent<Pertenencias>();
+        if (pertenencias != null) pertenencias.AvisarClientRpc("Recoges: " + item.itemName);
     }
 }

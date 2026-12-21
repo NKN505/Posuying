@@ -24,6 +24,16 @@ using UnityEngine;
 // avisa a todos para que cada maquina haga el corte (EnemyBehaviour.CortarRpc). Los trozos son solo
 // visuales y locales: no son objetos de red.
 //
+// DOS CORTES
+// El machete corta limpio. La escopeta arranca (desgarrado): el borde sale
+// irregular, el hueso astillado, saltan grumos de carne y la cabeza revienta.
+// Las heridas de bala estan en Desmembrable.Heridas.cs.
+//
+// CUANTA SANGRE (Opciones > General, cada jugador la suya: GameSettings.Gore)
+// Alta: todo. Baja: se corta, pero sin heridas, chorros ni grumos. Nada: el
+// enemigo pierde el miembro a efectos del juego (se arrastra, pega menos) pero
+// no se ve ni corte ni sangre.
+//
 // No toca RagdollDeath: los colliders del miembro cortado se apagan desde aqui
 // despues de que el ragdoll los encienda.
 //
@@ -31,7 +41,7 @@ using UnityEngine;
 // importacion (lo hace Posuying > Gore > Montar recursos).
 public enum TipoMiembro { Cabeza, Brazo, Pierna, Otro }
 
-public class Desmembrable : MonoBehaviour
+public partial class Desmembrable : MonoBehaviour
 {
     private class Pieza
     {
@@ -363,15 +373,15 @@ public class Desmembrable : MonoBehaviour
     /// Deja al enemigo sin las piezas de la mascara, sin trozos ni sangre: para
     /// quien entra en la partida cuando ya se han cortado.
     /// </summary>
-    public void AplicarMascara(int mascara)
+    public void AplicarMascara(int mascara, int desgarradas = 0)
     {
         Preparar();
         // De la punta hacia dentro, como se fueron cortando
         for (int i = _piezas.Count - 1; i >= 0; i--)
-            if ((mascara & (1 << i)) != 0) Cortar(i, Vector3.zero, false);
+            if ((mascara & (1 << i)) != 0) Cortar(i, Vector3.zero, false, (desgarradas & (1 << i)) != 0);
     }
 
-    public void Cortar(int indice, Vector3 direccionGolpe, bool conEfectos = true)
+    public void Cortar(int indice, Vector3 direccionGolpe, bool conEfectos = true, bool desgarrado = false)
     {
         Preparar();
         var ajustes = AjustesGore.Cargar();
@@ -379,6 +389,14 @@ public class Desmembrable : MonoBehaviour
         var p = _piezas[indice];
         if (p.cortada) return;
         p.cortada = true;
+
+        if (GameSettings.Gore <= 0)
+        {
+            foreach (int h in p.hijas) _piezas[h].cortada = true;
+            ActualizarFactores();
+            return;
+        }
+        _desgarrado = desgarrado;
 
         Vector3 junta = p.hueso.position;
         Vector3 punta = PosPunta(p);
@@ -418,8 +436,13 @@ public class Desmembrable : MonoBehaviour
         foreach (var r in p.hueso.GetComponentsInChildren<MeshRenderer>(true))
             r.transform.SetParent(trozo.transform, true);
 
-        if (!conEfectos || (caras == 0 && trozo.transform.childCount == 0))
+        // La cabeza no vuela entera con un escopetazo: revienta
+        bool revienta = desgarrado && p.tipo == TipoMiembro.Cabeza;
+        var tapon = desgarrado && ajustes.munonDesgarrado != null ? ajustes.munonDesgarrado : ajustes.munonLimpio;
+
+        if (!conEfectos || revienta || (caras == 0 && trozo.transform.childCount == 0))
         {
+            trozo.SetActive(false);
             Destroy(trozo);
         }
         else
@@ -438,20 +461,27 @@ public class Desmembrable : MonoBehaviour
             rb.maxDepenetrationVelocity = 2f;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            rb.linearVelocity = velocidad + golpe * ajustes.impulso + Vector3.up * ajustes.impulsoArriba;
+            rb.linearVelocity = velocidad + golpe * ajustes.impulso * (desgarrado ? 1.6f : 1f) + Vector3.up * ajustes.impulsoArriba;
             rb.angularVelocity = Random.insideUnitSphere * ajustes.giro;
 
             datos.Registrar(ajustes);
-            Poner(ajustes.munonLimpio, trozo.transform, centroCorte, -eje, diametro);
+            Poner(tapon, trozo.transform, centroCorte, -eje, diametro);
         }
 
         // Munon y chorro en el cuerpo, colgando del hueso que queda
         Transform cuerpo = p.hueso.parent != null ? p.hueso.parent : transform;
-        var munon = Poner(ajustes.munonLimpio, cuerpo, centroCorte, eje, diametro);
+        var munon = Poner(tapon, cuerpo, centroCorte, eje, diametro);
         if (conEfectos)
         {
-            Efecto(ajustes.sangreMunon, centroCorte, Quaternion.LookRotation(eje), munon != null ? munon.transform : cuerpo);
+            bool alta = GameSettings.Gore >= 2;
+            if (alta) Efecto(ajustes.sangreMunon, centroCorte, Quaternion.LookRotation(eje), munon != null ? munon.transform : cuerpo);
             Efecto(ajustes.sangreCorte, centroCorte, Quaternion.LookRotation(golpe), null);
+            if (alta && desgarrado)
+            {
+                Vector3 centro = revienta ? Vector3.Lerp(junta, punta, 0.5f) : centroCorte;
+                if (revienta) Efecto(ajustes.sangreCorte, centro, Quaternion.LookRotation(eje), null);
+                Grumos(ajustes, revienta ? ajustes.grumosCabeza : ajustes.grumos, centro, golpe, p.radio);
+            }
             Sonar(ajustes.eventoCorte, centroCorte);
         }
 
@@ -466,7 +496,7 @@ public class Desmembrable : MonoBehaviour
     {
         if (carne == null) return;
         var malla = new Mesh { name = "Carne vieja" };
-        carne.BakeMesh(malla, true);
+        carne.BakeMesh(malla, false);
         datos.mallas.Add(malla);
         var go = new GameObject("Carne");
         go.layer = trozo.gameObject.layer;
@@ -478,7 +508,7 @@ public class Desmembrable : MonoBehaviour
     }
 
     // La abertura mas grande del corte en curso, en el mundo
-    private bool _hayCorte;
+    private bool _hayCorte, _desgarrado;
     private float _perimetroCorte, _radioCorte;
     private Vector3 _centroCorte;
     private readonly List<Mesh> _tapones = new List<Mesh>();
@@ -501,11 +531,11 @@ public class Desmembrable : MonoBehaviour
         var enTrozo = HuesosDentro(piel, p, out bool alguno);
         if (!alguno) return 0;
 
-        bool[] delTrozo = Mascara(entera, enTrozo);
+        bool[] delTrozo = Mascara(entera, enTrozo, _desgarrado);
 
         // La pose de ahora, antes de tocar nada
         var horneada = new Mesh();
-        piel.BakeMesh(horneada, true);
+        piel.BakeMesh(horneada, false);
         var posiciones = horneada.vertices;
         var normales = horneada.normals;
         var uvs = original.uv;
@@ -584,7 +614,7 @@ public class Desmembrable : MonoBehaviour
         if (nNor.Count != nPos.Count) malla.RecalculateNormals();
         datos.mallas.Add(malla);
 
-        // BakeMesh con escala: los vertices ya estan en metros, en el espacio de
+        // BakeMesh sin "useScale": los vertices ya estan en metros, en el espacio de
         // la piel. El objeto va en su posicion y giro, con escala 1.
         var go = new GameObject(piel.name);
         go.layer = trozo.gameObject.layer;
@@ -594,6 +624,7 @@ public class Desmembrable : MonoBehaviour
         var mr = go.AddComponent<MeshRenderer>();
         mr.sharedMaterials = piel.sharedMaterials;
 
+        RepartirHeridas(piel, delTrozo, posiciones, normales, go.transform, datos);
         Tapar(piel, p, original, posiciones, enTrozo, aristasVan, aristasQuedan, eje, go.transform, datos);
         return total;
     }
@@ -806,16 +837,22 @@ public class Desmembrable : MonoBehaviour
         }
     }
 
-    // Vertices que pertenecen al trozo: los que pesan al menos la mitad en sus huesos
-    private static bool[] Mascara(Mesh malla, bool[] enTrozo)
+    // Vertices que pertenecen al trozo: los que pesan al menos la mitad en sus huesos.
+    // Desgarrado, el limite baila: el borde sale a jirones. El ruido sale del punto
+    // de la malla, asi que es el mismo en todas las maquinas.
+    private static bool[] Mascara(Mesh malla, bool[] enTrozo, bool desgarrado = false)
     {
         var clave = new System.Text.StringBuilder(malla.GetInstanceID().ToString());
         for (int k = 0; k < enTrozo.Length; k++) if (enTrozo[k]) clave.Append(',').Append(k);
+        if (desgarrado) clave.Append('d');
         string c = clave.ToString();
         if (MascarasCache.TryGetValue(c, out var hecha)) return hecha;
 
         var pesos = malla.boneWeights;
         var res = new bool[malla.vertexCount];
+        var pos = desgarrado ? malla.vertices : null;
+        // El tamano de la malla da la escala del ruido, venga en cm o en m
+        float grano = 45f / Mathf.Max(1e-5f, malla.bounds.size.magnitude);
         for (int v = 0; v < pesos.Length && v < res.Length; v++)
         {
             var w = pesos[v];
@@ -824,7 +861,14 @@ public class Desmembrable : MonoBehaviour
             if (Dentro(enTrozo, w.boneIndex1)) suma += w.weight1;
             if (Dentro(enTrozo, w.boneIndex2)) suma += w.weight2;
             if (Dentro(enTrozo, w.boneIndex3)) suma += w.weight3;
-            res[v] = suma >= 0.5f;
+            float limite = 0.5f;
+            if (desgarrado)
+            {
+                Vector3 q = pos[v] * grano;
+                limite += (Mathf.PerlinNoise(q.x + q.z * 0.7f + 113f, q.y - q.z * 0.6f + 57f) - 0.5f) * 1.1f;
+                limite = Mathf.Clamp(limite, 0.08f, 0.92f);
+            }
+            res[v] = suma >= limite;
         }
         MascarasCache[c] = res;
         return res;
@@ -840,6 +884,26 @@ public class Desmembrable : MonoBehaviour
         go.transform.localScale = Vector3.one * diametro;
         go.transform.SetParent(padre, true);
         return go;
+    }
+
+    // Pedazos de carne que saltan al arrancar un miembro
+    private static void Grumos(AjustesGore ajustes, int cuantos, Vector3 centro, Vector3 golpe, float radio)
+    {
+        if (ajustes.grumo == null) return;
+        for (int i = 0; i < cuantos; i++)
+        {
+            Vector3 fuera = Random.insideUnitSphere;
+            var go = Instantiate(ajustes.grumo, centro + fuera * radio * 0.6f, Random.rotation);
+            go.transform.localScale = Vector3.Scale(Vector3.one * Random.Range(0.6f, 1.5f),
+                new Vector3(Random.Range(0.7f, 1.3f), Random.Range(0.6f, 1f), Random.Range(0.7f, 1.3f)));
+            var rb = go.GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.linearVelocity = golpe * Random.Range(1.5f, 5f) + fuera * 2.2f + Vector3.up * Random.Range(0.5f, 2.5f);
+                rb.angularVelocity = Random.insideUnitSphere * 15f;
+            }
+            Destroy(go, ajustes.vidaTrozo * Random.Range(0.4f, 0.7f));
+        }
     }
 
     private static void Efecto(GameObject prefab, Vector3 pos, Quaternion giro, Transform padre)
@@ -887,5 +951,6 @@ public class Desmembrable : MonoBehaviour
     {
         foreach (var m in _copias.Values) if (m != null) Destroy(m);
         foreach (var m in _tapones) if (m != null) Destroy(m);
+        foreach (var h in _heridas) foreach (var c in h.capas) if (c.malla != null) Destroy(c.malla);
     }
 }

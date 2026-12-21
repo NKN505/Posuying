@@ -1190,7 +1190,7 @@ public partial class MainMenuUI : MonoBehaviour
 
         float w = _content.sizeDelta.x;
         float top = _content.sizeDelta.y / 2f;
-        _rowStep = _optionsTab == OptionsTab.Graficos ? 27f : 32f;
+        _rowStep = _optionsTab == OptionsTab.Graficos || _optionsTab == OptionsTab.General ? 27f : 32f;
 
         // Sub-pestanas de categoria
         string[] names = { "GENERAL", "GRÁFICOS", "AUDIO", "CONTROLES" };
@@ -1288,6 +1288,11 @@ public partial class MainMenuUI : MonoBehaviour
         StepRow(7, "Alcance minimapa", () => Mathf.RoundToInt(GameSettings.MinimapRange) + " m",
             () => GameSettings.MinimapRange = Mathf.Max(15f, GameSettings.MinimapRange - 5f),
             () => GameSettings.MinimapRange = Mathf.Min(100f, GameSettings.MinimapRange + 5f));
+
+        // Tambien de cada jugador. Vale desde el siguiente golpe.
+        StepRow(8, "Sangre", () => GameSettings.GoreNames[Mathf.Clamp(GameSettings.Gore, 0, 2)],
+            () => GameSettings.Gore = Mathf.Max(0, GameSettings.Gore - 1),
+            () => GameSettings.Gore = Mathf.Min(2, GameSettings.Gore + 1));
     }
 
     private void BuildGraphicsOptions()

@@ -15,6 +15,10 @@ namespace AK
     {
         static const AkUniqueID PLAY_AMBIENCE_CITY = 4265630256U;
         static const AkUniqueID PLAY_BODY_IMPACT = 1420097335U;
+        static const AkUniqueID PLAY_ESCOPETA_DISPARO = 618563445U;
+        static const AkUniqueID PLAY_ESCOPETA_RECARGA = 78225322U;
+        static const AkUniqueID PLAY_ESCOPETA_SACAR = 1560598335U;
+        static const AkUniqueID PLAY_ESCOPETA_SECO = 3608408141U;
         static const AkUniqueID PLAY_GORE_CORTE = 1413805963U;
         static const AkUniqueID PLAY_LAST_BULLET_01 = 2621760585U;
         static const AkUniqueID PLAY_LAST_BULLET_02 = 2621760586U;

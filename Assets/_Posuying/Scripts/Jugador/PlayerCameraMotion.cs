@@ -404,7 +404,7 @@ public sealed class PlayerCameraMotion : MonoBehaviour
         {
             float ammo = _weapon.GetCurrentAmmo();
             if (_lastAmmo >= 0f && ammo < _lastAmmo && !_weapon.GetIsReloading())
-                OnShot();
+                OnShot(_weapon.FuerzaRetroceso);
             _lastAmmo = ammo;
         }
 

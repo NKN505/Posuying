@@ -195,8 +195,7 @@ public class ObjetoSoltado : NetworkBehaviour
         {
             case TipoSoltado.Municion:
                 if (pertenencias == null) return;
-                pertenencias.RecibirMunicionClientRpc(cantidad);
-                pertenencias.AvisarClientRpc("+" + Mathf.RoundToInt(cantidad) + " balas");
+                pertenencias.RecibirMunicionClientRpc(cantidad, true);   // el dueno dice cuantas: depende del arma
                 Retirar();
                 break;
 

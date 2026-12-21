@@ -13,6 +13,8 @@ using UnityEngine.Rendering;
 //   - La textura de la gota (hecha aqui, nada que bajar ni licenciar).
 //   - Prefabs en Resources/Gore: los dos munones (del FBX de Blender) y las dos
 //     sangres (salpicadura del corte y chorro del munon).
+//   - Heridas de bala: dos texturas con relieve (agujero, y abierta con hueso)
+//     y el grumo de carne que salta con la escopeta. Todo hecho aqui.
 //   - Resources/Gore/AjustesGore con todo enlazado.
 //   - Read/Write en las mallas de los enemigos: sin eso no se pueden cortar.
 public static class MontarGore
@@ -91,6 +93,11 @@ public static class MontarGore
 
         var machete = PrefabMachete(lit);
 
+        // ---- Escopeta: heridas y grumos ----
+        var herida = MatHerida("Gore_Herida", lit, false);
+        var heridaGrande = MatHerida("Gore_HeridaGrande", lit, true);
+        var grumo = PrefabGrumo(carne);
+
         // ---- Ajustes ----
         string rutaAjustes = CarpetaRes + "/AjustesGore.asset";
         var ajustes = AssetDatabase.LoadAssetAtPath<AjustesGore>(rutaAjustes);
@@ -105,6 +112,9 @@ public static class MontarGore
         ajustes.sangreCorte = sangreCorte;
         ajustes.sangreMunon = sangreMunon;
         ajustes.machete = machete;
+        ajustes.herida = herida;
+        ajustes.heridaGrande = heridaGrande;
+        ajustes.grumo = grumo;
         EditorUtility.SetDirty(ajustes);
 
         // ---- Mallas de los enemigos legibles ----
@@ -292,6 +302,145 @@ public static class MontarGore
         r.renderMode = ParticleSystemRenderMode.Stretch;
         r.velocityScale = porVelocidad;
         r.lengthScale = 2.2f;
+    }
+
+    // ---- Heridas de bala ----
+    // Capas de fuera a dentro: salpicadura de sangre, borde de piel levantado,
+    // grasa, musculo y agujero. En la grande, en vez de agujero asoma el hueso roto.
+
+    private static Material MatHerida(string nombre, Shader lit, bool grande)
+    {
+        const int lado = 256;
+        var color = new Texture2D(lado, lado, TextureFormat.RGBA32, false);
+        var alturas = new float[lado, lado];
+        for (int y = 0; y < lado; y++)
+            for (int x = 0; x < lado; x++)
+            {
+                color.SetPixel(x, y, PuntoHerida((x + 0.5f) / lado * 2f - 1f, (y + 0.5f) / lado * 2f - 1f, grande, out float h));
+                alturas[x, y] = h;
+            }
+        color.Apply();
+        var relieve = new Texture2D(lado, lado, TextureFormat.RGBA32, false, true);
+        for (int y = 0; y < lado; y++)
+            for (int x = 0; x < lado; x++)
+            {
+                float A(int i, int j) => alturas[Mathf.Clamp(i, 0, lado - 1), Mathf.Clamp(j, 0, lado - 1)];
+                var n = new Vector3((A(x - 1, y) - A(x + 1, y)) * 9f, (A(x, y - 1) - A(x, y + 1)) * 9f, 1f).normalized;
+                relieve.SetPixel(x, y, new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f));
+            }
+        relieve.Apply();
+        var tColor = GuardarTextura(color, CarpetaMat + "/" + nombre + ".png", TextureWrapMode.Clamp);
+        string rutaN = CarpetaMat + "/" + nombre + "_N.png";
+        var tRelieve = GuardarTextura(relieve, rutaN, TextureWrapMode.Clamp);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(rutaN);
+        if (imp.textureType != TextureImporterType.NormalMap) { imp.textureType = TextureImporterType.NormalMap; imp.SaveAndReimport(); }
+        tRelieve = AssetDatabase.LoadAssetAtPath<Texture2D>(rutaN);
+
+        return Mat(nombre, lit, m =>
+        {
+            m.SetTexture("_BaseMap", tColor);
+            m.SetTexture("_BumpMap", tRelieve);
+            m.EnableKeyword("_NORMALMAP");
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Smoothness", 0.72f);
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_BlendModePreserveSpecular", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent - 50;
+        });
+    }
+
+    // x, y de -1 a 1
+    private static Color PuntoHerida(float x, float y, bool grande, out float altura)
+    {
+        float s = grande ? 31f : 0f;
+        float N(float f, float d) => Mathf.PerlinNoise(x * f + d + s + 60f, y * f + d + s + 60f) - 0.5f;
+        float borde = N(2.6f, 0f) * 0.34f + N(7f, 9f) * 0.16f + N(17f, 21f) * 0.07f;
+        float r = Mathf.Sqrt(x * x + y * y) + borde;
+
+        // Radios de cada capa
+        float hondo = grande ? 0.24f : 0.20f, musculo = grande ? 0.50f : 0.33f, grasa = musculo + 0.05f, piel = grasa + 0.06f;
+        float fibras = Mathf.PerlinNoise(x * 5f + y * 2f + 90f, y * 26f - x * 9f + 90f);
+        float fino = N(24f, 47f) + 0.5f;
+
+        Color cSangre = Color.Lerp(new Color(0.13f, 0.004f, 0.004f), new Color(0.24f, 0.012f, 0.010f), fino);
+        Color cPiel = new Color(0.20f, 0.02f, 0.018f);
+        Color cGrasa = Color.Lerp(new Color(0.45f, 0.20f, 0.11f), new Color(0.33f, 0.06f, 0.04f), fino);
+        Color cMusculo = Color.Lerp(new Color(0.15f, 0.008f, 0.008f), new Color(0.42f, 0.045f, 0.035f), fibras);
+        Color cHondo = Color.Lerp(new Color(0.02f, 0.001f, 0.001f), new Color(0.07f, 0.004f, 0.004f), fino);
+
+        float Paso(float a, float b, float v) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, v));
+        Color c = Color.Lerp(cHondo, cMusculo, Paso(hondo - 0.10f, hondo + 0.03f, r));
+        altura = Mathf.Lerp(0f, 0.55f + fibras * 0.12f, Paso(hondo - 0.16f, hondo + 0.05f, r));
+        c = Color.Lerp(c, cGrasa, Paso(musculo - 0.03f, musculo + 0.01f, r));
+        c = Color.Lerp(c, cPiel, Paso(grasa - 0.02f, grasa + 0.02f, r));
+        altura = Mathf.Lerp(altura, 1.05f, Paso(musculo - 0.07f, grasa, r));
+        altura = Mathf.Lerp(altura, 0.85f, Paso(piel - 0.02f, piel + 0.14f, r));
+        c = Color.Lerp(c, cSangre, Paso(piel - 0.03f, piel + 0.04f, r));
+
+        if (grande)
+        {
+            // Hueso cruzado en el fondo, partido por la mitad
+            float a = x * 0.92f + y * 0.39f, b = -x * 0.39f + y * 0.92f + N(5f, 70f) * 0.06f;
+            float grueso = 0.125f + N(4f, 33f) * 0.05f;
+            float grieta = Mathf.Abs(a - 0.05f - N(12f, 88f) * 0.22f);
+            float dentro = (1f - Paso(grueso - 0.03f, grueso + 0.01f, Mathf.Abs(b))) * (1f - Paso(0.36f, 0.44f, r)) * Paso(0.015f, 0.045f, grieta);
+            Color cHueso = Color.Lerp(new Color(0.62f, 0.50f, 0.36f), new Color(0.38f, 0.12f, 0.08f), Mathf.Clamp01(fino * 1.3f - 0.35f));
+            c = Color.Lerp(c, cHueso, dentro);
+            altura = Mathf.Lerp(altura, 0.75f - (b * b) / (grueso * grueso) * 0.25f, dentro);
+        }
+
+        // Fuera de la herida, sangre que se va perdiendo; nada en el borde del cuadro
+        float mancha = 1f - Paso(piel + 0.02f, piel + (grande ? 0.30f : 0.36f), r + N(11f, 5f) * 0.25f);
+        float cuadro = 1f - Paso(0.85f, 0.98f, Mathf.Sqrt(x * x + y * y));
+        c.a = Mathf.Clamp01(mancha) * cuadro * (r < piel + 0.03f ? 1f : 0.85f);
+        return c;
+    }
+
+    // Bola de carne deformada, de unos 3 cm, con fisica
+    private static GameObject PrefabGrumo(Material carne)
+    {
+        const string rutaMalla = CarpetaArte + "/Grumo.asset";
+        var esfera = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        var fuente = esfera.GetComponent<MeshFilter>().sharedMesh;
+        var v = fuente.vertices;
+        for (int i = 0; i < v.Length; i++)
+        {
+            Vector3 n = v[i].normalized;
+            float b = Mathf.PerlinNoise(n.x * 2.3f + n.z * 1.1f + 20f, n.y * 2.3f - n.z * 1.7f + 20f);
+            v[i] = n * (0.010f + 0.013f * b);
+        }
+        Object.DestroyImmediate(esfera);
+        var malla = AssetDatabase.LoadAssetAtPath<Mesh>(rutaMalla);
+        bool nueva = malla == null;
+        if (nueva) malla = new Mesh { name = "Grumo" };
+        malla.Clear();
+        malla.vertices = v;
+        malla.uv = fuente.uv;
+        malla.triangles = fuente.triangles;
+        malla.RecalculateNormals();
+        malla.RecalculateBounds();
+        if (nueva) AssetDatabase.CreateAsset(malla, rutaMalla);
+
+        var go = new GameObject("Grumo");
+        int capa = LayerMask.NameToLayer("Ragdoll");
+        if (capa >= 0) go.layer = capa;
+        go.AddComponent<MeshFilter>().sharedMesh = malla;
+        go.AddComponent<MeshRenderer>().sharedMaterial = carne;
+        go.AddComponent<BoxCollider>().size = Vector3.one * 0.028f;     // caja: no rueda
+        var rb = go.AddComponent<Rigidbody>();
+        rb.mass = 0.03f;
+        rb.angularDamping = 2f;
+        rb.linearDamping = 0.2f;
+        return Guardar(go, CarpetaRes + "/Grumo.prefab");
     }
 
     // Carne: manchas de rojo oscuro con vetas de grasa. Se repite sin costura

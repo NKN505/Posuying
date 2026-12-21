@@ -35,6 +35,7 @@ public static class GameSettings
     private const string KeyVoiceOn = "opt_voice_on";
     private const string KeyVoiceVol = "opt_vol_voice";
     private const string KeyMic = "opt_mic";
+    private const string KeyGore = "opt_gore";
 
     // ---------- Valores disponibles ----------
     // Un unico control para los fotogramas: VSync y limite manual se excluyen
@@ -97,6 +98,11 @@ public static class GameSettings
     // Nombre del microfono elegido. Vacio = el predeterminado del sistema.
     public static string MicDevice = "";
 
+    // Sangre y desmembramiento, cada jugador lo suyo: 0 = nada, 1 = baja, 2 = alta.
+    // Lo que le pasa al enemigo (se arrastra, pega menos) es igual en los tres.
+    public static int Gore = 2;
+    public static readonly string[] GoreNames = { "Desactivada", "Baja", "Alta" };
+
     // Avisa a quien dependa de un ajuste (camara del jugador, contador de FPS...)
     public static event System.Action Changed;
 
@@ -143,6 +149,7 @@ public static class GameSettings
         VoiceEnabled = PlayerPrefs.GetInt(KeyVoiceOn, 1) == 1;
         VoiceVolume = PlayerPrefs.GetFloat(KeyVoiceVol, 1f);
         MicDevice = PlayerPrefs.GetString(KeyMic, "");
+        Gore = Mathf.Clamp(PlayerPrefs.GetInt(KeyGore, 2), 0, 2);
 
         _loaded = true;
     }
@@ -175,6 +182,7 @@ public static class GameSettings
         PlayerPrefs.SetInt(KeyVoiceOn, VoiceEnabled ? 1 : 0);
         PlayerPrefs.SetFloat(KeyVoiceVol, VoiceVolume);
         PlayerPrefs.SetString(KeyMic, MicDevice);
+        PlayerPrefs.SetInt(KeyGore, Gore);
 
         PlayerPrefs.Save();
     }

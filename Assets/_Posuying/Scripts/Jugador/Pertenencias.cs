@@ -87,8 +87,12 @@ public class Pertenencias : NetworkBehaviour
         float total = 0f;
         foreach (var arma in GetComponentsInChildren<Weapon>(true))
         {
-            total += arma.GetCurrentAmmo() + arma.GetReserveAmmo();
-            if (reaparece) Recargar(arma, arma.GetCapacity(), reservaAlReaparecer);
+            // La que nunca ha sacado no la lleva: su municion no existe
+            bool suya = arma.ObjetoInventario == null || arma.Estrenada;
+            if (suya) total += (arma.GetCurrentAmmo() + arma.GetReserveAmmo()) * arma.BalasPorUnidad;
+
+            // Un arma del inventario se queda en la mochila: la proxima vendra cargada
+            if (reaparece || arma.ObjetoInventario != null) Llenar(arma);
             else Recargar(arma, 0f, 0f);
         }
 
@@ -99,13 +103,13 @@ public class Pertenencias : NetworkBehaviour
     private void RestablecerMunicionClientRpc()
     {
         if (!IsOwner) return;
-        foreach (var arma in GetComponentsInChildren<Weapon>(true))
-            Recargar(arma, arma.GetCapacity(), reservaAlReaparecer);
+        foreach (var arma in GetComponentsInChildren<Weapon>(true)) Llenar(arma);
     }
 
-    // Municion recogida del suelo: va al arma que llevas en la mano
+    // Municion recogida del suelo: va al arma que llevas en la mano. Se cuenta en
+    // balas de pistola; un cartucho de escopeta vale varias.
     [ClientRpc]
-    public void RecibirMunicionClientRpc(float balas)
+    public void RecibirMunicionClientRpc(float balas, bool avisar = false)
     {
         if (!IsOwner) return;
 
@@ -113,13 +117,22 @@ public class Pertenencias : NetworkBehaviour
         if (arma == null) arma = GetComponentInChildren<Weapon>(true);
         if (arma == null) return;
 
-        Recargar(arma, arma.GetCurrentAmmo(), Mathf.Min(reservaMaxima, arma.GetReserveAmmo() + balas));
+        float unidades = Mathf.Max(1f, Mathf.Round(balas / arma.BalasPorUnidad));
+        float tope = Mathf.Round(reservaMaxima / arma.BalasPorUnidad);
+        Recargar(arma, arma.GetCurrentAmmo(), Mathf.Min(tope, arma.GetReserveAmmo() + unidades));
+        if (avisar) Notifications.Show("+" + unidades + (arma.BalasPorUnidad > 1f ? " cartuchos" : " balas"));
     }
 
     [ClientRpc]
     public void AvisarClientRpc(string mensaje)
     {
         if (IsOwner) Notifications.Show(mensaje);
+    }
+
+    private void Llenar(Weapon arma)
+    {
+        arma.Estrenada = false;
+        Recargar(arma, arma.GetCapacity(), Mathf.Round(reservaAlReaparecer / arma.BalasPorUnidad));
     }
 
     // Deja cargador y reserva en esos valores y actualiza los estados que usa el

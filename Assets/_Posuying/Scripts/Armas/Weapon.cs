@@ -27,6 +27,36 @@ public abstract class Weapon : MonoBehaviour{
              "vacias, que es un fallo evidente, en vez de con un arma que no lleva.")]
     [SerializeField] private WeaponGrip grip = WeaponGrip.Unarmed;
 
+    [Header("Inventario")]
+    [Tooltip("Objeto del inventario que es esta arma: se saca al elegir su hueco del " +
+             "cinturon (ver CambioArma). Vacio = se lleva siempre, es la de por defecto.")]
+    [SerializeField] private ItemData objetoInventario;
+
+    public ItemData ObjetoInventario => objetoInventario;
+
+    /// <summary>Cuantas balas del suelo vale cada una de esta arma (un cartucho, varias).</summary>
+    public virtual float BalasPorUnidad => 1.0f;
+
+    /// <summary>Golpe de camara al disparar (1 = pistola).</summary>
+    public virtual float FuerzaRetroceso => 1.0f;
+
+    /// <summary>La ha tenido en la mano desde que empezo o reaparecio.</summary>
+    public bool Estrenada { get; set; }
+
+    /// <summary>Recien sacada: no dispara hasta que las manos la suben.</summary>
+    public virtual void Sacar(float segundos)
+    {
+        Estrenada = true;
+        isSwitchingWeapon = true;
+        CancelInvoke(nameof(TerminarDeSacar));
+        Invoke(nameof(TerminarDeSacar), segundos);
+    }
+
+    protected void TerminarDeSacar()
+    {
+        isSwitchingWeapon = false;
+    }
+
     // ---------------------------
     // APUNTADO Y ZOOM (comun a todas las armas)
     // ---------------------------
@@ -793,6 +823,9 @@ public abstract class Weapon : MonoBehaviour{
             FeedbackCombate.Impacto(punto, finalDamage, enemy.GetHealth() - finalDamage <= 0.0f, zona);
         }
 
+        // La marca en la piel, antes del dano: si muere, la pose aun es esta
+        enemy.MarcarHeridas(hit.point - direction * hit.distance, new[] { direction }, hit.distance);
+
         enemy.RequestDamage(finalDamage, punto, direction);
 
         return finalDamage;
@@ -1061,7 +1094,9 @@ public abstract class Weapon : MonoBehaviour{
         // Si el arma se guarda a mitad de disparo o de recarga, que no se
         // queden los flags colgados: al volver a sacarla no dispararia.
         CancelInvoke(nameof(StopShooting));
+        CancelInvoke(nameof(TerminarDeSacar));
         isShooting = false;
+        isSwitchingWeapon = false;
 
         CancelReload();
 

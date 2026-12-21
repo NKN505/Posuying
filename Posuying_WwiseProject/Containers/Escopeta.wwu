@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WwiseDocument Type="WorkUnit" ID="{D8463505-0350-43F4-B5D9-4C8FEFDB477D}" SchemaVersion="133">
+	<Containers>
+		<WorkUnit Name="Escopeta" ID="{D8463505-0350-43F4-B5D9-4C8FEFDB477D}" PersistMode="Standalone">
+			<ChildrenList>
+				<SwitchContainer Name="SC_Escopeta_Disparo" ID="{51020A69-B8CF-453E-8C70-C0CC0B86A79B}" ShortID="188719967">
+					<PropertyList>
+						<Property Name="OverrideGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="UseGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>2</Value>
+							</ValueList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Gun" ID="{1AA9F864-B093-4793-8EEB-42048C7D7E1B}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="DefaultSwitchOrState">
+							<ObjectRef Name="Outside" ID="{E5ED8572-CFB2-477B-B2C5-F5FABBE042FE}" WorkUnitID="{D851F843-ECA4-4114-B6F9-E68C9BF5EA68}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+						<Reference Name="SwitchGroupOrStateGroup">
+							<ObjectRef Name="SG_Environment" ID="{01EF52F4-A771-4C21-BFA1-D1463DD3AE9A}" WorkUnitID="{D851F843-ECA4-4114-B6F9-E68C9BF5EA68}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<RandomSequenceContainer Name="RC_Escopeta_Fuera" ID="{47A718CE-926B-473D-BB0B-8B25CF688CA4}" ShortID="130042342">
+							<PropertyList>
+								<Property Name="RandomAvoidRepeatingCount" Type="int32" Value="2"/>
+							</PropertyList>
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<Sound Name="Escopeta_Disparo_01" ID="{153EC2FD-6470-4F30-97B6-B7ABF4CF3C1A}" ShortID="412601302">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_01" ID="{19D94BA0-2620-4233-927E-997217B43C7E}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_01.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="295987123"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_01" ID="{19D94BA0-2620-4233-927E-997217B43C7E}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_02" ID="{6C3251FF-626D-4124-AFC3-6D92B79B33B6}" ShortID="661036763">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_02" ID="{4D6AEBD7-D1B9-4C29-9DBF-E5C13AFED921}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_02.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="558761804"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_02" ID="{4D6AEBD7-D1B9-4C29-9DBF-E5C13AFED921}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_03" ID="{5D32FBE6-D519-4778-986C-DC3E91C1DF2C}" ShortID="637467090">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_03" ID="{D95BD23D-0D93-42B4-8F8D-182BD406E43D}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_03.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="173032513"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_03" ID="{D95BD23D-0D93-42B4-8F8D-182BD406E43D}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_04" ID="{9708698D-A76D-4BF6-BE5C-7441E797D494}" ShortID="266544314">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_04" ID="{F49C9F8D-2E50-4154-82ED-28010D444AEE}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_04.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="388340997"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_04" ID="{F49C9F8D-2E50-4154-82ED-28010D444AEE}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_05" ID="{D17927CD-9EB7-4AB1-9B81-6D6455AC360C}" ShortID="794540576">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_05" ID="{BE78A277-232D-4803-B776-DBE7C2D095B7}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_05.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="169052689"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_05" ID="{BE78A277-232D-4803-B776-DBE7C2D095B7}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_06" ID="{ACB9276B-E3A1-4F0C-A542-309C4F32616D}" ShortID="126545636">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_06" ID="{7ECC3FB7-C47C-4F79-9613-4BE619CF7DDA}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_06.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="914774567"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_06" ID="{7ECC3FB7-C47C-4F79-9613-4BE619CF7DDA}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+							</ChildrenList>
+						</RandomSequenceContainer>
+						<RandomSequenceContainer Name="RC_Escopeta_Dentro" ID="{9ADC8290-010F-4827-8CCB-2CA2F5307EEB}" ShortID="963233401">
+							<PropertyList>
+								<Property Name="RandomAvoidRepeatingCount" Type="int32" Value="2"/>
+							</PropertyList>
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<Sound Name="Escopeta_Disparo_Seco_01" ID="{A986994D-1D5E-46D3-A5BC-32483B283832}" ShortID="505829919">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_Seco_01" ID="{14E726EF-11E3-4C7F-B4E8-DF38FF8E9B8D}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_Seco_01.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="651315501"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_Seco_01" ID="{14E726EF-11E3-4C7F-B4E8-DF38FF8E9B8D}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_Seco_02" ID="{EF2A535E-ABD9-4229-BBAC-E349E9216649}" ShortID="157821303">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_Seco_02" ID="{B7D0D668-B3E4-4E4A-BA93-541A4B1B37CF}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_Seco_02.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="950850293"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_Seco_02" ID="{B7D0D668-B3E4-4E4A-BA93-541A4B1B37CF}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_Seco_03" ID="{BBF5D870-05DD-48DE-B1A9-1493B7789CAC}" ShortID="500645075">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_Seco_03" ID="{D977DF40-D8FA-4CD2-8E9F-C994014843B3}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_Seco_03.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="322831074"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_Seco_03" ID="{D977DF40-D8FA-4CD2-8E9F-C994014843B3}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_Seco_04" ID="{6CC16E7B-30AF-4FBA-BC2F-276DD934250E}" ShortID="957954279">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_Seco_04" ID="{A4E34F3B-1AD8-4CD2-94D2-313DD18BCE4C}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_Seco_04.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="184774792"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_Seco_04" ID="{A4E34F3B-1AD8-4CD2-94D2-313DD18BCE4C}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_Seco_05" ID="{5820D631-E9D4-446E-88D2-42D44EA9CAEB}" ShortID="1049559692">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_Seco_05" ID="{26A34B0F-68C2-4B13-AA9E-9617B088FDDF}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_Seco_05.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="559566507"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_Seco_05" ID="{26A34B0F-68C2-4B13-AA9E-9617B088FDDF}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+								<Sound Name="Escopeta_Disparo_Seco_06" ID="{A3DF3191-F4BE-40CF-B3CA-D332ECA2ACDB}" ShortID="335219708">
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="Escopeta_Disparo_Seco_06" ID="{812AE83F-C69D-4919-B4A7-E63C1643D59E}">
+											<Language>SFX</Language>
+											<AudioFile>Escopeta_Disparo_Seco_06.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="124670599"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="Escopeta_Disparo_Seco_06" ID="{812AE83F-C69D-4919-B4A7-E63C1643D59E}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+							</ChildrenList>
+						</RandomSequenceContainer>
+					</ChildrenList>
+					<GroupingInfo>
+						<GroupingBehaviorList>
+							<GroupingBehavior>
+								<ItemRef Name="RC_Escopeta_Dentro" ID="{9ADC8290-010F-4827-8CCB-2CA2F5307EEB}"/>
+							</GroupingBehavior>
+							<GroupingBehavior>
+								<ItemRef Name="RC_Escopeta_Fuera" ID="{47A718CE-926B-473D-BB0B-8B25CF688CA4}"/>
+							</GroupingBehavior>
+						</GroupingBehaviorList>
+						<GroupingList>
+							<Grouping>
+								<SwitchRef Name="Outside" ID="{E5ED8572-CFB2-477B-B2C5-F5FABBE042FE}"/>
+								<ItemList>
+									<ItemRef Name="RC_Escopeta_Fuera" ID="{47A718CE-926B-473D-BB0B-8B25CF688CA4}"/>
+								</ItemList>
+							</Grouping>
+							<Grouping>
+								<SwitchRef Name="Inside" ID="{87D68DF8-06F9-4512-9497-15297C6984BC}"/>
+								<ItemList>
+									<ItemRef Name="RC_Escopeta_Dentro" ID="{9ADC8290-010F-4827-8CCB-2CA2F5307EEB}"/>
+								</ItemList>
+							</Grouping>
+						</GroupingList>
+					</GroupingInfo>
+				</SwitchContainer>
+				<Sound Name="Escopeta_Recarga" ID="{E6573DC2-A2BB-46DB-8E0B-B1FDCFDAC990}" ShortID="397235841">
+					<PropertyList>
+						<Property Name="OverrideGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="UseGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>-4</Value>
+							</ValueList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Gun" ID="{1AA9F864-B093-4793-8EEB-42048C7D7E1B}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<AudioFileSource Name="Escopeta_Recarga" ID="{6914C5CF-2FB8-420A-85D5-FF3898E81B72}">
+							<Language>SFX</Language>
+							<AudioFile>Escopeta_Recarga.wav</AudioFile>
+							<MediaIDList>
+								<MediaID ID="779915065"/>
+							</MediaIDList>
+						</AudioFileSource>
+					</ChildrenList>
+					<ActiveSourceList>
+						<ActiveSource Name="Escopeta_Recarga" ID="{6914C5CF-2FB8-420A-85D5-FF3898E81B72}" Platform="Linked"/>
+					</ActiveSourceList>
+				</Sound>
+				<Sound Name="Escopeta_Seco" ID="{77C7EB82-5E3F-41FE-9BE6-2C1BCBD68CAC}" ShortID="936024328">
+					<PropertyList>
+						<Property Name="OverrideGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="UseGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>-4</Value>
+							</ValueList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Gun" ID="{1AA9F864-B093-4793-8EEB-42048C7D7E1B}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<AudioFileSource Name="Escopeta_Seco" ID="{5D7098DC-9C24-4D9D-A877-D22470E0CA2B}">
+							<Language>SFX</Language>
+							<AudioFile>Escopeta_Seco.wav</AudioFile>
+							<MediaIDList>
+								<MediaID ID="94707935"/>
+							</MediaIDList>
+						</AudioFileSource>
+					</ChildrenList>
+					<ActiveSourceList>
+						<ActiveSource Name="Escopeta_Seco" ID="{5D7098DC-9C24-4D9D-A877-D22470E0CA2B}" Platform="Linked"/>
+					</ActiveSourceList>
+				</Sound>
+				<Sound Name="Escopeta_Sacar" ID="{DF9A1C6C-9FCE-42B4-91A1-0175ED8F6652}" ShortID="549309526">
+					<PropertyList>
+						<Property Name="OverrideGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="UseGameAuxSends" Type="bool" Value="True"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>-4</Value>
+							</ValueList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Gun" ID="{1AA9F864-B093-4793-8EEB-42048C7D7E1B}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<AudioFileSource Name="Escopeta_Sacar" ID="{38C99DEB-FE99-47EF-A9FD-ABD361AF9D5C}">
+							<Language>SFX</Language>
+							<AudioFile>Escopeta_Sacar.wav</AudioFile>
+							<MediaIDList>
+								<MediaID ID="107649403"/>
+							</MediaIDList>
+						</AudioFileSource>
+					</ChildrenList>
+					<ActiveSourceList>
+						<ActiveSource Name="Escopeta_Sacar" ID="{38C99DEB-FE99-47EF-A9FD-ABD361AF9D5C}" Platform="Linked"/>
+					</ActiveSourceList>
+				</Sound>
+			</ChildrenList>
+		</WorkUnit>
+	</Containers>
+</WwiseDocument>

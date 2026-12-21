@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WwiseDocument Type="WorkUnit" ID="{0331823D-DE93-4F23-880B-D5C8105BFDD4}" SchemaVersion="133">
+	<Events>
+		<WorkUnit Name="Escopeta" ID="{0331823D-DE93-4F23-880B-D5C8105BFDD4}" PersistMode="Standalone">
+			<ChildrenList>
+				<Event Name="Play_Escopeta_Disparo" ID="{F25C6ADA-3824-4AD7-A053-9429EC405CDA}">
+					<ChildrenList>
+						<Action Name="" ID="{87867661-E31F-4FDA-A78E-55E0D6F171C1}" ShortID="253568306">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="SC_Escopeta_Disparo" ID="{51020A69-B8CF-453E-8C70-C0CC0B86A79B}" WorkUnitID="{D8463505-0350-43F4-B5D9-4C8FEFDB477D}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+				<Event Name="Play_Escopeta_Recarga" ID="{D9CC3DC2-ADF9-41A7-91FB-3F7C7947E90B}">
+					<ChildrenList>
+						<Action Name="" ID="{F488CFAA-EFFA-420D-8B5A-2052A13F8A7D}" ShortID="471623024">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="Escopeta_Recarga" ID="{E6573DC2-A2BB-46DB-8E0B-B1FDCFDAC990}" WorkUnitID="{D8463505-0350-43F4-B5D9-4C8FEFDB477D}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+				<Event Name="Play_Escopeta_Seco" ID="{DC2F2DBB-6F2A-48A8-A8F6-6667B9EB16E2}">
+					<ChildrenList>
+						<Action Name="" ID="{88364A76-3922-4AF6-9120-C846FE1E2237}" ShortID="1002103989">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="Escopeta_Seco" ID="{77C7EB82-5E3F-41FE-9BE6-2C1BCBD68CAC}" WorkUnitID="{D8463505-0350-43F4-B5D9-4C8FEFDB477D}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+				<Event Name="Play_Escopeta_Sacar" ID="{F83E08EF-7F66-4838-8E2B-DCF30051462D}">
+					<ChildrenList>
+						<Action Name="" ID="{B0B77439-681B-46F5-8468-1469CDB27815}" ShortID="702378234">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="Escopeta_Sacar" ID="{DF9A1C6C-9FCE-42B4-91A1-0175ED8F6652}" WorkUnitID="{D8463505-0350-43F4-B5D9-4C8FEFDB477D}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+			</ChildrenList>
+		</WorkUnit>
+	</Events>
+</WwiseDocument>
