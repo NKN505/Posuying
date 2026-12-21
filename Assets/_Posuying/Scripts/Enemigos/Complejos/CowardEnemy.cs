@@ -66,7 +66,7 @@ public class CowardEnemy : EnemyBehaviour
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-        if (IsServer && agent != null) agent.speed = repositionSpeed;
+        if (IsServer && agent != null) agent.speed = repositionSpeed * FactorVelocidad;
     }
 
     protected override void Update()
@@ -120,7 +120,7 @@ public class CowardEnemy : EnemyBehaviour
 
     private void Colocarse(float distancia, Vector3 haciaMi)
     {
-        agent.speed = repositionSpeed;
+        agent.speed = repositionSpeed * FactorVelocidad;
 
         // Acorralado: ya no retrocede más, se queda y pelea de cerca (el daño por
         // contacto de la clase base hace el resto).
@@ -166,7 +166,7 @@ public class CowardEnemy : EnemyBehaviour
     private void Rondar()
     {
         agent.isStopped = false;
-        agent.speed = repositionSpeed * 0.6f;
+        agent.speed = repositionSpeed * 0.6f * FactorVelocidad;
 
         if (!agent.pathPending && (!agent.hasPath || agent.remainingDistance < 1f))
             SetNewPatrolTarget();

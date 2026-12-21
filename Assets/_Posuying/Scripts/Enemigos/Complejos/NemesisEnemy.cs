@@ -78,7 +78,7 @@ public class NemesisEnemy : EnemyBehaviour
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-        if (IsServer && agent != null) agent.speed = patrolSpeed;
+        if (IsServer && agent != null) agent.speed = patrolSpeed * FactorVelocidad;
     }
 
     protected override void Update()
@@ -196,14 +196,14 @@ public class NemesisEnemy : EnemyBehaviour
     private void Perseguir()
     {
         agent.isStopped = false;
-        agent.speed = chaseSpeed;
+        agent.speed = chaseSpeed * FactorVelocidad;
         if (_objetivo != null) PedirDestino(_objetivo.transform.position);
     }
 
     private void Rastrear()
     {
         agent.isStopped = false;
-        agent.speed = chaseSpeed;
+        agent.speed = chaseSpeed * FactorVelocidad;
 
         _relojRastreo -= Time.deltaTime;
 
@@ -223,7 +223,7 @@ public class NemesisEnemy : EnemyBehaviour
     private void Rondar()
     {
         agent.isStopped = false;
-        agent.speed = patrolSpeed;
+        agent.speed = patrolSpeed * FactorVelocidad;
 
         if (!agent.pathPending && (!agent.hasPath || agent.remainingDistance < 1f))
             SetNewPatrolTarget();

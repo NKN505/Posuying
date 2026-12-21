@@ -75,7 +75,7 @@ public class PsychoKillerEnemy : EnemyBehaviour
         if (IsServer && _arma != null)
         {
             _arma.range = maxRange;
-            if (agent != null) agent.speed = moveSpeed;
+            if (agent != null) agent.speed = moveSpeed * FactorVelocidad;
         }
     }
 
@@ -230,7 +230,7 @@ public class PsychoKillerEnemy : EnemyBehaviour
         if (!_yendoAlNido) { Parar(); return; }
 
         agent.isStopped = false;
-        agent.speed = moveSpeed;
+        agent.speed = moveSpeed * FactorVelocidad;
         PedirDestino(_nido);
 
         if (Vector3.Distance(transform.position, _nido) <= 2f)

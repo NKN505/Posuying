@@ -73,7 +73,7 @@ public class SoundHunterEnemy : EnemyBehaviour
 
         if (IsServer && agent != null)
         {
-            agent.speed = chaseSpeed;
+            agent.speed = chaseSpeed * FactorVelocidad;
             SetSpeed(chaseSpeed);
         }
     }
@@ -149,7 +149,7 @@ public class SoundHunterEnemy : EnemyBehaviour
     {
         IsInvestigating = true;
         agent.isStopped = false;
-        agent.speed = chaseSpeed;
+        agent.speed = chaseSpeed * FactorVelocidad;
         PedirDestino(_destino);
 
         if (Vector3.Distance(transform.position, _destino) > arriveDistance) return;

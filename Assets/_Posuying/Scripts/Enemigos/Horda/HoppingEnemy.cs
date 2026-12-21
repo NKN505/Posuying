@@ -26,8 +26,8 @@ public class HoppingEnemy : EnemyBehaviour
         if (_hopTimer <= 0f)
         {
             Vector3 direction = (player.position - transform.position).normalized;
-            _velocity = direction * GetSpeed();
-            _velocity.y = hopForce;
+            _velocity = direction * GetSpeed() * FactorVelocidad;
+            _velocity.y = hopForce * (Arrastra ? 0.3f : 1f);   // sin piernas no salta: se impulsa
             _hopTimer = hopCooldown;
         }
 
@@ -46,8 +46,8 @@ public class HoppingEnemy : EnemyBehaviour
         {
             SetNewPatrolTarget();
             Vector3 direction = (agent.destination - transform.position).normalized;
-            _velocity = direction * (GetSpeed() * 0.5f);
-            _velocity.y = hopForce * 0.7f;
+            _velocity = direction * (GetSpeed() * 0.5f * FactorVelocidad);
+            _velocity.y = hopForce * (Arrastra ? 0.3f : 0.7f);
             _hopTimer = hopCooldown * 1.5f;
         }
 

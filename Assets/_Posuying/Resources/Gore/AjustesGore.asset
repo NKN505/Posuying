@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70d2b6da710429b498de3d41a7cae0eb, type: 3}
+  m_Name: AjustesGore
+  m_EditorClassIdentifier: 
+  activo: 1
+  carne: {fileID: 2100000, guid: a508ce7eec376474fa10f77ed4c05b5c, type: 2}
+  munonLimpio: {fileID: 5833921853510135612, guid: 245d9b19da36ae445b01ffc67d133626, type: 3}
+  munonDesgarrado: {fileID: 8946955122489680260, guid: a5678c4e831a8344c8854b82e82d6571, type: 3}
+  sangreCorte: {fileID: 2322962042676599407, guid: 7f807b7c86718eb4aae7ece29fd2be35, type: 3}
+  sangreMunon: {fileID: 3473914388237858577, guid: 83275f81f80dbc041a4ccecd662035e3, type: 3}
+  machete: {fileID: 8301870337456312679, guid: 8307dc9e207c87f40b6b307166efe0dc, type: 3}
+  eventoCorte: Play_Gore_Corte
+  margenApunte: 0.15
+  arcoTajo: 22
+  vidaCabeza: 0.5
+  vidaBrazo: 0.2
+  vidaPierna: 0.25
+  velocidadSinPiernas: 0.2
+  danoSinBrazos: 0.25
+  maxTrozos: 24
+  vidaTrozo: 30
+  densidad: 1000
+  impulso: 3.5
+  impulsoArriba: 2
+  giro: 8
+  escalaMunon: 1

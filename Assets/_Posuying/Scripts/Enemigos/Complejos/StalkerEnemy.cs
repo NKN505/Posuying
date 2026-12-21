@@ -141,7 +141,7 @@ public class StalkerEnemy : EnemyBehaviour
 
         if (IsServer && agent != null)
         {
-            agent.speed = stalkSpeed;
+            agent.speed = stalkSpeed * FactorVelocidad;
             SetSpeed(stalkSpeed);
         }
     }
@@ -375,7 +375,7 @@ public class StalkerEnemy : EnemyBehaviour
                 Vector3 punto = player.position + Vector3.up * 1.2f;
                 Vector3 direccion = player.position - transform.position;
                 direccion.y = 0f;
-                victima.TakeDamage(attackDamage, punto, direccion);
+                victima.TakeDamage(attackDamage * FactorDano, punto, direccion);
             }
         }
 

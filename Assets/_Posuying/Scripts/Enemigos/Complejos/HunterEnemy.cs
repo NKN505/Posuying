@@ -61,7 +61,7 @@ public class HunterEnemy : EnemyBehaviour
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-        if (IsServer && agent != null) agent.speed = moveSpeed;
+        if (IsServer && agent != null) agent.speed = moveSpeed * FactorVelocidad;
     }
 
     protected override void Update()
@@ -152,7 +152,7 @@ public class HunterEnemy : EnemyBehaviour
         }
 
         agent.isStopped = false;
-        agent.speed = moveSpeed;
+        agent.speed = moveSpeed * FactorVelocidad;
         PedirDestino(_puestoDeVigilancia);
     }
 

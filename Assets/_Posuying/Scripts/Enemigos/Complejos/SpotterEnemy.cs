@@ -71,7 +71,7 @@ public class SpotterEnemy : EnemyBehaviour
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-        if (IsServer && agent != null) agent.speed = patrolSpeed;
+        if (IsServer && agent != null) agent.speed = patrolSpeed * FactorVelocidad;
     }
 
     protected override void Update()
@@ -174,14 +174,14 @@ public class SpotterEnemy : EnemyBehaviour
         if (!UnityEngine.AI.NavMesh.SamplePosition(huida, out hit, 8f, UnityEngine.AI.NavMesh.AllAreas)) return;
 
         agent.isStopped = false;
-        agent.speed = fleeSpeed;
+        agent.speed = fleeSpeed * FactorVelocidad;
         PedirDestino(hit.position);
     }
 
     private void Rondar()
     {
         agent.isStopped = false;
-        agent.speed = patrolSpeed;
+        agent.speed = patrolSpeed * FactorVelocidad;
 
         if (!agent.pathPending && (!agent.hasPath || agent.remainingDistance < 1f))
             SetNewPatrolTarget();

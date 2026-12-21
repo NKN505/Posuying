@@ -35,6 +35,13 @@ public class EnemyRangedAttack : NetworkBehaviour
     private float _reloj;
     private float _apuntando;
     private Transform _objetivo;
+    private EnemyBehaviour _enemigo;
+
+    // A rastras dispara desde el suelo
+    private Vector3 Boca
+    {
+        get { return transform.position + Vector3.up * (_enemigo != null && _enemigo.Arrastra ? muzzleHeight * 0.35f : muzzleHeight); }
+    }
 
     /// <summary>
     /// Se llama cada frame desde el enemigo mientras quiera atacar a alguien.
@@ -45,6 +52,10 @@ public class EnemyRangedAttack : NetworkBehaviour
         if (!IsServer) return;
 
         if (_reloj > 0f) { Cancelar(); return; }
+
+        // Sin brazos no hay quien sujete el arma
+        if (_enemigo == null) _enemigo = GetComponent<EnemyBehaviour>();
+        if (_enemigo != null && _enemigo.SinBrazos) { Cancelar(); return; }
 
         if (objetivo == null || !PuedoDispararle(objetivo)) { Cancelar(); return; }
 
@@ -78,7 +89,7 @@ public class EnemyRangedAttack : NetworkBehaviour
 
     private bool PuedoDispararle(Transform objetivo)
     {
-        Vector3 boca = transform.position + Vector3.up * muzzleHeight;
+        Vector3 boca = Boca;
 
         Vector3 pecho, cabeza;
         Perception.BodyPoints(objetivo, out pecho, out cabeza);
@@ -91,7 +102,7 @@ public class EnemyRangedAttack : NetworkBehaviour
 
     private void Disparar(Transform objetivo)
     {
-        Vector3 boca = transform.position + Vector3.up * muzzleHeight;
+        Vector3 boca = Boca;
 
         Vector3 pecho, cabeza;
         Perception.BodyPoints(objetivo, out pecho, out cabeza);

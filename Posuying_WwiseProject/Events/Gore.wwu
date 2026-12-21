@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WwiseDocument Type="WorkUnit" ID="{879A4B13-C2D2-4058-BB50-0712C1CB47CE}" SchemaVersion="133">
+	<Events>
+		<WorkUnit Name="Gore" ID="{879A4B13-C2D2-4058-BB50-0712C1CB47CE}" PersistMode="Standalone">
+			<ChildrenList>
+				<Event Name="Play_Gore_Corte" ID="{6F480AA0-3164-4AC9-987A-7FC194CC2AFF}">
+					<ChildrenList>
+						<Action Name="Carne" ID="{7184685A-913D-4AFA-B89E-5052860A6051}" ShortID="612509048">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="RC_Gore_Carne" ID="{F5725FE8-16A6-4E49-A36B-E5144E6A6C8E}" WorkUnitID="{5C19121D-ADC8-45E7-A186-8ED9BEFB864C}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+						<Action Name="Hueso" ID="{1AEE44DF-773A-467F-ABE0-A117667DCBBB}" ShortID="421964277">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="RC_Gore_Hueso" ID="{7A24A6D2-C108-4176-9F72-71FDAB4C3490}" WorkUnitID="{5C19121D-ADC8-45E7-A186-8ED9BEFB864C}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+			</ChildrenList>
+		</WorkUnit>
+	</Events>
+</WwiseDocument>

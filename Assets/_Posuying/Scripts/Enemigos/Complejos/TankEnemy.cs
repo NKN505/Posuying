@@ -55,7 +55,7 @@ public class TankEnemy : EnemyBehaviour
 
         if (IsServer && agent != null)
         {
-            agent.speed = chaseSpeed;
+            agent.speed = chaseSpeed * FactorVelocidad;
             agent.angularSpeed = turnSpeed;
             SetSpeed(chaseSpeed);
         }
@@ -103,7 +103,7 @@ public class TankEnemy : EnemyBehaviour
             return;
 
         agent.isStopped = false;
-        agent.speed = chaseSpeed;
+        agent.speed = chaseSpeed * FactorVelocidad;
         agent.angularSpeed = turnSpeed;
         PedirDestino(hit.position);
     }

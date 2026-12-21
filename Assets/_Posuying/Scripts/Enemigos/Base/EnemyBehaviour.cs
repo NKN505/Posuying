@@ -122,6 +122,13 @@ public abstract class EnemyBehaviour : Character
             // Si dejaramos el NavMeshAgent activo, pelearia contra la posicion recibida.
             agent.enabled = false;
         }
+
+        // Ha entrado con la partida empezada: que lo vea como esta
+        if (!IsServer && _cortadas.Value != 0)
+        {
+            _cuerpo = Desmembrable.De(this);
+            _cuerpo.AplicarMascara(_cortadas.Value);
+        }
     }
 
     protected override void Update()
@@ -388,7 +395,7 @@ public abstract class EnemyBehaviour : Character
                 Vector3 direccion = other.transform.position - transform.position;
                 direccion.y = 0f;
 
-                playerChar.TakeDamage(damageAmount, punto, direccion);
+                playerChar.TakeDamage(damageAmount * FactorDano, punto, direccion);
                 _damageTimer = damageCooldown;
 
                 // La animacion tiene que verse en todas las maquinas, no solo en
@@ -409,6 +416,92 @@ public abstract class EnemyBehaviour : Character
     {
         if (_locomocion == null || string.IsNullOrEmpty(estadoGolpe)) return;
         _locomocion.PlayOneShot(estadoGolpe, duracionGolpe);
+    }
+
+    // ---------- Desmembramiento ----------
+    // El que golpea elige el miembro que ve bajo la hoja (Desmembrable.ElegirPieza)
+    // y lo manda con el dano. El servidor lleva la vida de cada miembro: se corta
+    // al agotarse, o si el golpe mata. Entonces avisa a todos y cada maquina hace
+    // el corte. Sin cabeza muere; sin piernas se arrastra; sin brazos pega menos.
+
+    private Desmembrable _cuerpo;                    // null hasta el primer corte
+    private readonly System.Collections.Generic.Dictionary<int, float> _vidaMiembro =
+        new System.Collections.Generic.Dictionary<int, float>();
+    // Que piezas le faltan (un bit cada una), para quien entre mas tarde
+    private readonly NetworkVariable<int> _cortadas = new NetworkVariable<int>(
+        0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    /// <summary>Velocidad que le queda (1 entero). Multiplicar por esto al poner agent.speed.</summary>
+    public float FactorVelocidad { get { return _cuerpo != null ? _cuerpo.FactorVelocidad : 1f; } }
+    /// <summary>Dano que le queda a sus golpes (1 entero).</summary>
+    public float FactorDano { get { return _cuerpo != null ? _cuerpo.FactorDano : 1f; } }
+    public bool SinBrazos { get { return _cuerpo != null && _cuerpo.SinBrazos; } }
+    public bool Arrastra { get { return _cuerpo != null && _cuerpo.Arrastra; } }
+
+    /// <summary>
+    /// Dano con posible corte. 'pieza' = -1 si no hay miembro bajo la hoja;
+    /// 'calidad' (0 a 1), lo limpio que entra el tajo en ese miembro.
+    /// </summary>
+    public void RequestDamageConCorte(float amount, Vector3 punto, Vector3 direccion, int pieza, float calidad = 1f)
+    {
+        if (IsServer)
+        {
+            UltimoAtacante = NetworkManager.LocalClientId;
+            AplicarDanoConCorte(amount, punto, direccion, pieza, calidad);
+        }
+        else DanoConCorteRpc(amount, punto, direccion, pieza, calidad);
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void DanoConCorteRpc(float amount, Vector3 punto, Vector3 direccion, int pieza, float calidad, RpcParams rpcParams = default)
+    {
+        UltimoAtacante = rpcParams.Receive.SenderClientId;
+        AplicarDanoConCorte(amount, punto, direccion, pieza, calidad);
+    }
+
+    private void AplicarDanoConCorte(float amount, Vector3 punto, Vector3 direccion, int pieza, float calidad)
+    {
+        bool estabaVivo = GetHealth() > 0f;
+        TakeDamage(amount, punto, direccion);
+        if (!estabaVivo) return;
+
+        var cuerpo = Desmembrable.De(this);
+        if (!cuerpo.SePuedeCortar(pieza)) return;
+
+        if (GetHealth() > 0f)
+        {
+            float queda;
+            if (!_vidaMiembro.TryGetValue(pieza, out queda)) queda = VidaDeMiembro(cuerpo.Tipo(pieza));
+            queda -= amount * Mathf.Clamp01(calidad);
+            _vidaMiembro[pieza] = queda;
+            if (queda > 0f) return;
+
+            // Sin cabeza no hay enemigo
+            if (cuerpo.Tipo(pieza) == TipoMiembro.Cabeza) TakeDamage(GetHealth(), punto, direccion);
+        }
+
+        // Despues del dano: el ClientRpc del ragdoll sale antes que el del corte
+        float antes = FactorVelocidad;
+        _cortadas.Value |= 1 << pieza;
+        CortarRpc(pieza, direccion);
+
+        // Los que ponen la velocidad una sola vez (los de horda) se frenan aqui
+        if (agent != null) agent.speed *= FactorVelocidad / Mathf.Max(0.01f, antes);
+    }
+
+    private float VidaDeMiembro(TipoMiembro tipo)
+    {
+        var ajustes = AjustesGore.Cargar();
+        float parte = tipo == TipoMiembro.Cabeza ? ajustes.vidaCabeza
+                    : tipo == TipoMiembro.Pierna ? ajustes.vidaPierna : ajustes.vidaBrazo;
+        return GetMaxHealth() * parte;
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void CortarRpc(int pieza, Vector3 direccion)
+    {
+        _cuerpo = Desmembrable.De(this);
+        _cuerpo.Cortar(pieza, direccion);
     }
 
     void OnDrawGizmosSelected()

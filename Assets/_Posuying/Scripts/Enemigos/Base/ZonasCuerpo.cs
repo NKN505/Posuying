@@ -42,6 +42,14 @@ public class ZonasCuerpo : MonoBehaviour
         return cuerpo.ClasificarRayo(hit, direccion, out punto);
     }
 
+    /// <summary>Prepara las zonas ya, con la capsula como este ahora.</summary>
+    public static void Asegurar(EnemyBehaviour enemigo)
+    {
+        var cuerpo = enemigo.GetComponent<ZonasCuerpo>();
+        if (cuerpo == null) cuerpo = enemigo.gameObject.AddComponent<ZonasCuerpo>();
+        if (!cuerpo._preparado) cuerpo.Preparar();
+    }
+
     private class Pieza
     {
         public ZonaCuerpo zona;
