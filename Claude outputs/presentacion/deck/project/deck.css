@@ -1,0 +1,31 @@
+section { padding:128px; background:#0E1114; color:#E9E6DF; font-family:'Public Sans', Arial, sans-serif; box-sizing:border-box; display:flex; flex-direction:column; gap:40px; }
+section.alt { background:#161A1F; }
+section.acento { background:#E8695C; }
+.ceja { font-family:'Oswald', Arial, sans-serif; font-size:28px; letter-spacing:4px; text-transform:uppercase; color:#E8695C; margin:0; }
+.acento .ceja { color:#2A1210; }
+h1 { font-family:'Oswald', Arial, sans-serif; font-size:120px; font-weight:600; line-height:1.02; text-transform:uppercase; margin:0; color:#E9E6DF; }
+h2 { font-family:'Oswald', Arial, sans-serif; font-size:72px; font-weight:600; line-height:1.05; text-transform:uppercase; margin:0; color:#E9E6DF; }
+.acento h2 { color:#1A0B0A; }
+h3 { font-family:'Oswald', Arial, sans-serif; font-size:44px; font-weight:500; line-height:1.1; text-transform:uppercase; margin:0; color:#E9E6DF; }
+p, li { font-size:32px; line-height:1.4; color:#A9A49A; margin:0; }
+.peq { font-size:24px; }
+.rojo { color:#E8695C; }
+.portada { justify-content:space-between; }
+.fila { display:flex; gap:40px; align-items:stretch; flex:1; min-height:0; }
+.col { display:flex; flex-direction:column; gap:28px; flex:1; min-width:0; }
+.tarjeta { background:#1C2127; border-top:3px solid #E8695C; padding:36px; display:flex; flex-direction:column; gap:16px; flex:1; }
+.alt .tarjeta { background:#0E1114; }
+.num { font-family:'Oswald', Arial, sans-serif; font-size:44px; color:#E8695C; margin:0; }
+.foto { width:100%; height:100%; object-fit:contain; background:#07090B; }
+.marco { flex:1.35; min-width:0; display:flex; }
+.lista { display:flex; flex-direction:column; gap:22px; }
+.lista p b { color:#E9E6DF; font-weight:600; }
+table { border-collapse:collapse; width:100%; }
+th { font-family:'Oswald', Arial, sans-serif; font-size:28px; font-weight:500; text-transform:uppercase; letter-spacing:2px; color:#E8695C; text-align:left; padding:14px 18px; border-bottom:2px solid #2C333B; }
+td { font-size:28px; color:#A9A49A; padding:14px 18px; border-bottom:1px solid #2C333B; }
+td b { color:#E9E6DF; }
+.grande { font-family:'Oswald', Arial, sans-serif; font-size:72px; font-weight:600; color:#E9E6DF; margin:0; }
+.entra { animation: subir 0.6s ease-out both; }
+.entra2 { animation: subir 0.6s ease-out 0.15s both; }
+.entra3 { animation: subir 0.6s ease-out 0.3s both; }
+@keyframes subir { from { opacity:0; transform:translateY(24px); } }
