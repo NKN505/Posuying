@@ -18,6 +18,7 @@ namespace AK
         static const AkUniqueID PLAY_LAST_BULLET_01 = 2621760585U;
         static const AkUniqueID PLAY_LAST_BULLET_02 = 2621760586U;
         static const AkUniqueID PLAY_MENU_MUSIC = 2228153899U;
+        static const AkUniqueID PLAY_MUSICA = 4237703276U;
         static const AkUniqueID PLAY_PISTOL_DRYFIRE = 834668433U;
         static const AkUniqueID PLAY_PISTOL_HITMARKER = 4108176095U;
         static const AkUniqueID PLAY_PISTOL_RELOAD_ANIMATION = 2077039894U;
@@ -28,7 +29,52 @@ namespace AK
         static const AkUniqueID PLAY_UI_MENU_HOVER = 2880217405U;
         static const AkUniqueID PLAY_UI_MENU_START = 3531686095U;
         static const AkUniqueID STOP_MENU_MUSIC = 3945748993U;
+        static const AkUniqueID STOP_MUSICA = 3034517274U;
     } // namespace EVENTS
+
+    namespace STATES
+    {
+        namespace MUSICA_ESTADO
+        {
+            static const AkUniqueID GROUP = 3871440184U;
+
+            namespace STATE
+            {
+                static const AkUniqueID ALERTA = 986855794U;
+                static const AkUniqueID COMBATE = 468347874U;
+                static const AkUniqueID EXPLORACION = 2902310089U;
+                static const AkUniqueID NONE = 748895195U;
+                static const AkUniqueID PELIGRO = 2103491393U;
+            } // namespace STATE
+        } // namespace MUSICA_ESTADO
+
+        namespace MUSICA_IDENTIDAD
+        {
+            static const AkUniqueID GROUP = 987681300U;
+
+            namespace STATE
+            {
+                static const AkUniqueID MILITAR = 2509279983U;
+                static const AkUniqueID NONE = 748895195U;
+                static const AkUniqueID PUEBLO = 3963095430U;
+                static const AkUniqueID URBANO = 1853829386U;
+            } // namespace STATE
+        } // namespace MUSICA_IDENTIDAD
+
+        namespace MUSICA_LUGAR
+        {
+            static const AkUniqueID GROUP = 1119737199U;
+
+            namespace STATE
+            {
+                static const AkUniqueID CALLE = 561274058U;
+                static const AkUniqueID ESPECIAL = 524120831U;
+                static const AkUniqueID INTERIOR = 1132214669U;
+                static const AkUniqueID NONE = 748895195U;
+            } // namespace STATE
+        } // namespace MUSICA_LUGAR
+
+    } // namespace STATES
 
     namespace SWITCHES
     {

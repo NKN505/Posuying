@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WwiseDocument Type="WorkUnit" ID="{CA365573-333F-47C3-B37A-4D024D369B01}" SchemaVersion="133">
+	<Events>
+		<WorkUnit Name="Musica" ID="{CA365573-333F-47C3-B37A-4D024D369B01}" PersistMode="Standalone">
+			<ChildrenList>
+				<Event Name="Play_Musica" ID="{B3814628-D741-4817-9BDF-39EB968F675C}">
+					<ChildrenList>
+						<Action Name="" ID="{56DAE5CD-E9D5-4078-B96B-534712392B0D}" ShortID="14909220">
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="MSC_Musica" ID="{8247B553-89CF-4F26-9851-ED92502CC7B2}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+				<Event Name="Stop_Musica" ID="{701EECBA-468A-4AA8-A211-24300AC1CEB5}">
+					<ChildrenList>
+						<Action Name="" ID="{DE3B7771-7DAC-4EA8-B454-60A7FDCF6E1B}" ShortID="545942799">
+							<PropertyList>
+								<Property Name="ActionType" Type="int16" Value="2"/>
+								<Property Name="FadeTime" Type="Real64" Value="2.5"/>
+							</PropertyList>
+							<ReferenceList>
+								<Reference Name="Target">
+									<ObjectRef Name="MSC_Musica" ID="{8247B553-89CF-4F26-9851-ED92502CC7B2}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+								</Reference>
+							</ReferenceList>
+						</Action>
+					</ChildrenList>
+				</Event>
+			</ChildrenList>
+		</WorkUnit>
+	</Events>
+</WwiseDocument>

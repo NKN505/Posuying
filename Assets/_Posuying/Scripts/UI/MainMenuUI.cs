@@ -188,9 +188,10 @@ public partial class MainMenuUI : MonoBehaviour
         AnimarMenu();
     }
 
-    // El HUD de partida (estamina, inventario, vida) vive en el mismo Canvas y en el
-    // menu de inicio asomaba por debajo. Se esconde fuera de partida.
-    private static readonly string[] PiezasHud = { "FondoEstamina", "BarraEstamina", "HotBar", "InventoryHUD", "TextoVIda" };
+    // El HUD de partida (inventario, vida) vive en el mismo Canvas y en el menu de
+    // inicio asomaba por debajo. Se esconde fuera de partida. (La estamina ya se
+    // esconde sola: la crea y la gestiona HUD.)
+    private static readonly string[] PiezasHud = { "HotBar", "InventoryHUD", "TextoVIda" };
     private readonly List<GameObject> _hudOculto = new List<GameObject>();
 
     private void OcultarHud(bool ocultar)

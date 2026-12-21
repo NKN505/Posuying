@@ -1,6 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <WwiseDocument Type="WorkUnit" ID="{848C1794-6EB7-4CCE-8341-D9CF931338D2}" SchemaVersion="133">
 	<States>
-		<WorkUnit Name="Default Work Unit" ID="{848C1794-6EB7-4CCE-8341-D9CF931338D2}" PersistMode="Standalone"/>
+		<WorkUnit Name="Default Work Unit" ID="{848C1794-6EB7-4CCE-8341-D9CF931338D2}" PersistMode="Standalone">
+			<ChildrenList>
+				<StateGroup Name="Musica_Estado" ID="{6390F6F4-ADB8-41E2-803E-D21C20AEED4D}">
+					<ChildrenList>
+						<State Name="None" ID="{B4165138-E571-4A06-B420-BEABCA8F9DD8}"/>
+						<State Name="Exploracion" ID="{B723868A-1F1D-4B95-B19E-E31B791E268C}"/>
+						<State Name="Alerta" ID="{FC4C4EDD-F824-4BA2-A0D8-B92D4F885087}"/>
+						<State Name="Combate" ID="{2DFA836F-5D11-4C9F-B1FD-55E48B908116}"/>
+						<State Name="Peligro" ID="{07F83551-C93B-4364-A070-C102569DF287}"/>
+					</ChildrenList>
+				</StateGroup>
+				<StateGroup Name="Musica_Identidad" ID="{0EE7955C-FE22-4861-A16C-63CC2F457A4F}">
+					<ChildrenList>
+						<State Name="None" ID="{A5A0DCC0-3934-456D-A0B2-DC1BF0E9B025}"/>
+						<State Name="Urbano" ID="{75D53F9D-B13E-4F85-83A9-C44C960D7C38}"/>
+						<State Name="Pueblo" ID="{7B62BECD-8432-430F-9BB5-C28B54AA1DB3}"/>
+						<State Name="Militar" ID="{111C4E2B-557F-4FBA-866D-E2E7623C1611}"/>
+					</ChildrenList>
+				</StateGroup>
+				<StateGroup Name="Musica_Lugar" ID="{DC95AAA6-0CFA-4266-9450-1A9D1AA90803}">
+					<ChildrenList>
+						<State Name="None" ID="{F7A95FE6-02EC-4A93-8EEC-B2844340E146}"/>
+						<State Name="Calle" ID="{08310124-83E8-47FE-8C70-4DE26CA20DE4}"/>
+						<State Name="Interior" ID="{1A4FBF23-D2CD-4A89-B34E-B9CFDA2C33B0}"/>
+						<State Name="Especial" ID="{EC7F987A-A3E0-4AB6-B4B3-B93779692367}"/>
+					</ChildrenList>
+				</StateGroup>
+			</ChildrenList>
+		</WorkUnit>
 	</States>
 </WwiseDocument>

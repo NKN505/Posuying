@@ -146,8 +146,16 @@ public class PlayerNoise : NetworkBehaviour
         else if (IsOwner) MakeServerRpc(radius);
     }
 
-    public void MakeShot()  { Make(shotRadius); }
-    public void MakeMelee() { Make(meleeRadius); }
+    public void MakeShot()  { MarcarAtaque(); Make(shotRadius); }
+    public void MakeMelee() { MarcarAtaque(); Make(meleeRadius); }
+
+    /// <summary>Ultima vez (Time.time) que el jugador de ESTA maquina disparo o golpeo. Lo usa la musica.</summary>
+    public static float UltimoAtaqueLocal = -999f;
+
+    private void MarcarAtaque()
+    {
+        if (IsOwner) UltimoAtaqueLocal = Time.time;
+    }
     public void MakeJump()  { Make(jumpRadius); }
     public void MakeLand()  { Make(landRadius); }
 

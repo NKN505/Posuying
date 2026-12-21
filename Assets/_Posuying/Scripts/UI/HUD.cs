@@ -7,9 +7,20 @@ public class HUD : MonoBehaviour
     public TextMeshProUGUI healthText;
     public Character player;
 
+    // La barra de estamina se construye sola, como las barras de vida de TeamHUD:
+    // no hace falta ningun objeto en la escena.
     [Header("Estamina")]
-    public Image staminaBar;
-    private Transform _fondoEstamina;
+    [Tooltip("Desde abajo a la derecha, encima de la municion")]
+    public Vector2 posicionEstamina = new Vector2(-40f, 150f);
+    public Vector2 tamanoEstamina = new Vector2(220f, 8f);
+    public Color fondoEstamina = new Color(0f, 0f, 0f, 0.6f);
+    public Color colorEstamina = new Color(0.76f, 0.89f, 0.2f, 1f);
+    [Tooltip("Color cuando queda poca estamina")]
+    public Color colorEstaminaBaja = new Color(0.9f, 0.45f, 0.15f, 1f);
+
+    private RectTransform _barraEstamina;   // el fondo; el relleno es su hijo
+    private RectTransform _rellenoEstamina;
+    private Image _imagenRelleno;
 
     [Header("Reticula")]
     [Tooltip("Circulo que marca hasta donde puede desviarse la bala al disparar sin apuntar. " +
@@ -25,28 +36,68 @@ public class HUD : MonoBehaviour
         if (player == null)
             player = NetworkPlayer.LocalPlayer;
 
+        ActualizarEstamina();
+
         if (player == null) return;
 
         // La vida se ve en la lista de jugadores; este texto es opcional
         if (healthText != null)
             healthText.text = "Vida: " + Mathf.Max(0, Mathf.RoundToInt(player.GetHealth()));
 
-        if (staminaBar != null)
-        {
-            staminaBar.fillAmount = player.GetStamina() / player.GetMaxStamina();
-
-            // La barra de estamina y su fondo tampoco se ven en la sala de espera
-            bool ver = SalaEspera.EnJuego;
-            if (staminaBar.gameObject.activeSelf != ver) staminaBar.gameObject.SetActive(ver);
-            if (_fondoEstamina == null && staminaBar.transform.parent != null)
-                _fondoEstamina = staminaBar.transform.parent.Find("FondoEstamina");
-            if (_fondoEstamina != null && _fondoEstamina.gameObject.activeSelf != ver)
-                _fondoEstamina.gameObject.SetActive(ver);
-        }
-
         // El arma cambia al cambiar de arma o reaparecer: se busca la activa
         if (_arma == null || !_arma.isActiveAndEnabled)
             _arma = player.GetComponentInChildren<Weapon>(false);
+    }
+
+    // ---------- Estamina ----------
+
+    private void ActualizarEstamina()
+    {
+        // No se ve ni en el menu (no hay jugador) ni en la sala de espera
+        bool ver = player != null && SalaEspera.EnJuego;
+        if (_barraEstamina == null)
+        {
+            if (!ver) return;
+            CrearBarraEstamina();
+        }
+        if (_barraEstamina.gameObject.activeSelf != ver) _barraEstamina.gameObject.SetActive(ver);
+        if (!ver) return;
+
+        float max = player.GetMaxStamina();
+        float ratio = max > 0f ? Mathf.Clamp01(player.GetStamina() / max) : 0f;
+        Vector2 size = _rellenoEstamina.sizeDelta;
+        size.x = tamanoEstamina.x * ratio;
+        _rellenoEstamina.sizeDelta = size;
+        _imagenRelleno.color = Color.Lerp(colorEstaminaBaja, colorEstamina, Mathf.InverseLerp(0.15f, 0.5f, ratio));
+    }
+
+    private void CrearBarraEstamina()
+    {
+        var fondoGO = new GameObject("BarraEstamina", typeof(RectTransform), typeof(Image));
+        _barraEstamina = fondoGO.GetComponent<RectTransform>();
+        _barraEstamina.SetParent(transform, false);
+        _barraEstamina.anchorMin = _barraEstamina.anchorMax = new Vector2(1f, 0f);
+        _barraEstamina.pivot = new Vector2(1f, 0f);
+        _barraEstamina.sizeDelta = tamanoEstamina;
+        _barraEstamina.anchoredPosition = posicionEstamina;
+        var fondo = fondoGO.GetComponent<Image>();
+        fondo.color = fondoEstamina;
+        fondo.raycastTarget = false;
+
+        // Se vacia hacia la izquierda, como las barras de vida
+        var rellenoGO = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
+        _rellenoEstamina = rellenoGO.GetComponent<RectTransform>();
+        _rellenoEstamina.SetParent(_barraEstamina, false);
+        _rellenoEstamina.anchorMin = _rellenoEstamina.anchorMax = new Vector2(0f, 0.5f);
+        _rellenoEstamina.pivot = new Vector2(0f, 0.5f);
+        _rellenoEstamina.sizeDelta = tamanoEstamina;
+        _rellenoEstamina.anchoredPosition = Vector2.zero;
+        _imagenRelleno = rellenoGO.GetComponent<Image>();
+        _imagenRelleno.color = colorEstamina;
+        _imagenRelleno.raycastTarget = false;
+
+        // Detras del resto del HUD (menus, inventario)
+        _barraEstamina.SetAsFirstSibling();
     }
 
     // ---------- Municion ----------
