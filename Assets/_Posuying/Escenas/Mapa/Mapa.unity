@@ -14364,8 +14364,6 @@ MonoBehaviour:
   intensidadLuz: 9
   colorLuz: {r: 1, g: 0.93, b: 0.82, a: 1}
   segundosCuentaAtras: 3
-  teclaAceptar: 286
-  teclaRechazar: 287
   segundosSolicitud: 45
 --- !u!114 &1310377255
 MonoBehaviour:
@@ -16113,6 +16111,139 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 11.27308, y: 2.2098777, z: 17.630346}
   m_Center: {x: 9.517941, y: 0.2514745, z: 8.465179}
+--- !u!1 &1446371024
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1446371026}
+  - component: {fileID: 1446371025}
+  m_Layer: 0
+  m_Name: DirectorEspeciales
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1446371025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1446371024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfddac9062b34c446b141df3b970b421, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  tipos:
+  - nombre: Acechador
+    prefab: {fileID: 6915288185046152290, guid: 96de56ebb2b531240b72a7467613f2b3, type: 3}
+    tercio: 1
+    maxVivos: 1
+    extraPorJugador: 0.5
+    totalPorPartida: 0
+    retrasoInicial: 25
+    intervalo: 60
+    vida: 0
+    siguealEquipo: 0
+  - nombre: Garrador
+    prefab: {fileID: 7700962703190923699, guid: f59e2d97887a56c48a8c820887d336d3, type: 3}
+    tercio: 1
+    maxVivos: 1
+    extraPorJugador: 0.5
+    totalPorPartida: 0
+    retrasoInicial: 45
+    intervalo: 70
+    vida: 0
+    siguealEquipo: 0
+  - nombre: Nemesis
+    prefab: {fileID: 7474201083939008474, guid: b39ffbd5e12ec944a9fe44ba2e271795, type: 3}
+    tercio: 1
+    maxVivos: 1
+    extraPorJugador: 0
+    totalPorPartida: 1
+    retrasoInicial: 90
+    intervalo: 0
+    vida: 0
+    siguealEquipo: 1
+  - nombre: Cobarde
+    prefab: {fileID: 6091913211567557868, guid: aaca590bfabcce34bbaaf39537bac09c, type: 3}
+    tercio: 2
+    maxVivos: 2
+    extraPorJugador: 0.5
+    totalPorPartida: 0
+    retrasoInicial: 20
+    intervalo: 40
+    vida: 0
+    siguealEquipo: 0
+  - nombre: Tanque
+    prefab: {fileID: 7599756578659655557, guid: 4a1a70daf70443c438e52ad3bec9d77a, type: 3}
+    tercio: 2
+    maxVivos: 1
+    extraPorJugador: 0
+    totalPorPartida: 1
+    retrasoInicial: 60
+    intervalo: 0
+    vida: 0
+    siguealEquipo: 0
+  - nombre: Hunter
+    prefab: {fileID: 4906645193342408980, guid: 50bedc484d4a97f4cb9999788bfd72d2, type: 3}
+    tercio: 3
+    maxVivos: 2
+    extraPorJugador: 0.5
+    totalPorPartida: 0
+    retrasoInicial: 15
+    intervalo: 45
+    vida: 0
+    siguealEquipo: 0
+  - nombre: PsychoKiller
+    prefab: {fileID: 2237676248472763386, guid: 22be1d097149ba84c8d3761d92ca20ef, type: 3}
+    tercio: 3
+    maxVivos: 1
+    extraPorJugador: 0
+    totalPorPartida: 0
+    retrasoInicial: 40
+    intervalo: 80
+    vida: 0
+    siguealEquipo: 0
+  - nombre: Alertador
+    prefab: {fileID: 635685871410088598, guid: 0e93512c15401df499af3f8666bb5d67, type: 3}
+    tercio: 3
+    maxVivos: 1
+    extraPorJugador: 0.5
+    totalPorPartida: 0
+    retrasoInicial: 30
+    intervalo: 60
+    vida: 0
+    siguealEquipo: 0
+  distanciaMinima: 18
+  distanciaMaxima: 70
+  puntosPorIntento: 8
+  conoVision: 140
+  alturaOjos: 1.8
+  distanciaRetirada: 40
+  activo: 1
+  registro: 1
+--- !u!4 &1446371026
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1446371024}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1453789399
 GameObject:
   m_ObjectHideFlags: 0
@@ -27337,3 +27468,4 @@ SceneRoots:
   - {fileID: 1187643677}
   - {fileID: 688669867}
   - {fileID: 1728274010}
+  - {fileID: 1446371026}

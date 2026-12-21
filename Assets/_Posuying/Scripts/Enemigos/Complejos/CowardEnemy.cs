@@ -36,6 +36,9 @@ public class CowardEnemy : EnemyBehaviour
     [Tooltip("Si lo tienes a menos de esto, deja de huir y pelea de cerca: " +
              "acorralado no puede seguir retrocediendo eternamente.")]
     public float meleePanicDistance = 3f;
+    [Tooltip("Segundos que sigue a por ti tras dejar de verte u oirte")]
+    public float segundosMemoria = 12f;
+    private float _recuerdoHasta;
 
     [Header("Animación (opcional)")]
     public string moveState = "";
@@ -79,7 +82,21 @@ public class CowardEnemy : EnemyBehaviour
     {
         if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
 
-        _objetivo = Detectar();
+        // Con memoria: un ruido dura medio segundo, y sin ella volvia a rondar al
+        // instante y se alejaba en vez de colocarse en su franja
+        var detectado = Detectar();
+        if (detectado != null)
+        {
+            _objetivo = detectado;
+            _recuerdoHasta = Time.time + segundosMemoria;
+        }
+        else if (_objetivo != null && Time.time > _recuerdoHasta) _objetivo = null;
+
+        if (_objetivo != null)
+        {
+            var abatidoObj = _objetivo.GetComponent<PlayerDownedState>();
+            if (abatidoObj != null && !abatidoObj.CanAct) _objetivo = null;
+        }
 
         if (_objetivo == null)
         {

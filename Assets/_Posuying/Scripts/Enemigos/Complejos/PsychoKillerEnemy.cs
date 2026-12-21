@@ -37,6 +37,8 @@ public class PsychoKillerEnemy : EnemyBehaviour
              "más coste; se hace muy de vez en cuando, así que sale barato.")]
     public int candidates = 14;
     public float moveSpeed = 4f;
+    [Tooltip("Si no encuentra ningun nido con tiro, a los cuantos segundos vuelve a buscar")]
+    public float reintentoSinTiro = 5f;
 
     [Header("Animación (opcional)")]
     public string moveState = "";
@@ -159,6 +161,13 @@ public class PsychoKillerEnemy : EnemyBehaviour
         float mejorNota = float.MinValue;
         bool encontrado = false;
 
+        // Plan B: en un mapa de terrazas y muros a veces ningun candidato tiene
+        // tiro. Antes se rendia y se quedaba quieto para siempre; ahora se
+        // acerca a media distancia (alcanzable) y vuelve a probar pronto.
+        Vector3 cercano = Vector3.zero;
+        float notaCercano = float.MaxValue;
+        bool hayCercano = false;
+
         for (int i = 0; i < candidates; i++)
         {
             float angulo = Random.Range(0f, Mathf.PI * 2f);
@@ -171,7 +180,21 @@ public class PsychoKillerEnemy : EnemyBehaviour
 
             Vector3 ojos = hit.position + Vector3.up * eyeHeight;
             if (!Perception.HasLineOfSight(ojos, objetivo + Vector3.up * 1.2f, sightBlockers, transform))
+            {
+                // Candidato al plan B: el mas cercano a media distancia, con ruta
+                float media = Mathf.Abs(Vector3.Distance(hit.position, objetivo) - (minRange + 8f));
+                if (media < notaCercano && HayRuta(hit.position))
+                {
+                    notaCercano = media;
+                    cercano = hit.position;
+                    hayCercano = true;
+                }
                 continue;
+            }
+
+            // Un nido al que no puede llegar no vale (terrazas, muros): antes se
+            // iba dando un rodeo enorme y acababa fuera del mapa jugable
+            if (!HayRuta(hit.position)) continue;
 
             // Cuanto más lejos, mejor: es un francotirador
             float nota = Vector3.Distance(hit.position, objetivo);
@@ -182,10 +205,24 @@ public class PsychoKillerEnemy : EnemyBehaviour
             encontrado = true;
         }
 
-        if (!encontrado) return;
+        if (!encontrado)
+        {
+            _relojReposicion = reintentoSinTiro;
+            if (!hayCercano) return;
+            mejor = cercano;
+        }
 
         _nido = mejor;
         _yendoAlNido = true;
+    }
+
+    private UnityEngine.AI.NavMeshPath _ruta;
+
+    private bool HayRuta(Vector3 destino)
+    {
+        if (_ruta == null) _ruta = new UnityEngine.AI.NavMeshPath();
+        return UnityEngine.AI.NavMesh.CalculatePath(transform.position, destino, UnityEngine.AI.NavMesh.AllAreas, _ruta) &&
+               _ruta.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
     }
 
     private void IrAlNido()
