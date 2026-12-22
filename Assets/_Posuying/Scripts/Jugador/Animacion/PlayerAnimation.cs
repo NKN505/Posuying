@@ -75,7 +75,8 @@ public class PlayerAnimation : MonoBehaviour
         Weapon arma = BuscarArmaActiva();
 
         // --- cambio de set cuando cambia el agarre ---
-        WeaponGrip agarre = arma != null ? arma.GetGrip() : WeaponGrip.Unarmed;
+        // Un jugador sin arma de fuego lleva el machete (ver CambioArma)
+        WeaponGrip agarre = arma != null ? arma.GetGrip() : weaponHolder != null ? WeaponGrip.Melee : WeaponGrip.Unarmed;
         if (agarre != agarreActual)
         {
             AplicarSet(agarre);

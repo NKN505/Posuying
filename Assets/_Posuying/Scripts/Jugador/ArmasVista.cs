@@ -18,6 +18,7 @@ public class ArmasVista : MonoBehaviour
     private Light _luz;
     private float _luzHasta;
     private int _visible = -1;
+    private bool _machete;          // sin arma elegida, lleva el machete
     private PlayerProceduralAim _mirada;
 
     private void Start()
@@ -90,6 +91,12 @@ public class ArmasVista : MonoBehaviour
     private void LateUpdate()
     {
         int quiero = UIState.SalaAbierta ? -1 : Elegida();      // en la sala posan con las manos libres
+        bool machete = quiero < 0 && !UIState.SalaAbierta && _inventario.SlotCount > 0;
+        if (machete != _machete)
+        {
+            _machete = machete;
+            ManoMachete.EmpunarEnElCuerpo(transform, machete);
+        }
         if (quiero != _visible)
         {
             _visible = quiero;
@@ -120,13 +127,10 @@ public class ArmasVista : MonoBehaviour
     private int Elegida()
     {
         ItemData elegido = _inventario.GetItemAt(_inventario.SelectedIndex);
-        int porDefecto = -1;
+        if (elegido == null) return -1;
         for (int i = 0; i < _armas.Length; i++)
-        {
-            if (_armas[i].ObjetoInventario == null) porDefecto = i;
-            else if (_armas[i].ObjetoInventario == elegido) return i;
-        }
-        return porDefecto;
+            if (_armas[i].ObjetoInventario == elegido) return i;
+        return -1;
     }
 
     /// <summary>Un destello en la boca del arma. Solo en las copias de los demas.</summary>

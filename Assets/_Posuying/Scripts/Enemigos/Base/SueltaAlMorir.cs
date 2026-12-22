@@ -18,6 +18,9 @@ public class SueltaAlMorir : NetworkBehaviour
     [Header("Municion")]
     [Range(0f, 1f)] public float probabilidadMunicion = 0.30f;
 
+    [Tooltip("De la municion que suelta, parte que son cartuchos de escopeta; el resto, balas de pistola")]
+    [Range(0f, 1f)] public float parteCartuchos = 0.35f;
+
     [Header("Botiquin")]
     [Range(0f, 1f)] public float probabilidadBotiquin = 0.08f;
 
@@ -86,6 +89,6 @@ public class SueltaAlMorir : NetworkBehaviour
         }
 
         if (Random.value < probabilidadMunicion)
-            catalogo.Soltar(catalogo.municion, donde);
+            catalogo.Soltar(Random.value < parteCartuchos && catalogo.cartuchos != null ? catalogo.cartuchos : catalogo.municion, donde);
     }
 }

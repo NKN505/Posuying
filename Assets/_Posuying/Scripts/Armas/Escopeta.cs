@@ -20,7 +20,7 @@ public class Escopeta : ArmaDeFuego
     [Tooltip("Segundos entre un canon y el otro")]
     [SerializeField] private float cadencia = 0.4f;
     [SerializeField] private float reservaInicial = 6f;
-    [Tooltip("Balas de pistola que vale un cartucho al recoger municion")]
+    [Tooltip("Balas de pistola que vale un cartucho: de ahi salen el tope y la reserva al reaparecer")]
     [SerializeField] private float balasPorCartucho = 5f;
 
     [Header("Arrancar miembros")]
@@ -42,6 +42,7 @@ public class Escopeta : ArmaDeFuego
     [SerializeField] private AK.Wwise.Event sacarEvent;
 
     public override float BalasPorUnidad => balasPorCartucho;
+    public override TipoMunicion Municion => TipoMunicion.Cartuchos;
     public override float FuerzaRetroceso => 2.4f;
 
     private Quaternion _cerrada = Quaternion.identity;

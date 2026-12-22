@@ -200,9 +200,9 @@ public class MatchManager : NetworkBehaviour
             var state = player.GetComponent<PlayerDownedState>();
             if (state != null) state.ResetForNewMatch();
 
-            // Y sin nada de la partida anterior
+            // Y sin nada de la partida anterior: solo el equipo de salida
             var inventario = player.GetComponent<Inventory>();
-            if (inventario != null) inventario.Vaciar();
+            if (inventario != null) { inventario.Vaciar(); inventario.DarEquipoInicial(); }
         }
 
         // Las llaves, tarjetas y armas del mapa vuelven a su sitio

@@ -40,7 +40,7 @@ public class GuiaJugador : MonoBehaviour
             {
                 new[] { "Pon un dedo en la <b>mitad izquierda</b> para andar; empuja hasta el borde para <b>correr</b>" },
                 new[] { "Arrastra en la <b>mitad derecha</b> para mirar. Si arrastras <b>FUEGO</b> disparas mientras giras" },
-                new[] { "<b>GOLPE</b> no gasta balas.  <b>LUZ</b> enciende la linterna.  <b>USAR PUERTA</b> abre y levanta compañeros" },
+                new[] { "<b>GOLPE</b> no gasta balas; en un hueco vacío llevas el machete en la mano.  <b>LUZ</b> enciende la linterna.  <b>USAR PUERTA</b> abre y levanta compañeros" },
                 new[] { "Arriba: inventario, marcar algo para el equipo, hablar (mantener) y chat.  Pausa: las tres rayas" },
             };
 
@@ -50,7 +50,7 @@ public class GuiaJugador : MonoBehaviour
             new[] { "Moverte", mando ? "Stick izquierdo" : "W A S D", "Correr", N(Accion.Correr),
                     "Agacharte", N(Accion.Agacharse), "Saltar", N(Accion.Saltar) },
             new[] { "Disparar", N(Accion.Disparar), "Apuntar", N(Accion.Apuntar), "Recargar", N(Accion.Recargar) },
-            new[] { "Machete (no gasta balas)", N(Accion.Golpe), "Linterna", N(Accion.Linterna) },
+            new[] { "Machete (no gasta balas)", N(Accion.Golpe) + " o un hueco vacío", "Linterna", N(Accion.Linterna) },
             new[] { "Inventario", N(Accion.Inventario), "Usar objeto", N(Accion.Usar), "Soltarlo", N(Accion.Soltar) },
             mando ? new[] { "Marcar para el equipo", N(Accion.Marcar), "Hablar (mantener)", N(Accion.Voz) }
                   : new[] { "Marcar para el equipo", N(Accion.Marcar), "Hablar (mantener)", N(Accion.Voz), "Chat", N(Accion.Chat) },

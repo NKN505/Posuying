@@ -22,16 +22,10 @@ public class PlayerCombat : MonoBehaviour
     public float aturdimiento = 1.1f;
     public float danoEmpujon = 5f;
 
-    [Header("Disparo")]
-    public float shootDamage = 30f;
-    public float shootRange = 50f;
-    public float shootCooldown = 0.3f;
-
     [Tooltip("Camara de ESTE jugador. Si se deja vacia se busca entre sus hijos.")]
     public Camera playerCamera;
 
     private float _meleeTimer = 0f;
-    private float _shootTimer = 0f;
     private Camera _cam;
     private PlayerNoise _ruido;
     private PlayerDownedState _abatido;
@@ -54,7 +48,6 @@ public class PlayerCombat : MonoBehaviour
         MedirGiro();
 
         if (_meleeTimer > 0f) _meleeTimer -= Time.deltaTime;
-        if (_shootTimer > 0f) _shootTimer -= Time.deltaTime;
 
         // Abatido o fuera de combate no se pelea
         if (_abatido != null && !_abatido.CanAct) { _corteEn = 0f; return; }
@@ -79,14 +72,10 @@ public class PlayerCombat : MonoBehaviour
         // daba tambien un golpe de mele y apuntar lanzaba un disparo invisible.
         if (TieneArmaActiva()) return;
 
-        // En movil cada toque es tambien un clic: aqui no valen los botones del raton
-        if (ControlesTactiles.Activos) return;
-
-        if (Input.GetMouseButtonDown(0) && _meleeTimer <= 0f)
+        // Sin arma se lleva el machete en la mano: el boton de disparar da el tajo.
+        // Con el boton mantenido sigue dando, al ritmo de siempre.
+        if (Controles.Mantenido(Accion.Disparar) && _meleeTimer <= 0f)
             MeleeAttack();
-
-        if (Input.GetMouseButtonDown(1) && _shootTimer <= 0f)
-            Shoot();
     }
 
     // Mismo criterio que PlayerController: el arma activa es la que esta
@@ -325,24 +314,5 @@ public class PlayerCombat : MonoBehaviour
         }
         _tajoDeVuelta = !_tajoDeVuelta;
         return new Vector3(_tajoDeVuelta ? -1f : 1f, -0.2f, 0f).normalized;
-    }
-
-    void Shoot()
-    {
-        _shootTimer = shootCooldown;
-
-        // Lo más ruidoso que puede hacer el jugador, con diferencia
-        if (_ruido != null) _ruido.MakeShot();
-
-        RaycastHit hit;
-        if (Physics.Raycast(_cam.transform.position, _cam.transform.forward, out hit, shootRange))
-        {
-            EnemyBehaviour enemy = hit.collider.GetComponentInParent<EnemyBehaviour>();
-            if (enemy != null)
-            {
-                enemy.RequestDamage(shootDamage, hit.point, _cam.transform.forward);
-                Debug.Log("Disparo a " + hit.collider.name);
-            }
-        }
     }
 }
