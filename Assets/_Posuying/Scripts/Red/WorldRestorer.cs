@@ -76,19 +76,11 @@ public class WorldRestorer : MonoBehaviour
         var director = FindFirstObjectByType<HordeDirector>();
         if (director != null)
         {
-            foreach (var enemy in director.AliveEnemies)
-            {
-                if (enemy == null || enemy.prefabIndex < 0 || enemy.IsDead) continue;
+            foreach (var enemy in director.AliveEnemies) Guardar(state, enemy, null);
 
-                state.enemies.Add(new WorldState.EnemyState
-                {
-                    prefabIndex = enemy.prefabIndex,
-                    position = enemy.transform.position,
-                    yaw = enemy.transform.eulerAngles.y,
-                    health = enemy.GetHealth(),
-                    maxHealth = enemy.GetMaxHealth()
-                });
-            }
+            // Los del alijo van aparte de la horda, y tienen que seguir sin saber de nadie
+            for (int i = 0; i < director.Vigilantes.Count; i++)
+                Guardar(state, director.Vigilantes[i], director.PuestoDe(i));
         }
 
         // Recogibles del escenario: solo si estan cogidos o no
@@ -111,6 +103,22 @@ public class WorldRestorer : MonoBehaviour
             if (o.IsSpawned) state.suelo.Add(o.Guardar());
 
         return state;
+    }
+
+    private static void Guardar(WorldState state, EnemyBehaviour enemy, Vector3? puesto)
+    {
+        if (enemy == null || enemy.prefabIndex < 0 || enemy.IsDead) return;
+
+        state.enemies.Add(new WorldState.EnemyState
+        {
+            prefabIndex = enemy.prefabIndex,
+            position = enemy.transform.position,
+            yaw = enemy.transform.eulerAngles.y,
+            health = enemy.GetHealth(),
+            maxHealth = enemy.GetMaxHealth(),
+            vigilante = puesto != null,
+            puesto = puesto ?? Vector3.zero
+        });
     }
 
     // ---------- Reconstruir (se ejecuta en el host nuevo) ----------
@@ -147,6 +155,16 @@ public class WorldRestorer : MonoBehaviour
         yield return new WaitForSeconds(restoreDelay);
 
         RestoreMatch();
+
+        // En Arcade el mapa se vuelve a construir: sin suelo ni NavMesh, los enemigos
+        // y los objetos caerian al vacio
+        timeout = 30f;
+        while (timeout > 0f && ModoArcade.Activo && !ModoArcade.Instance.MapaListo)
+        {
+            timeout -= Time.deltaTime;
+            yield return null;
+        }
+
         RestoreEnemies();
         RestorePickups();
         RestoreSuelo();
@@ -187,7 +205,8 @@ public class WorldRestorer : MonoBehaviour
         if (director == null) return;
 
         foreach (var e in _pending.enemies)
-            director.RestoreEnemy(e.prefabIndex, e.position, e.yaw, e.health, e.maxHealth);
+            director.RestoreEnemy(e.prefabIndex, e.position, e.yaw, e.health, e.maxHealth,
+                                  e.vigilante ? e.puesto : (Vector3?)null);
     }
 
     private void RestorePickups()
