@@ -11,6 +11,10 @@ using UnityEngine.AI;
 // cuanto repone y con cuanta vida. La horda (HordeDirector) sigue con los
 // comunes; este no la toca.
 //
+// En HISTORIA, con las hordas por rachas, no van por su cuenta: vienen uno o
+// dos con cada horda (TraerConHorda). Los relojes de cada tipo solo se usan en
+// Arcade o con las rachas desactivadas.
+//
 // Como la horda:
 //   - solo en el SERVIDOR y solo con la partida empezada;
 //   - salen de los EnemySpawnPoint DEL TERCIO de esa entrada, fuera de la vista
@@ -103,6 +107,10 @@ public class DirectorEspeciales : MonoBehaviour
             _tercioAnterior = tercio;
         }
 
+        if (_horda == null) _horda = FindFirstObjectByType<HordeDirector>();
+        bool porRachas = _horda != null && _horda.active && _horda.PorRachas;
+        if (porRachas) AtenderPedidos(tercio); else _pedidos = 0;
+
         bool revisar = Time.time >= _siguienteRevision;
         if (revisar) _siguienteRevision = Time.time + 1f;
 
@@ -112,6 +120,7 @@ public class DirectorEspeciales : MonoBehaviour
             Limpiar(t);
             if (revisar) RetirarSiToca(t, tercio);
 
+            if (porRachas) continue;
             if (t.tercio != tercio || t.proximo < 0f || Time.time < t.proximo) continue;
             if (t.vivos.Count >= Tope(t)) continue;
             if (t.totalPorPartida > 0 && t.aparecidos >= t.totalPorPartida) continue;
@@ -121,10 +130,50 @@ public class DirectorEspeciales : MonoBehaviour
         }
     }
 
+    // ---------- Con la horda (Historia) ----------
+
+    private HordeDirector _horda;
+    private int _pedidos;
+    private float _pedidosHasta, _siguienteIntento;
+    private TipoEspecial _ultimoTraido;
+    private readonly List<TipoEspecial> _posibles = new List<TipoEspecial>();
+
+    /// <summary>Que vengan 'cuantos' especiales del tercio actual con la horda que empieza.</summary>
+    public void TraerConHorda(int cuantos)
+    {
+        _pedidos = cuantos;
+        _pedidosHasta = Time.time + 25f;     // si no hay sitio, no se quedan para la siguiente
+        _siguienteIntento = Time.time + 3f;  // un poco despues de los primeros comunes
+    }
+
+    private void AtenderPedidos(int tercio)
+    {
+        if (_pedidos <= 0 || Time.time < _siguienteIntento) return;
+        if (Time.time > _pedidosHasta) { _pedidos = 0; return; }
+
+        _posibles.Clear();
+        foreach (var t in tipos)
+        {
+            if (t == null || t.prefab == null || t.tercio != tercio) continue;
+            Limpiar(t);
+            if (t.vivos.Count >= Tope(t)) continue;
+            if (t.totalPorPartida > 0 && t.aparecidos >= t.totalPorPartida) continue;
+            _posibles.Add(t);
+        }
+        if (_posibles.Count == 0) { _pedidos = 0; return; }
+
+        // Que no salga siempre el mismo si hay otro
+        if (_posibles.Count > 1) _posibles.Remove(_ultimoTraido);
+        var elegido = _posibles[Random.Range(0, _posibles.Count)];
+        if (Aparecer(elegido, true)) { _pedidos--; _ultimoTraido = elegido; _siguienteIntento = Time.time + 4f; }
+        else _siguienteIntento = Time.time + 1f;
+    }
+
     /// <summary>Empezar de cero: los relojes y las cuentas de todos los tipos (nivel nuevo de Arcade).</summary>
     public void Reiniciar()
     {
         _tercioAnterior = -1;
+        _pedidos = 0;
         foreach (var t in tipos)
             if (t != null) { t.vivos.Clear(); t.aparecidos = 0; t.proximo = -1f; }
     }
@@ -152,11 +201,15 @@ public class DirectorEspeciales : MonoBehaviour
 
     // ---------- Aparecer ----------
 
-    private bool Aparecer(TipoEspecial t)
+    // dondeEsteElEquipo: sale en el tercio en el que esta el jugador, no en el suyo. Al
+    // escapar de la bomba se vuelve al 1.er tercio y alli tambien tienen que llegar.
+    private bool Aparecer(TipoEspecial t, bool dondeEsteElEquipo = false)
     {
         PlayerController objetivo = JugadorAlAzar();
         if (objetivo == null) return false;
-        if (!BuscarPunto(t.tercio, objetivo.transform, out Vector3 pos)) return false;
+        int tercio = dondeEsteElEquipo ? ZonaTercio.TercioEn(objetivo.transform.position) : t.tercio;
+        if (tercio == 0) tercio = t.tercio;   // fuera de las zonas
+        if (!BuscarPunto(tercio, objetivo.transform, out Vector3 pos)) return false;
 
         EnemyBehaviour enemigo = Instantiate(t.prefab, pos, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
         enemigo.gameObject.SetActive(true);
@@ -176,7 +229,7 @@ public class DirectorEspeciales : MonoBehaviour
 
         t.vivos.Add(enemigo);
         t.aparecidos++;
-        if (registro) Debug.Log("[Especiales] Aparece " + Nombre(t) + " en el tercio " + t.tercio + " (" + pos + ")");
+        if (registro) Debug.Log("[Especiales] Aparece " + Nombre(t) + " en el tercio " + tercio + " (" + pos + ")");
         return true;
     }
 

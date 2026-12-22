@@ -23,8 +23,9 @@ public static class SonidoSuelto
         }
     }
 
-    /// <summary>Lo hace sonar en 'pos'. Con 'padre', el sonido se mueve con el. Devuelve 0 si no ha sonado.</summary>
-    public static uint Sonar(string evento, Vector3 pos, Transform padre = null)
+    /// <summary>Lo hace sonar en 'pos'. Con 'padre', el sonido se mueve con el. Devuelve 0 si no ha sonado.
+    /// 'segundos': lo que vive el emisor; si el sonido es mas largo, se corta.</summary>
+    public static uint Sonar(string evento, Vector3 pos, Transform padre = null, float segundos = 3f)
     {
         if (string.IsNullOrEmpty(evento) || !AkUnitySoundEngine.IsInitialized()) return 0;
         Preparar(evento);
@@ -33,7 +34,7 @@ public static class SonidoSuelto
         if (padre != null) go.transform.SetParent(padre, true);
         go.AddComponent<AkGameObj>();
         uint id = AkUnitySoundEngine.PostEvent(evento, go);
-        Object.Destroy(go, 3f);
+        Object.Destroy(go, segundos);
         return id;
     }
 }

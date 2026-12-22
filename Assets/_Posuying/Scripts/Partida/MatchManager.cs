@@ -24,6 +24,36 @@ public class MatchManager : NetworkBehaviour
     public int Lives => netLives.Value;
     public bool MatchOver => netMatchOver.Value;
 
+    // En que momento del ritmo de hordas esta la partida (lo decide HordeDirector en
+    // el servidor). Viaja para que el aviso y la musica lleguen a todos a la vez.
+    private readonly NetworkVariable<FaseHorda> netFaseHorda = new NetworkVariable<FaseHorda>(
+        FaseHorda.Calma, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    public FaseHorda FaseHorda => netFaseHorda.Value;
+
+    public void PonerFaseHorda(FaseHorda fase)
+    {
+        if (IsServer && IsSpawned && netFaseHorda.Value != fase) netFaseHorda.Value = fase;
+    }
+
+    private const string SonidoHorda = "Play_Horda_Aviso";   // un aullido y la manada que responde
+
+    public override void OnNetworkSpawn()
+    {
+        netFaseHorda.OnValueChanged += AlCambiarFaseHorda;
+        SonidoSuelto.Preparar(SonidoHorda);
+    }
+
+    public override void OnNetworkDespawn() => netFaseHorda.OnValueChanged -= AlCambiarFaseHorda;
+
+    private void AlCambiarFaseHorda(FaseHorda antes, FaseHorda ahora)
+    {
+        if (ahora != FaseHorda.Aviso) return;
+        Notifications.Show("¡Se acerca una horda!");
+        // Sin posicion (2D): se oye igual este donde este cada uno
+        SonidoSuelto.Sonar(SonidoHorda, Vector3.zero, null, 8f);
+    }
+
     private bool _livesReady;
     private bool _startedAsCoop;
 
@@ -176,6 +206,16 @@ public class MatchManager : NetworkBehaviour
         {
             if (enemy != null && enemy.NetworkObject != null && enemy.NetworkObject.IsSpawned)
                 Destroy(enemy.gameObject);
+        }
+
+        // Y el ritmo de cero. En Arcade ya lo hace el cambio de nivel.
+        if (!ModoArcade.Activo)
+        {
+            var horda = FindFirstObjectByType<HordeDirector>();
+            if (horda != null) horda.Reiniciar();
+            var especiales = FindFirstObjectByType<DirectorEspeciales>();
+            if (especiales != null) especiales.Reiniciar();
+            PonerFaseHorda(FaseHorda.Calma);
         }
 
         // Y de lo que quedo tirado (municion, botiquines, mochilas de la partida anterior)

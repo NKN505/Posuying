@@ -20,6 +20,7 @@ namespace AK
         static const AkUniqueID PLAY_ESCOPETA_SACAR = 1560598335U;
         static const AkUniqueID PLAY_ESCOPETA_SECO = 3608408141U;
         static const AkUniqueID PLAY_GORE_CORTE = 1413805963U;
+        static const AkUniqueID PLAY_HORDA_AVISO = 981606973U;
         static const AkUniqueID PLAY_LAST_BULLET_01 = 2621760585U;
         static const AkUniqueID PLAY_LAST_BULLET_02 = 2621760586U;
         static const AkUniqueID PLAY_MACHETE_AIRE = 5871647U;

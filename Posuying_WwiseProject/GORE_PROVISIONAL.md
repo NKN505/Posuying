@@ -30,3 +30,17 @@ dentro de `Play_Gore_Corte`.
 | 20 sword sound effects | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
 | 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx |
 | Fresh meat | Paul Wortmann | https://opengameart.org/content/fresh-meat |
+
+# Aviso de horda (CC0)
+
+Montado por capas con `FuentesArte/Audio/montar_horda.py`: un aullido solitario a lo
+lejos y la manada que le responde. Sonido propio, sin material de otros juegos. Evento
+`Play_Horda_Aviso` (2D), archivos `Originals/SFX/Horda_Aviso_01..03.wav`.
+
+| Pista | Autor | Página |
+|---|---|---|
+| 80 CC0 creature SFX | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx |
+| Zombies Sound Pack | artisticdude | https://opengameart.org/content/zombies-sound-pack |
+| Zombie moans | Darsycho | https://opengameart.org/content/zombie-moans |
+| Hungry ghoul | Darsycho | https://opengameart.org/content/hungry-ghoul |
+| Undead Moans | AntumDeluge | https://opengameart.org/content/undead-moans |

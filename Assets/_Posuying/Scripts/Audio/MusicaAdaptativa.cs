@@ -179,6 +179,12 @@ public class MusicaAdaptativa : MonoBehaviour
         _vidaAnterior = vida;
         if (ahora - PlayerNoise.UltimoAtaqueLocal < _a.memoriaCombate) _ultimoAtaque = _ultimoCombate = ahora;
 
+        // Horda (Historia): la musica se pone en Alerta con el aviso, antes de verlos, y no
+        // vuelve a la calma mientras dure
+        var partida = MatchManager.Instance;
+        if (partida != null && partida.IsSpawned &&
+            (partida.FaseHorda == FaseHorda.Aviso || partida.FaseHorda == FaseHorda.Horda)) _ultimaAlerta = ahora;
+
         if (ahora < _siguienteBarrido) return;
         _siguienteBarrido = ahora + Barrido;
 

@@ -3,7 +3,10 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Director de hordas estilo Left4Dead:
+// Director de hordas estilo Left4Dead.
+//
+// En HISTORIA manda RitmoHordas: calma, aviso, horda y respiro.
+// En ARCADE (o con el ritmo desactivado) sigue el goteo continuo:
 // - Mantiene una poblacion de enemigos vivos y la repone continuamente.
 // - Cada cierto tiempo lanza un "pico de panico" (mas enemigos, mas rapido).
 // - Los enemigos salen de los EnemySpawnPoint de la escena: uno que ningun jugador
@@ -25,7 +28,10 @@ public class HordeDirector : MonoBehaviour
              "tiene 6000) en vez de recibir 'Enemy Health'. Desmarcado = como hasta ahora.")]
     public bool usarVidaDelPrefab = false;
 
-    [Header("Poblacion")]
+    [Header("Ritmo por rachas (modo Historia)")]
+    public RitmoHordas ritmo = new RitmoHordas();
+
+    [Header("Poblacion (goteo continuo: Arcade)")]
     public int baseAlive = 8;         // objetivo de vivos en calma
     public int maxAlive = 30;         // tope absoluto
     public float spawnInterval = 1f;  // cada cuanto intenta reponer
@@ -125,9 +131,11 @@ public class HordeDirector : MonoBehaviour
 
         PruneDead();
         AjustarDificultad();
-        UpdatePanic();
         RevisarRezagados();
         AlCambiarDeTercio();
+
+        if (PorRachas) { UpdateRachas(); return; }
+        UpdatePanic();
 
         float interval = IsPanicking ? panicSpawnInterval : spawnInterval;
         _spawnTimer -= Time.deltaTime;
@@ -137,6 +145,94 @@ public class HordeDirector : MonoBehaviour
             TrySpawnBatch();
         }
     }
+
+    // ---------- Historia: por rachas ----------
+
+    /// <summary>True si mandan las rachas (Historia) y no el goteo continuo (Arcade).</summary>
+    public bool PorRachas => ritmo != null && ritmo.activo && !ModoArcade.Activo;
+
+    private DirectorEspeciales _especiales;
+    private bool _apurados;
+
+    private void UpdateRachas()
+    {
+        // Se acabo la partida: que no siga llegando gente a la pantalla de derrota
+        var partida = MatchManager.Instance;
+        if (partida != null && partida.MatchOver) return;
+
+        bool escapando = MisionBomba.Instance != null && MisionBomba.Instance.Fase == FaseBomba.Escapar;
+
+        FaseHorda antes = ritmo.Fase;
+        bool empieza = ritmo.Avanzar(_ultimoTercio, FactorDificultad, _alive.Count, _apurados, escapando);
+        if (partida != null) partida.PonerFaseHorda(ritmo.Fase);
+        if (ritmo.Fase != antes) _spawnTimer = 0f;
+
+        if (empieza)
+        {
+            // Los sueltos de la calma se unen a la horda
+            foreach (var e in _alive) if (e != null) e.alwaysAggro = true;
+
+            if (_especiales == null) _especiales = FindFirstObjectByType<DirectorEspeciales>();
+            int especiales = _especiales != null ? ritmo.TirarEspeciales() : 0;
+            if (especiales > 0) _especiales.TraerConHorda(especiales);
+            Debug.Log("[Hordas] Horda " + ritmo.Hordas + ": " + ritmo.Pendientes + " enemigos y " + especiales + " especiales");
+        }
+
+        if (ritmo.Fase != FaseHorda.Horda) DespertarSueltos();
+
+        _spawnTimer -= Time.deltaTime;
+        if (_spawnTimer > 0f) return;
+
+        if (ritmo.Fase == FaseHorda.Horda)
+        {
+            _spawnTimer = ritmo.intervalo;
+            int tope = Mathf.RoundToInt(maxAlive * Mathf.Max(1f, FactorDificultad));
+            int n = Mathf.Min(ritmo.tanda, Mathf.Min(ritmo.Pendientes, tope - _alive.Count));
+            for (int i = 0; i < n; i++)
+                if (SpawnOne(true)) ritmo.HaSalidoUno();
+        }
+        else if (ritmo.Fase == FaseHorda.Calma)
+        {
+            // Los sueltos van apareciendo de uno en uno, no todos a la vez
+            _spawnTimer = 4f;
+            if (_alive.Count < ritmo.Sueltos) SpawnOne(false);
+        }
+    }
+
+    // Un suelto va a lo suyo hasta que os oye, os tiene cerca o le dais. A partir
+    // de ahi no se olvida. (Quien va siempre a por el equipo no pasa por aqui.)
+    private const float OidoDeSuelto = 0.6f;
+
+    private void DespertarSueltos()
+    {
+        foreach (var e in _alive)
+        {
+            if (e == null || e.alwaysAggro) continue;
+            if (e.GetHealth() < e.GetMaxHealth() - 0.01f ||
+                NoiseSystem.TryHear(e.transform.position, OidoDeSuelto, out _) ||
+                JugadorCerca(e.transform.position, e.detectionRadius))
+                e.alwaysAggro = true;
+        }
+    }
+
+    private static bool JugadorCerca(Vector3 pos, float radio)
+    {
+        foreach (var p in NetworkPlayer.AllPlayers)
+            if (p != null && (p.transform.position - pos).sqrMagnitude < radio * radio) return true;
+        return false;
+    }
+
+    /// <summary>Partida nueva: el ritmo vuelve a la primera calma.</summary>
+    public void Reiniciar()
+    {
+        ritmo.Reiniciar();
+        _alive.Clear();
+        _sinRutaDesde.Clear();
+        _ultimoTercio = 1;
+        _spawnTimer = 0f;
+    }
+
+    // ---------- Arcade: goteo continuo ----------
 
     private bool IsPanicking => Time.time < _panicEndTime;
 
@@ -153,7 +249,7 @@ public class HordeDirector : MonoBehaviour
     // vidas, gente en el suelo) se afloja un poco para que pueda rehacerse.
     private void AjustarDificultad()
     {
-        if (!dificultadAdaptativa) { FactorDificultad = 1f; return; }
+        if (!dificultadAdaptativa) { FactorDificultad = 1f; _apurados = false; return; }
         if (Time.time < _siguienteAjuste) return;
         _siguienteAjuste = Time.time + 2f;
 
@@ -176,6 +272,7 @@ public class HordeDirector : MonoBehaviour
         float vidaMedia = enPie > 0 ? vida / enPie : 0f;
         bool apurados = vidaMedia < 0.35f || enPie < jugadores ||
                         (MatchManager.Instance != null && MatchManager.Instance.Lives <= 1);
+        _apurados = apurados;
         float objetivo = porJugadores * (apurados ? alivioSiVaisMal : 1f);
 
         // Cambia poco a poco: que no desaparezca media horda de golpe
@@ -234,6 +331,7 @@ public class HordeDirector : MonoBehaviour
 
         _revisionesPendientes += _alive.Count;
         _spawnTimer = 0f;
+        ritmo.LlegadaATercio();
     }
 
     // Revisa unos pocos enemigos cada frame, por turnos, para repartir el coste.
@@ -333,24 +431,25 @@ public class HordeDirector : MonoBehaviour
         int toSpawn = Mathf.Min(spawnBatch, target - _alive.Count);
 
         for (int i = 0; i < toSpawn; i++)
-            SpawnOne();
+            SpawnOne(true);
     }
 
-    private void SpawnOne()
+    // aPorElEquipo: false = un suelto de la calma, que ronda sin saber donde estais
+    private bool SpawnOne(bool aPorElEquipo)
     {
         // Con varios jugadores, elegimos alrededor de cual aparece este enemigo
         PlayerController target = PickRandomPlayer();
-        if (target == null) return;
+        if (target == null) return false;
 
-        if (!TryGetSpawnPosition(target.transform, out Vector3 pos)) return;
+        if (!TryGetSpawnPosition(target.transform, out Vector3 pos)) return false;
 
         EnemyBehaviour prefab = PickPrefab();
-        if (prefab == null) return;
+        if (prefab == null) return false;
 
         pos.y += spawnYOffset; // evita que el modelo aparezca enterrado
 
         EnemyBehaviour enemy = Instantiate(prefab, pos, Quaternion.identity);
-        enemy.alwaysAggro = true;              // va siempre a por el jugador
+        enemy.alwaysAggro = aPorElEquipo;
         enemy.prefabIndex = GetIndexOfPrefab(prefab);
         enemy.gameObject.SetActive(true);      // por si el prefab quedo desactivado
 
@@ -365,7 +464,7 @@ public class HordeDirector : MonoBehaviour
         {
             Debug.LogError("El prefab " + prefab.name + " no tiene NetworkObject: no puede aparecer en red.");
             Destroy(enemy.gameObject);
-            return;
+            return false;
         }
         netObj.Spawn();
 
@@ -374,6 +473,7 @@ public class HordeDirector : MonoBehaviour
             enemy.SetMaxHealth(enemyHealth);
 
         _alive.Add(enemy);
+        return true;
     }
 
     private PlayerController PickRandomPlayer()

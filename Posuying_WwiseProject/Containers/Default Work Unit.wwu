@@ -2203,6 +2203,92 @@
 						</SwitchContainer>
 					</ChildrenList>
 				</Folder>
+				<RandomSequenceContainer Name="RC_Horda_Aviso" ID="{F5752875-4BEB-4338-8538-2F72B613D90A}" ShortID="521069805">
+					<PropertyList>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>2</Value>
+							</ValueList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<Sound Name="Horda_Aviso_01" ID="{3BA1EB8C-266C-4467-A5A7-599F433D05A3}" ShortID="56904188">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Horda_Aviso_01" ID="{2367CA3C-580C-4738-B662-884F113C0A1F}">
+									<Language>SFX</Language>
+									<AudioFile>Horda_Aviso_01.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="10288143"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Horda_Aviso_01" ID="{2367CA3C-580C-4738-B662-884F113C0A1F}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Horda_Aviso_02" ID="{80CA0F4A-814C-4B29-A41C-2ACC4408F3C8}" ShortID="1061988162">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Horda_Aviso_02" ID="{F840DC16-63B0-45ED-9281-E790A04BBFA6}">
+									<Language>SFX</Language>
+									<AudioFile>Horda_Aviso_02.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="326091011"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Horda_Aviso_02" ID="{F840DC16-63B0-45ED-9281-E790A04BBFA6}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Horda_Aviso_03" ID="{732FCEFD-75BA-4CE8-B584-371676781AFC}" ShortID="426763416">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Horda_Aviso_03" ID="{168EE27B-437F-4F0A-B871-F1A9FF5B6246}">
+									<Language>SFX</Language>
+									<AudioFile>Horda_Aviso_03.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="590762648"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Horda_Aviso_03" ID="{168EE27B-437F-4F0A-B871-F1A9FF5B6246}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+					</ChildrenList>
+				</RandomSequenceContainer>
 			</ChildrenList>
 		</WorkUnit>
 	</Containers>
