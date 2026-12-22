@@ -3,7 +3,7 @@ using UnityEngine;
 public class PlayerCombat : MonoBehaviour
 {
     [Header("Melee")]
-    public float meleeDamage = 50f;
+    public float meleeDamage = 75f;
     public float meleeRange = 2f;
     public float meleeCooldown = 0.6f;
     [Tooltip("Radio del barrido del golpe: mas grande = mas facil acertar")]
