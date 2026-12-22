@@ -10,6 +10,25 @@ public class MatchHUD : MonoBehaviour
     private const float ReferenceHeight = 1080f;
     private float _desde = -1f;
 
+    // Con el mando: A reinicia y B vuelve al menu. Con un segundo de margen, que quien
+    // estaba jugando no lo pulse sin querer.
+    void Update()
+    {
+        if (_desde < 0f || Time.unscaledTime - _desde < 1f || UIState.BlocksGameplay) return;
+        if (Controles.BotonPulsado(BotonMando.Sur)) MatchManager.Instance.RestartMatchServerRpc();
+        else if (Controles.BotonPulsado(BotonMando.Este)) VolverAlMenu();
+    }
+
+    private static void VolverAlMenu()
+    {
+        var session = FindFirstObjectByType<OnlineSession>();
+        if (session != null && session.HasSession) session.LeaveOnlineGame();
+        else NetworkManager.Singleton.Shutdown();
+    }
+
+    private static string ConBoton(string texto, BotonMando b) =>
+        Controles.UsandoMando ? texto + "   <color=#A9A59F>" + Controles.NombreBoton(b) + "</color>" : texto;
+
     void OnGUI()
     {
         var nm = NetworkManager.Singleton;
@@ -49,14 +68,10 @@ public class MatchHUD : MonoBehaviour
         if (ResumenPartida.Hay)
             ResumenPartida.Dibujar(new Rect(x + 20f, y + 150f, w - 40f, ResumenPartida.Alto));
 
-        if (EstiloHud.BotonGui(new Rect(x + 160f, y + 170f + tabla, w - 320f, 54f), "REINICIAR PARTIDA", true))
+        if (EstiloHud.BotonGui(new Rect(x + 160f, y + 170f + tabla, w - 320f, 54f), ConBoton("REINICIAR PARTIDA", BotonMando.Sur), true))
             MatchManager.Instance.RestartMatchServerRpc();
 
-        if (EstiloHud.BotonGui(new Rect(x + 160f, y + 236f + tabla, w - 320f, 54f), "VOLVER AL MENÚ", false))
-        {
-            var session = FindFirstObjectByType<OnlineSession>();
-            if (session != null && session.HasSession) session.LeaveOnlineGame();
-            else NetworkManager.Singleton.Shutdown();
-        }
+        if (EstiloHud.BotonGui(new Rect(x + 160f, y + 236f + tabla, w - 320f, 54f), ConBoton("VOLVER AL MENÚ", BotonMando.Este), false))
+            VolverAlMenu();
     }
 }

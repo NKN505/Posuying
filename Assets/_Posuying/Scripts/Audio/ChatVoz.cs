@@ -66,7 +66,9 @@ public class ChatVoz : NetworkBehaviour
         // En el navegador no hay chat de voz (ver Plataforma.HayChatDeVoz)
         if (!Plataforma.HayChatDeVoz) return;
 
-        bool quiereHablar = GameSettings.VoiceEnabled && !UIState.ChatOpen && !MainMenuUI.CapturingKey &&
+        // En el inventario, ese boton del mando divide montones
+        bool ocupado = UIState.InventoryOpen && Controles.BotonMantenido(Controles.Boton(Accion.Voz));
+        bool quiereHablar = GameSettings.VoiceEnabled && !UIState.ChatOpen && !ocupado && !MainMenuUI.CapturingKey &&
                             NetworkPlayer.LocalPlayer != null && Controles.Mantenido(Accion.Voz);
 
         // Si cambian de microfono en Opciones con el anterior abierto, se suelta

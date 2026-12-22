@@ -122,7 +122,7 @@ public class EscenaFinal : MonoBehaviour
         float w = 820f;
         ResumenPartida.Dibujar(new Rect((ancho - w) / 2f, 280f, w, ResumenPartida.Alto));
 
-        EstiloHud.Etiqueta(new Rect(0f, 300f + ResumenPartida.Alto + 30f, ancho, 30f), "Pulsa Espacio para volver al menú",
+        EstiloHud.Etiqueta(new Rect(0f, 300f + ResumenPartida.Alto + 30f, ancho, 30f), "Pulsa " + (Controles.UsandoMando ? Controles.NombreBoton(BotonMando.Sur) : "Espacio") + " para volver al menú",
             EstiloHud.Gui(20, TextAnchor.MiddleCenter, false), EstiloHud.Suave);
 
         GUI.matrix = antes;
