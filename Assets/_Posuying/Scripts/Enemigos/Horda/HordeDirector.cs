@@ -121,7 +121,12 @@ public class HordeDirector : MonoBehaviour
         if (!active) return;
 
         // Solo el servidor decide cuando y donde aparecen los enemigos
-        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) return;
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+        {
+            // Los de una partida ya cerrada contarian como muertos y darian la alarma en la siguiente
+            if (_vigilantes.Count > 0) OlvidarVigilantes();
+            return;
+        }
 
         // Sin jugadores en partida no hay alrededor de quien spawnear
         if (NetworkPlayer.AllPlayers.Count == 0) return;
@@ -232,11 +237,20 @@ public class HordeDirector : MonoBehaviour
         if (commonPrefabs == null || commonPrefabs.Length == 0) return;
         var e = Crear(commonPrefabs[Random.Range(0, commonPrefabs.Length)], pos, false);
         if (e == null) return;
-        e.patrolRadius = 4f;   // ronda corta: no se aleja de su puesto
         _alive.Remove(e);
-        _vigilantes.Add(e);
-        _puestos.Add(pos);
+        HacerVigilante(e, pos);
     }
+
+    private void HacerVigilante(EnemyBehaviour e, Vector3 puesto)
+    {
+        e.patrolRadius = 4f;   // ronda corta: no se aleja de su puesto
+        _vigilantes.Add(e);
+        _puestos.Add(puesto);
+    }
+
+    // Para guardarlos al cambiar de anfitrion
+    public IReadOnlyList<EnemyBehaviour> Vigilantes => _vigilantes;
+    public Vector3 PuestoDe(int i) => _puestos[i];
 
     private void DespertarVigilantes()
     {
@@ -575,8 +589,9 @@ public class HordeDirector : MonoBehaviour
     }
 
     // Recrea un enemigo tal y como estaba antes de cambiar de host
+    // (con 'puesto', es un vigilante que sigue guardando ese sitio)
     public EnemyBehaviour RestoreEnemy(int prefabIndex, Vector3 position, float yaw,
-                                       float health, float maxHealth)
+                                       float health, float maxHealth, Vector3? puesto = null)
     {
         // Un enemigo guardado sin vida no se recrea: volveria como inmortal
         if (health <= 0f) return null;
@@ -585,7 +600,7 @@ public class HordeDirector : MonoBehaviour
         if (prefab == null) return null;
 
         EnemyBehaviour enemy = Instantiate(prefab, position, Quaternion.Euler(0f, yaw, 0f));
-        enemy.alwaysAggro = true;
+        enemy.alwaysAggro = puesto == null;
         enemy.prefabIndex = prefabIndex;
         enemy.gameObject.SetActive(true);
 
@@ -603,7 +618,8 @@ public class HordeDirector : MonoBehaviour
         enemy.SetMaxHealth(maxHealth);
         enemy.SetHealth(health);
 
-        _alive.Add(enemy);
+        if (puesto != null) HacerVigilante(enemy, puesto.Value);
+        else _alive.Add(enemy);
         return enemy;
     }
 

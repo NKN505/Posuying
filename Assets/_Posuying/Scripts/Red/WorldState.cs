@@ -13,7 +13,7 @@ using UnityEngine;
 //   suelo:      lo que hay tirado (mochilas, botiquines, municion) y su contenido
 public class WorldState
 {
-    public const int Version = 5;
+    public const int Version = 6;
 
     // Lo que no pertenece a nadie en concreto: vidas, avance y mision
     public class MatchState
@@ -44,6 +44,8 @@ public class WorldState
         public float yaw;
         public float health;
         public float maxHealth;
+        public bool vigilante;           // guarda un sitio y aun no se ha enterado de nadie
+        public Vector3 puesto;           // el sitio que guarda
     }
 
     public class PickupState
@@ -99,6 +101,8 @@ public class WorldState
                 w.Write(e.yaw);
                 w.Write(e.health);
                 w.Write(e.maxHealth);
+                w.Write(e.vigilante);
+                w.Write(e.puesto.x); w.Write(e.puesto.y); w.Write(e.puesto.z);
             }
 
             w.Write(pickups.Count);
@@ -181,7 +185,9 @@ public class WorldState
                         position = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()),
                         yaw = r.ReadSingle(),
                         health = r.ReadSingle(),
-                        maxHealth = r.ReadSingle()
+                        maxHealth = r.ReadSingle(),
+                        vigilante = r.ReadBoolean(),
+                        puesto = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())
                     });
                 }
 
