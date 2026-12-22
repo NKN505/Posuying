@@ -115,17 +115,15 @@ public class EscenaFinal : MonoBehaviour
         GUI.DrawTexture(new Rect(0, 0, ancho, 1080f), Texture2D.whiteTexture);
         GUI.color = color;
 
-        var titulo = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, richText = true, fontSize = 54 };
-        GUI.Label(new Rect(0, 150f, ancho, 80f),
-            ResumenPartida.Victoria ? "<color=#7CFF8A><b>HABEIS ESCAPADO</b></color>"
-                                    : "<color=#ff6666><b>FIN DE LA PARTIDA</b></color>", titulo);
+        EstiloHud.Etiqueta(new Rect(0f, 140f, ancho, 90f), ResumenPartida.Victoria ? "HABÉIS ESCAPADO" : "FIN DE LA PARTIDA",
+            EstiloHud.Gui(72, TextAnchor.MiddleCenter), ResumenPartida.Victoria ? EstiloHud.Texto : EstiloHud.Rojo);
+        EstiloHud.Relleno(new Rect(ancho / 2f - 60f, 236f, 120f, 3f), EstiloMenu.Acento);
 
         float w = 820f;
-        ResumenPartida.Dibujar(new Rect((ancho - w) / 2f, 270f, w, ResumenPartida.Alto));
+        ResumenPartida.Dibujar(new Rect((ancho - w) / 2f, 280f, w, ResumenPartida.Alto));
 
-        titulo.fontSize = 20;
-        GUI.Label(new Rect(0, 290f + ResumenPartida.Alto + 30f, ancho, 30f),
-            "<color=#9da3ad>Pulsa Espacio para volver al menu</color>", titulo);
+        EstiloHud.Etiqueta(new Rect(0f, 300f + ResumenPartida.Alto + 30f, ancho, 30f), "Pulsa Espacio para volver al menú",
+            EstiloHud.Gui(20, TextAnchor.MiddleCenter, false), EstiloHud.Suave);
 
         GUI.matrix = antes;
     }

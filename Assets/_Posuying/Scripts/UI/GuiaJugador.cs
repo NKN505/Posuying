@@ -31,32 +31,31 @@ public class GuiaJugador : MonoBehaviour
     // El nombre del control en lo que el jugador este usando: tecla o boton del mando
     private static string N(Accion a) => Controles.Nombre(a);
 
-    private static string[] Consejos()
+    // Cada consejo alterna rotulo y tecla: "Correr", "Shift", "Saltar", "Espacio"...
+    // Con un solo elemento es una frase suelta (en movil se explica el gesto, no la tecla).
+    private static string[][] Consejos()
     {
-        // En movil los controles estan a la vista: se explica el gesto, no la tecla
         if (ControlesTactiles.Activos)
             return new[]
             {
-                "Pon un dedo en la <b>mitad izquierda</b> para andar; empuja hasta el borde para <b>correr</b>",
-                "Arrastra en la <b>mitad derecha</b> para mirar. Si arrastras <b>FUEGO</b> disparas mientras giras",
-                "<b>GOLPE</b> no gasta balas.  <b>LUZ</b> enciende la linterna.  <b>USAR PUERTA</b> abre y levanta companeros",
-                "Arriba: inventario, marcar algo para el equipo, hablar (mantener) y chat.  Pausa: las tres rayas",
+                new[] { "Pon un dedo en la <b>mitad izquierda</b> para andar; empuja hasta el borde para <b>correr</b>" },
+                new[] { "Arrastra en la <b>mitad derecha</b> para mirar. Si arrastras <b>FUEGO</b> disparas mientras giras" },
+                new[] { "<b>GOLPE</b> no gasta balas.  <b>LUZ</b> enciende la linterna.  <b>USAR PUERTA</b> abre y levanta compañeros" },
+                new[] { "Arriba: inventario, marcar algo para el equipo, hablar (mantener) y chat.  Pausa: las tres rayas" },
             };
 
         bool mando = Controles.UsandoMando;
         return new[]
         {
-            "Moverte: <b>" + (mando ? "stick izquierdo" : "W A S D") + "</b>      Correr: <b>" + N(Accion.Correr) +
-                "</b>      Agacharte: <b>" + N(Accion.Agacharse) + "</b>      Saltar: <b>" + N(Accion.Saltar) + "</b>",
-            "Disparar: <b>" + N(Accion.Disparar) + "</b>      Apuntar: <b>" + N(Accion.Apuntar) +
-                "</b>      Recargar: <b>" + N(Accion.Recargar) + "</b>",
-            "Golpe cuerpo a cuerpo: <b>" + N(Accion.Golpe) + "</b>  (no gasta balas)      Linterna: <b>" + N(Accion.Linterna) + "</b>",
-            "Inventario: <b>" + N(Accion.Inventario) + "</b>      Usar objeto: <b>" + N(Accion.Usar) +
-                "</b>      Soltarlo: <b>" + N(Accion.Soltar) + "</b>",
-            "Marcar algo para el equipo: <b>" + N(Accion.Marcar) + "</b>      Hablar: mantener <b>" + N(Accion.Voz) + "</b>" +
-                (mando ? "" : "      Chat: <b>" + N(Accion.Chat) + "</b>"),
-            "Levantar a un companero caido: mantener <b>" + N(Accion.Interactuar) +
-                "</b> junto a el      Todos los controles: " + (mando ? "en Opciones > Controles" : "mantener <b>H</b>"),
+            new[] { "Moverte", mando ? "Stick izquierdo" : "W A S D", "Correr", N(Accion.Correr),
+                    "Agacharte", N(Accion.Agacharse), "Saltar", N(Accion.Saltar) },
+            new[] { "Disparar", N(Accion.Disparar), "Apuntar", N(Accion.Apuntar), "Recargar", N(Accion.Recargar) },
+            new[] { "Machete (no gasta balas)", N(Accion.Golpe), "Linterna", N(Accion.Linterna) },
+            new[] { "Inventario", N(Accion.Inventario), "Usar objeto", N(Accion.Usar), "Soltarlo", N(Accion.Soltar) },
+            mando ? new[] { "Marcar para el equipo", N(Accion.Marcar), "Hablar (mantener)", N(Accion.Voz) }
+                  : new[] { "Marcar para el equipo", N(Accion.Marcar), "Hablar (mantener)", N(Accion.Voz), "Chat", N(Accion.Chat) },
+            mando ? new[] { "Levantar a un compañero (mantener)", N(Accion.Interactuar) }
+                  : new[] { "Levantar a un compañero (mantener)", N(Accion.Interactuar), "Ver todos los controles", "H" },
         };
     }
 
@@ -102,7 +101,7 @@ public class GuiaJugador : MonoBehaviour
 
     private void DibujarConsejo(float ancho)
     {
-        string[] consejos = Consejos();
+        string[][] consejos = Consejos();
         float t = Time.unscaledTime - _empezo;
         int indice = Mathf.FloorToInt(t / segundosPorConsejo);
         if (t < 0f || indice >= consejos.Length) return;
@@ -111,41 +110,48 @@ public class GuiaJugador : MonoBehaviour
         float dentro = t - indice * segundosPorConsejo;
         float alfa = Mathf.Clamp01(dentro / 0.4f) * Mathf.Clamp01((segundosPorConsejo - dentro) / 0.4f);
 
-        var estilo = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 20, alignment = TextAnchor.MiddleCenter };
-        Rect caja = new Rect(ancho / 2f - 520f, 1080f - 250f, 1040f, 44f);
+        const float y = 1080f - 250f, alto = 50f;
+        string[] c = consejos[indice];
+        if (c.Length == 1)
+        {
+            EstiloHud.FranjaGui(new Rect(ancho / 2f - 700f, y, 1400f, alto), alfa);
+            EstiloHud.Etiqueta(new Rect(ancho / 2f - 600f, y, 1200f, alto), c[0],
+                               EstiloHud.Gui(20, TextAnchor.MiddleCenter, false), EstiloHud.Alfa(EstiloHud.Texto, alfa));
+            return;
+        }
 
-        Color antes = GUI.color;
-        GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.8f * alfa);
-        GUI.DrawTexture(caja, Texture2D.whiteTexture);
-        GUI.color = new Color(1f, 1f, 1f, alfa);
-        GUI.Label(caja, consejos[indice], estilo);
-        GUI.color = antes;
+        var estilo = EstiloHud.Gui(19, TextAnchor.MiddleLeft);
+        const float trasTecla = 10f, entrePares = 38f;
+        float total = -entrePares;
+        for (int i = 0; i + 1 < c.Length; i += 2)
+            total += EstiloHud.AnchoTecla(c[i + 1], 17) + trasTecla + estilo.CalcSize(new GUIContent(c[i])).x + entrePares;
+
+        EstiloHud.FranjaGui(new Rect((ancho - total) / 2f - 220f, y, total + 440f, alto), alfa);
+        float x = (ancho - total) / 2f;
+        for (int i = 0; i + 1 < c.Length; i += 2)
+        {
+            x += EstiloHud.TeclaGui(x, y + alto * 0.5f, c[i + 1], 17, alfa) + trasTecla;
+            float w = estilo.CalcSize(new GUIContent(c[i])).x;
+            EstiloHud.Etiqueta(new Rect(x, y, w, alto), c[i], estilo, EstiloHud.Alfa(EstiloHud.Suave, alfa));
+            x += w + entrePares;
+        }
     }
 
     private void DibujarLista(float ancho)
     {
         string[,] lista = Lista();
         int filas = lista.GetLength(0);
-        float w = 720f, h = 70f + filas * 30f;
+        const float alto = 36f;
+        float w = 720f, h = 96f + filas * alto;
         Rect caja = new Rect((ancho - w) / 2f, (1080f - h) / 2f, w, h);
-
-        Color antes = GUI.color;
-        GUI.color = new Color(0.05f, 0.06f, 0.09f, 0.92f);
-        GUI.DrawTexture(caja, Texture2D.whiteTexture);
-        GUI.color = new Color(0.55f, 0.12f, 0.12f, 1f);
-        GUI.DrawTexture(new Rect(caja.x, caja.y, caja.width, 4f), Texture2D.whiteTexture);
-        GUI.color = antes;
-
-        var titulo = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 24, alignment = TextAnchor.MiddleCenter };
-        var izq = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 18, alignment = TextAnchor.MiddleLeft };
-        var der = new GUIStyle(izq) { alignment = TextAnchor.MiddleRight };
-
-        GUI.Label(new Rect(caja.x, caja.y + 12f, w, 36f), "<b>CONTROLES</b>", titulo);
+        EstiloHud.PanelGui(caja);
+        EstiloHud.Etiqueta(new Rect(caja.x + 36f, caja.y + 18f, w, 44f), "CONTROLES", EstiloHud.Gui(32, TextAnchor.MiddleLeft), EstiloHud.Texto);
         for (int i = 0; i < filas; i++)
         {
-            float y = caja.y + 58f + i * 30f;
-            GUI.Label(new Rect(caja.x + 36f, y, w * 0.6f, 28f), lista[i, 0], izq);
-            GUI.Label(new Rect(caja.x + w * 0.5f, y, w * 0.5f - 36f, 28f), "<color=#ffd27a><b>" + lista[i, 1] + "</b></color>", der);
+            float y = caja.y + 76f + i * alto;
+            if (i % 2 == 0) EstiloHud.Relleno(new Rect(caja.x + 20f, y, w - 40f, alto), new Color(0.09f, 0.095f, 0.11f, 0.7f));
+            EstiloHud.Etiqueta(new Rect(caja.x + 36f, y, w * 0.6f, alto), lista[i, 0], EstiloHud.Gui(18, TextAnchor.MiddleLeft, false), EstiloHud.Texto);
+            EstiloHud.TeclaGui(caja.xMax - 36f - EstiloHud.AnchoTecla(lista[i, 1], 16), y + alto * 0.5f, lista[i, 1], 16, 1f);
         }
     }
 }

@@ -15,21 +15,18 @@ public class Notifications : MonoBehaviour
     public float duration = 5f;
     public float fadeTime = 1f;
 
-    [Header("Estilo")]
     public Canvas canvas;
-    public int fontSize = 18;
-    public float lineHeight = 26f;
-    public float topMargin = 60f;
 
     private class Message
     {
         public Text text;
+        public CanvasGroup grupo;
+        public float y;
         public float bornTime;
     }
 
     private readonly List<Message> _messages = new List<Message>();
     private RectTransform _container;
-    private Font _font;
     private bool _built;
 
     void Awake()
@@ -53,7 +50,7 @@ public class Notifications : MonoBehaviour
 
             if (age >= duration)
             {
-                Destroy(m.text.gameObject);
+                Destroy(m.grupo.gameObject);
                 _messages.RemoveAt(i);
                 continue;
             }
@@ -61,13 +58,18 @@ public class Notifications : MonoBehaviour
             float remaining = duration - age;
             float alpha = remaining < fadeTime ? remaining / fadeTime : 1f;
 
-            Color c = m.text.color;
-            c.a = alpha;
-            m.text.color = c;
+            // Entra deslizandose y se coloca en su sitio con suavidad
+            float entrada = EstiloMenu.Frenada(age / 0.35f);
+            m.grupo.alpha = alpha * entrada;
+            m.y = Mathf.Lerp(m.y, -i * Alto, 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+            ((RectTransform)m.grupo.transform).anchoredPosition = new Vector2((1f - entrada) * -30f, m.y);
         }
 
-        Reposition();
+        // Debajo del objetivo y, si lo hay, del reloj
+        _container.anchoredPosition = new Vector2(0f, HUD.RelojVisible ? -184f : -108f);
     }
+
+    private const float Alto = 36f;
 
     private void TryBuild()
     {
@@ -76,26 +78,15 @@ public class Notifications : MonoBehaviour
 
         if (canvas == null) return;
 
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
         GameObject go = new GameObject("Avisos", typeof(RectTransform));
         _container = go.GetComponent<RectTransform>();
         _container.SetParent(canvas.transform, false);
         _container.anchorMin = _container.anchorMax = new Vector2(0.5f, 1f);
         _container.pivot = new Vector2(0.5f, 1f);
-        _container.anchoredPosition = new Vector2(0f, -topMargin);
+        _container.anchoredPosition = new Vector2(0f, -108f);
         _container.sizeDelta = new Vector2(700f, 200f);
 
         _built = true;
-    }
-
-    private void Reposition()
-    {
-        for (int i = 0; i < _messages.Count; i++)
-        {
-            RectTransform rt = _messages[i].text.rectTransform;
-            rt.anchoredPosition = new Vector2(0f, -i * lineHeight);
-        }
     }
 
     // ---------- Uso desde cualquier script ----------
@@ -118,35 +109,22 @@ public class Notifications : MonoBehaviour
         if (!_built) TryBuild();
         if (!_built) return;
 
-        GameObject go = new GameObject("Aviso", typeof(RectTransform));
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.SetParent(_container, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.sizeDelta = new Vector2(700f, lineHeight);
-
-        Text text = go.AddComponent<Text>();
-        text.font = _font;
-        text.fontSize = fontSize;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
-        text.raycastTarget = false;
+        var arriba = new Vector2(0.5f, 1f);
+        float y = -_messages.Count * Alto;
+        var rt = EstiloHud.Nodo("Aviso", _container, arriba, new Vector2(0f, y), new Vector2(760f, 32f));
+        var grupo = rt.gameObject.AddComponent<CanvasGroup>();
+        grupo.alpha = 0f;
+        EstiloHud.Caja("Fondo", rt, arriba, Vector2.zero, new Vector2(760f, 32f), EstiloHud.Alfa(EstiloHud.Fondo, 0.85f), EstiloHud.Franja);
+        var text = EstiloHud.Rotulo("Texto", rt, arriba, Vector2.zero, new Vector2(760f, 32f), 19, TextAnchor.MiddleCenter, EstiloHud.Texto, false);
         text.text = message;
 
-        // Sombra para que se lea sobre cualquier fondo
-        Shadow shadow = go.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
-        shadow.effectDistance = new Vector2(1.5f, -1.5f);
-
-        _messages.Add(new Message { text = text, bornTime = Time.time });
+        _messages.Add(new Message { text = text, grupo = grupo, y = y, bornTime = Time.time });
 
         // Si hay demasiados, quitamos el mas viejo
         while (_messages.Count > maxMessages)
         {
-            Destroy(_messages[0].text.gameObject);
+            Destroy(_messages[0].grupo.gameObject);
             _messages.RemoveAt(0);
         }
-
-        Reposition();
     }
 }

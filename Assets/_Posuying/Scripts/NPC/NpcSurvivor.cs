@@ -214,6 +214,6 @@ public class NpcSurvivor : Character
     [ClientRpc]
     private void AnnounceDeathClientRpc(string npcName)
     {
-        Notifications.Show(npcName + " ha caido");
+        Notifications.Show(npcName + " ha caído");
     }
 }

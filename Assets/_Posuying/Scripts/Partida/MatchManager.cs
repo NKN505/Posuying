@@ -69,7 +69,7 @@ public class MatchManager : NetworkBehaviour
     [ClientRpc]
     private void AnnounceBonusClientRpc(int gained, int total)
     {
-        Notifications.Show("Ha entrado un companero: +" + gained +
+        Notifications.Show("Ha entrado un compañero: +" + gained +
                            " vidas de equipo (ahora " + total + ")");
     }
 
@@ -121,7 +121,7 @@ public class MatchManager : NetworkBehaviour
         }
 
         netMatchOver.Value = true;
-        if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Publicar(false, "Habeis caido todos");
+        if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Publicar(false, "Habéis caído todos");
 
         // Por RPC: antes el aviso solo salia en la pantalla del anfitrion
         AnnounceDefeatClientRpc();
@@ -138,7 +138,7 @@ public class MatchManager : NetworkBehaviour
     [ClientRpc]
     private void AnnounceDefeatClientRpc()
     {
-        Notifications.Show("Habeis caido todos");
+        Notifications.Show("Habéis caído todos");
     }
 
     // ---------- Reiniciar ----------

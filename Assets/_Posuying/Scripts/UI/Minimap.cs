@@ -20,20 +20,11 @@ public class Minimap : MonoBehaviour
     [Header("Colocacion")]
     public Vector2 anchorPosition = new Vector2(20f, 20f);   // desde abajo a la izquierda
     public float diameter = 180f;
-    public float borderWidth = 3f;
 
-    [Header("Puntos")]
-    public float dotSize = 7f;
-    public float playerDotSize = 9f;
-    public float selfDotSize = 10f;
-
-    [Header("Colores")]
-    public Color backgroundColor = new Color(0f, 0f, 0f, 0.5f);
-    public Color borderColor = new Color(1f, 1f, 1f, 0.25f);
-    public Color playerColor = new Color(0.35f, 0.6f, 1f, 1f);
-    public Color npcColor = new Color(0.4f, 1f, 0.5f, 1f);
-    public Color enemyColor = new Color(1f, 0.3f, 0.25f, 1f);
-    public Color selfColor = new Color(1f, 0.95f, 0.6f, 1f);
+    private const float dotSize = 6f, playerDotSize = 9f;
+    private static readonly Color playerColor = new Color(0.55f, 0.74f, 0.95f, 1f);
+    private static readonly Color npcColor = EstiloHud.Verde;
+    private static readonly Color enemyColor = EstiloHud.Rojo;
 
     [Header("Comportamiento")]
     [Tooltip("El mapa gira contigo: arriba es siempre hacia donde miras")]
@@ -42,7 +33,7 @@ public class Minimap : MonoBehaviour
     private RectTransform _container;
     private RectTransform _dotsRoot;
     private readonly List<Image> _dots = new List<Image>();
-    private Sprite _circle;
+    private RectTransform _yo, _norte;
     private bool _built;
 
     void Update()
@@ -55,7 +46,8 @@ public class Minimap : MonoBehaviour
 
         var local = NetworkPlayer.LocalPlayer;
         // En la sala de espera no hay mapa que mirar
-        bool visible = GameSettings.MinimapEnabled && local != null && SalaEspera.EnJuego;
+        bool visible = GameSettings.MinimapEnabled && local != null && SalaEspera.EnJuego && !UIState.NetMenuOpen &&
+                       !ModoArcade.SinMapa && !(MatchManager.Instance != null && MatchManager.Instance.MatchOver);
 
         _container.gameObject.SetActive(visible);
         if (!visible) return;
@@ -68,8 +60,11 @@ public class Minimap : MonoBehaviour
 
         int used = 0;
 
-        // Tu punto siempre en el centro
-        PlaceDot(ref used, Vector2.zero, selfDotSize, selfColor);
+        // Tu flecha siempre en el centro (fija arriba si el mapa gira contigo)
+        _yo.localRotation = Quaternion.Euler(0f, 0f, rotateWithPlayer ? 0f : -HeadingOf(local));
+        // La N da vueltas por el borde
+        float norte = heading * Mathf.Deg2Rad;
+        _norte.anchoredPosition = new Vector2(-Mathf.Sin(norte), Mathf.Cos(norte)) * (diameter * 0.5f - 1f);
 
         var players = NetworkPlayer.AllPlayers;
         for (int i = 0; i < players.Count; i++)
@@ -194,36 +189,14 @@ public class Minimap : MonoBehaviour
 
         if (canvas == null) return;
 
-        _circle = MakeCircleSprite(64);
-
-        // Borde: un circulo un poco mas grande por detras del fondo
-        GameObject borderGO = new GameObject("Minimapa", typeof(RectTransform), typeof(Image));
-        _container = borderGO.GetComponent<RectTransform>();
-        _container.SetParent(canvas.transform, false);
-        _container.anchorMin = _container.anchorMax = new Vector2(0f, 0f);
-        _container.pivot = new Vector2(0f, 0f);
-        _container.anchoredPosition = anchorPosition;
-        _container.sizeDelta = new Vector2(diameter + borderWidth * 2f, diameter + borderWidth * 2f);
+        var centro = new Vector2(0.5f, 0.5f);
+        _container = EstiloHud.Nodo("Minimapa", canvas.transform, Vector2.zero, anchorPosition, new Vector2(diameter, diameter));
         _container.SetAsFirstSibling();   // nunca por encima de un menu
-
-        Image border = borderGO.GetComponent<Image>();
-        border.sprite = _circle;
-        border.color = borderColor;
-        border.raycastTarget = false;
-
-        // Fondo
-        GameObject backGO = new GameObject("Fondo", typeof(RectTransform), typeof(Image));
-        RectTransform back = backGO.GetComponent<RectTransform>();
-        back.SetParent(_container, false);
-        back.anchorMin = back.anchorMax = new Vector2(0.5f, 0.5f);
-        back.pivot = new Vector2(0.5f, 0.5f);
-        back.sizeDelta = new Vector2(diameter, diameter);
-        back.anchoredPosition = Vector2.zero;
-
-        Image background = backGO.GetComponent<Image>();
-        background.sprite = _circle;
-        background.color = backgroundColor;
-        background.raycastTarget = false;
+        EstiloHud.Caja("Fondo", _container, centro, Vector2.zero, new Vector2(diameter, diameter), EstiloHud.Fondo, EstiloHud.Circulo);
+        EstiloHud.Caja("Vision", _container, centro, Vector2.zero, new Vector2(diameter, diameter), new Color(0.93f, 0.91f, 0.88f, 0.10f), EstiloHud.Cono)
+                 .rectTransform.gameObject.SetActive(rotateWithPlayer);
+        EstiloHud.Caja("AroMedio", _container, centro, Vector2.zero, new Vector2(diameter, diameter) * 0.5f, new Color(0.93f, 0.91f, 0.88f, 0.10f), EstiloHud.Aro);
+        EstiloHud.Caja("Aro", _container, centro, Vector2.zero, new Vector2(diameter, diameter), new Color(0.93f, 0.91f, 0.88f, 0.45f), EstiloHud.Aro);
 
         // Los puntos cuelgan de aqui, centrados
         GameObject dotsGO = new GameObject("Puntos", typeof(RectTransform));
@@ -233,6 +206,10 @@ public class Minimap : MonoBehaviour
         _dotsRoot.pivot = new Vector2(0.5f, 0.5f);
         _dotsRoot.sizeDelta = new Vector2(diameter, diameter);
         _dotsRoot.anchoredPosition = Vector2.zero;
+
+        _yo = EstiloHud.Caja("Yo", _container, centro, Vector2.zero, new Vector2(15f, 15f), EstiloHud.Texto, EstiloHud.Punta).rectTransform;
+        _norte = EstiloHud.Rotulo("Norte", _container, centro, Vector2.zero, new Vector2(20f, 20f), 14, TextAnchor.MiddleCenter, EstiloHud.Texto).rectTransform;
+        _norte.GetComponent<Text>().text = "N";
 
         _built = true;
     }
@@ -248,41 +225,10 @@ public class Minimap : MonoBehaviour
             rt.pivot = new Vector2(0.5f, 0.5f);
 
             Image image = go.GetComponent<Image>();
-            image.sprite = _circle;
+            image.sprite = EstiloHud.Circulo;
             image.raycastTarget = false;
 
             _dots.Add(image);
         }
-    }
-
-    // Un circulo blanco hecho a mano. Asi el minimapa no depende de que importes
-    // ninguna imagen al proyecto.
-    private static Sprite MakeCircleSprite(int size)
-    {
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        texture.wrapMode = TextureWrapMode.Clamp;
-
-        float radius = size * 0.5f;
-        var pixels = new Color32[size * size];
-
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float dx = x - radius + 0.5f;
-                float dy = y - radius + 0.5f;
-                float distance = Mathf.Sqrt(dx * dx + dy * dy);
-
-                // Medio pixel de transicion para que el borde no salga dentado
-                float alpha = Mathf.Clamp01(radius - distance);
-
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
-            }
-        }
-
-        texture.SetPixels32(pixels);
-        texture.Apply();
-
-        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f));
     }
 }

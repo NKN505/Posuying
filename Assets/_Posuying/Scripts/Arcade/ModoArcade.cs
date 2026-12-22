@@ -444,74 +444,59 @@ public class ModoArcade : NetworkBehaviour
     }
 
     private const float Alto = 1080f;
-    private GUIStyle _estilo;
 
+    // Cartel mientras se construye el nivel; el objetivo lo pinta HUD
     void OnGUI()
     {
-        if (!Activo || Event.current.type != EventType.Repaint) return;
+        if (!SinMapa || Event.current.type != EventType.Repaint) return;
         if (MatchManager.Instance != null && MatchManager.Instance.MatchOver) return;
 
         Matrix4x4 antes = GUI.matrix;
         float escala = Screen.height / Alto;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(escala, escala, 1f));
-        float ancho = Alto * ((float)Screen.width / Screen.height);
-        if (_estilo == null) _estilo = new GUIStyle(GUI.skin.label) { richText = true, alignment = TextAnchor.MiddleCenter };
-
-        if (SalaEspera.EnJuego)
-        {
-            if (!MapaListo || !_colocado)
-            {
-                Color c = GUI.color;
-                GUI.color = Color.black;
-                GUI.DrawTexture(new Rect(0f, 0f, ancho, Alto), Texture2D.whiteTexture);
-                GUI.color = c;
-                Texto(new Rect(0f, Alto * 0.45f, ancho, 60f), "NIVEL " + Nivel, 44);
-                Texto(new Rect(0f, Alto * 0.45f + 56f, ancho, 40f), "Preparando el mapa...", 22);
-            }
-            else Objetivo(ancho);
-        }
+        float ancho = Alto * ((float)Screen.width / Screen.height), y = Alto * 0.42f;
+        EstiloHud.Relleno(new Rect(0f, 0f, ancho, Alto), Color.black);
+        EstiloHud.Etiqueta(new Rect(0f, y, ancho, 100f), "NIVEL " + Nivel, EstiloHud.Gui(88, TextAnchor.MiddleCenter), EstiloHud.Texto);
+        // Una luz roja que va y viene: se ve que sigue trabajando
+        EstiloHud.Relleno(new Rect(ancho / 2f - 120f, y + 118f, 240f, 2f), EstiloMenu.Linea);
+        EstiloHud.Relleno(new Rect(ancho / 2f - 120f + 180f * (0.5f - 0.5f * Mathf.Cos(Time.unscaledTime * 3f)), y + 118f, 60f, 2f), EstiloHud.Rojo);
+        EstiloHud.Etiqueta(new Rect(0f, y + 134f, ancho, 30f), "Preparando el mapa", EstiloHud.Gui(20, TextAnchor.MiddleCenter, false), EstiloHud.Suave);
         GUI.matrix = antes;
     }
 
-    private void Objetivo(float ancho)
+    public ObjetivoHud ParaHud()
     {
+        var o = new ObjetivoHud { titulo = "NIVEL " + Nivel, metros = -1, cuenta = -1f };
+        if (!MapaListo) return o;
         int total = _mapa.Plano.llaves.Count;
-        string t;
         switch (FaseActual)
         {
-            case Fase.Resistir: t = "AGUANTAD: la salida se abre en " + Mathf.CeilToInt(SegundosParaAbrir) + " s"; break;
-            case Fase.Abierta: t = "OBJETIVO: salid todos juntos (" + Metros() + " m)"; break;
+            case Fase.Resistir:
+                o.texto = "Aguantad hasta que se abra la salida";
+                o.cuentaTitulo = "SE ABRE EN";
+                o.cuenta = SegundosParaAbrir;
+                break;
+            case Fase.Abierta: o.texto = "Salid todos juntos"; o.metros = Metros(); break;
             default:
-                t = LlavesCogidas < total ? "NIVEL " + Nivel + "  ·  LLAVES " + LlavesCogidas + " / " + total
-                                          : "OBJETIVO: abre la salida (" + Metros() + " m)";
+                if (LlavesCogidas < total) o.texto = "Encuentra las llaves  <color=#C9A36B>" + LlavesCogidas + " / " + total + "</color>";
+                else { o.texto = "Abre la salida"; o.metros = Metros(); }
                 break;
         }
-        Texto(new Rect(ancho / 2f - 400f, 38f, 800f, 24f), "<color=#ffe08a>" + t + "</color>", 18);
 
-        if (UIState.BlocksGameplay) return;
         int cerca = Cerca();
-        if (cerca == 0) return;
-        string tecla = "Pulsa <b>" + Controles.Nombre(Accion.Interactuar) + "</b> para ";
-        t = cerca == 1 ? tecla + "coger la llave"
-          : LlavesCogidas >= total ? tecla + "abrir la salida" : "Cerrada: faltan llaves";
-        Texto(new Rect(ancho / 2f - 400f, Alto * 0.62f, 800f, 40f), t, 26);
+        if (cerca == 1) o.accion = "Coger la llave";
+        else if (cerca == 2)
+        {
+            o.bloqueada = LlavesCogidas < total;
+            o.accion = o.bloqueada ? "Cerrada: faltan llaves" : "Abrir la salida";
+        }
+        return o;
     }
 
     private int Metros()
     {
         var yo = NetworkPlayer.LocalPlayer;
         return yo == null ? 0 : Mathf.RoundToInt(Plana(yo.transform.position, _mapa.PuntoSalida));
-    }
-
-    private void Texto(Rect zona, string texto, int tamano)
-    {
-        _estilo.fontSize = tamano;
-        Color antes = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, 0.85f);
-        GUI.Label(new Rect(zona.x + 2f, zona.y + 2f, zona.width, zona.height),
-                  System.Text.RegularExpressions.Regex.Replace(texto, "</?color[^>]*>", ""), _estilo);
-        GUI.color = antes;
-        GUI.Label(zona, texto, _estilo);
     }
 
     private static float Plana(Vector3 a, Vector3 b)

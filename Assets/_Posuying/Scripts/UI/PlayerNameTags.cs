@@ -52,7 +52,6 @@ public class PlayerNameTags : MonoBehaviour
 
     private RectTransform _canvasRect;
     private readonly List<Tag> _tags = new List<Tag>();
-    private Font _font;
     private bool _built;
 
     void Update()
@@ -68,7 +67,8 @@ public class PlayerNameTags : MonoBehaviour
 
         int used = 0;
 
-        if (cam != null)
+        bool fin = MatchManager.Instance != null && MatchManager.Instance.MatchOver;
+        if (cam != null && !fin && !UIState.NetMenuOpen)
         {
             for (int i = 0; i < players.Count; i++)
             {
@@ -201,7 +201,6 @@ public class PlayerNameTags : MonoBehaviour
         _canvasRect = canvas.transform as RectTransform;
         if (_canvasRect == null) return;
 
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         _built = true;
     }
 
@@ -226,18 +225,7 @@ public class PlayerNameTags : MonoBehaviour
         rt.SetAsFirstSibling();
 
         Text text = go.AddComponent<Text>();
-        text.font = _font;
-        text.fontSize = maxFontSize;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = nameColor;
-        text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
-        text.raycastTarget = false;
-
-        // Sombra dura: sin esto el nombre se pierde sobre paredes claras
-        var outline = go.AddComponent<Outline>();
-        outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        EstiloHud.Vestir(text, maxFontSize, TextAnchor.MiddleCenter, nameColor);
 
         go.SetActive(false);
 

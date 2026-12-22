@@ -133,7 +133,7 @@ public class ChatJuego : NetworkBehaviour
     [ClientRpc]
     private void RecibirClientRpc(string nombre, string texto)
     {
-        _lineas.Add(new Linea { texto = "<color=#ffd27a><b>" + nombre + ":</b></color> " + texto, momento = Time.time });
+        _lineas.Add(new Linea { texto = "<color=#E8B07A><b>" + nombre + ":</b></color> " + texto, momento = Time.time });
         if (_lineas.Count > 50) _lineas.RemoveAt(0);
     }
 
@@ -163,7 +163,7 @@ public class ChatJuego : NetworkBehaviour
         const float x = 24f, ancho = 560f, altoLinea = 26f;
         float yCampo = ReferenceHeight - 300f;   // por encima del minimapa
 
-        var estilo = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 18, wordWrap = true, alignment = TextAnchor.LowerLeft };
+        var estilo = EstiloHud.Gui(18, TextAnchor.LowerLeft, false, true);
 
         // Mensajes, del mas nuevo (abajo) al mas viejo (arriba)
         float y = yCampo - 8f;
@@ -177,23 +177,16 @@ public class ChatJuego : NetworkBehaviour
             float alto = Mathf.Max(altoLinea, estilo.CalcHeight(new GUIContent(_lineas[i].texto), ancho));
             y -= alto;
 
-            Color antes = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.85f * alfa);
-            GUI.Label(new Rect(x + 2f, y + 2f, ancho, alto), SinColor(_lineas[i].texto), estilo);
-            GUI.color = new Color(1f, 1f, 1f, alfa);
-            GUI.Label(new Rect(x, y, ancho, alto), _lineas[i].texto, estilo);
-            GUI.color = antes;
+            EstiloHud.Etiqueta(new Rect(x, y, ancho, alto), _lineas[i].texto, estilo, EstiloHud.Alfa(EstiloHud.Texto, alfa));
             pintadas++;
         }
 
         if (_abierto)
         {
-            Color antes = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.7f);
-            GUI.DrawTexture(new Rect(x - 6f, yCampo - 2f, ancho + 12f, 38f), Texture2D.whiteTexture);
-            GUI.color = antes;
+            EstiloHud.Relleno(new Rect(x - 10f, yCampo - 4f, ancho + 20f, 40f), EstiloMenu.PanelFuerte);
+            EstiloHud.Relleno(new Rect(x - 10f, yCampo - 4f, 3f, 40f), EstiloMenu.Acento);
 
-            var campo = new GUIStyle(GUI.skin.textField) { fontSize = 18, alignment = TextAnchor.MiddleLeft };
+            var campo = EstiloHud.Gui(18, TextAnchor.MiddleLeft, false);
             if (_teclado != null)
             {
                 // Se escribe en el teclado del movil: aqui solo se ensena lo que lleva
@@ -206,16 +199,11 @@ public class ChatJuego : NetworkBehaviour
                 GUI.FocusControl("chat");
             }
 
-            estilo.fontSize = 14;
-            estilo.alignment = TextAnchor.UpperLeft;
-            GUI.Label(new Rect(x, yCampo + 38f, ancho, 22f), "<color=#c8ccd2>Intro: enviar   Esc: cancelar</color>", estilo);
+            EstiloHud.Etiqueta(new Rect(x, yCampo + 40f, ancho, 22f), "Intro: enviar   Esc: cancelar",
+                               EstiloHud.Gui(14, TextAnchor.UpperLeft, false), EstiloHud.Suave);
         }
 
         GUI.matrix = previous;
     }
 
-    private static string SinColor(string texto)
-    {
-        return System.Text.RegularExpressions.Regex.Replace(texto, "</?color[^>]*>", "");
-    }
 }

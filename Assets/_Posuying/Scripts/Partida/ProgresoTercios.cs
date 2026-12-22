@@ -65,8 +65,8 @@ public class ProgresoTercios : NetworkBehaviour
     [ClientRpc]
     private void AnunciarClientRpc(string quien, int tercio)
     {
-        Notifications.Show(quien + " ha llegado al " + (tercio == 1 ? "1er" : tercio == 2 ? "2º" : "3er") +
-                           " tercio: el equipo reaparecera aqui");
+        Notifications.Show(quien + " ha llegado al " + (tercio == 1 ? "primer" : tercio == 2 ? "segundo" : "tercer") +
+                           " tercio: el equipo reaparecerá aquí");
     }
 
     // Tras un cambio de anfitrion: se conserva el tercio al que habia llegado el equipo
