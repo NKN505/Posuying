@@ -30,7 +30,8 @@ public class InventoryHUD : MonoBehaviour
         if (_built)
         {
             // El cinturon no pinta nada en la sala de espera (taparia los botones)
-            bool ver = SalaEspera.EnJuego && !UIState.NetMenuOpen && !ModoArcade.SinMapa &&
+            // y con la ventana abierta ya sale dentro de ella
+            bool ver = SalaEspera.EnJuego && !UIState.InventoryOpen && !UIState.NetMenuOpen && !ModoArcade.SinMapa &&
                        !(MatchManager.Instance != null && MatchManager.Instance.MatchOver);
             if (ver) Animar();
             if (container.gameObject.activeSelf != ver) container.gameObject.SetActive(ver);
@@ -66,18 +67,6 @@ public class InventoryHUD : MonoBehaviour
             inventory.OnInventoryChanged -= Refresh;
     }
 
-    // El panel del inventario decide que hacer: coger, soltar, apilar o cambiar
-    private void OnHotbarSlotClicked(int index)
-    {
-        if (_panel == null)
-            _panel = FindFirstObjectByType<InventoryPanel>();
-
-        if (_panel != null)
-            _panel.HandleSlotClick(index);
-    }
-
-    private InventoryPanel _panel;
-
     void BuildSlots()
     {
         int n = inventory.hotbarSize;   // abajo solo se ve el cinturon
@@ -106,14 +95,8 @@ public class InventoryHUD : MonoBehaviour
             rt.anchoredPosition = new Vector2(startX + i * (slotSize + spacing), 0f);
             Image bg = slotGO.GetComponent<Image>();
             bg.color = Reposo;
-            bg.raycastTarget = true;
+            bg.raycastTarget = false;
             _bgs[i] = bg;
-
-            // Con el inventario abierto, estos huecos tambien se pueden pulsar
-            // para mover objetos entre la mochila y el cinturon.
-            var button = slotGO.AddComponent<InventorySlotButton>();
-            button.index = i;
-            button.onClick = OnHotbarSlotClicked;
 
             // Linea roja bajo el elegido
             _lineas[i] = EstiloHud.Caja("Linea", rt, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), EstiloHud.Rojo);
@@ -157,7 +140,7 @@ public class InventoryHUD : MonoBehaviour
         }
 
         float dt = Time.unscaledDeltaTime, hace = Time.unscaledTime - _cambioEn;
-        bool despierto = UIState.InventoryOpen || hace < 4f;
+        bool despierto = hace < 4f;
         _grupo.alpha = Mathf.MoveTowards(_grupo.alpha, despierto ? 1f : 0.6f, dt * (despierto ? 6f : 0.8f));
         Color c = EstiloHud.Texto;
         c.a = Mathf.Clamp01(2.6f - hace);

@@ -102,6 +102,14 @@ public class Tarjeta : NetworkBehaviour
 
     void Cambio(bool antes, bool ahora) => Aplicar(ahora);
 
+    /// <summary>Partida nueva: nadie tiene tarjetas y todas vuelven a su sitio. Solo servidor.</summary>
+    public static void ReponerTodas()
+    {
+        _conTarjeta.Clear();
+        foreach (var t in FindObjectsByType<Tarjeta>(FindObjectsSortMode.None))
+            if (t.IsServer && t.IsSpawned) t.taken.Value = false;
+    }
+
     void Aplicar(bool cogida)
     {
         foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = !cogida;

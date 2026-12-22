@@ -1,17 +1,22 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Se anade a cada hueco del inventario para saber en cual se ha hecho clic.
-// Lo crea InventoryPanel por codigo; no hay que ponerlo a mano.
-public class InventorySlotButton : MonoBehaviour, IPointerClickHandler
+// Un hueco del inventario: avisa a la ventana de lo que hace el raton (o el dedo)
+// sobre el. Lo crea InventoryPanel por codigo; no hay que ponerlo a mano.
+public class InventorySlotButton : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler,
+    IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
     public int index;
-    public System.Action<int> onClick;
-    public System.Action<int> onRightClick;
+    public InventoryPanel panel;
 
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (eventData.button == PointerEventData.InputButton.Right) onRightClick?.Invoke(index);
-        else onClick?.Invoke(index);
-    }
+    public void OnPointerEnter(PointerEventData e) => panel.AlEntrar(index);
+    public void OnPointerExit(PointerEventData e) => panel.AlSalir(index);
+
+    // Tras arrastrar, Unity manda tambien un clic: ese no cuenta
+    public void OnPointerClick(PointerEventData e) { if (!e.dragging) panel.AlPulsar(index, e); }
+
+    public void OnBeginDrag(PointerEventData e) => panel.AlEmpezarArrastre(index, e);
+    public void OnDrag(PointerEventData e) => panel.AlArrastrar(e);
+    public void OnDrop(PointerEventData e) => panel.AlDejarEn(index);
+    public void OnEndDrag(PointerEventData e) => panel.AlAcabarArrastre(e);
 }

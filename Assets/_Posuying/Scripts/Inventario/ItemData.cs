@@ -10,6 +10,8 @@ public class ItemData : ScriptableObject
     public string itemName = "Item";
     public Sprite icon;
     public ItemType type = ItemType.Generic;
+    [TextArea(2, 4)] [Tooltip("Lo que se lee en el inventario al elegirlo")]
+    public string descripcion = "";
 
     [Tooltip("Cuantas unidades caben en un mismo hueco")]
     public int maxStack = 1;

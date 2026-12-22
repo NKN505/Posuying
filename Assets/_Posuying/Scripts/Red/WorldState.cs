@@ -10,9 +10,10 @@ using UnityEngine;
 //   jugadores:  id, vida, huecos de inventario (idItem, cantidad)
 //   enemigos:   prefab, posicion, giro, vida, vida maxima
 //   recogibles: identificador del objeto de escena, recogido si/no
+//   suelo:      lo que hay tirado (mochilas, botiquines, municion) y su contenido
 public class WorldState
 {
-    public const int Version = 2;
+    public const int Version = 3;
 
     // Lo que no pertenece a nadie en concreto: vidas, avance y mision
     public class MatchState
@@ -32,6 +33,7 @@ public class WorldState
     {
         public string persistentId;
         public float health;
+        public Vector3 posicion;
         public List<Vector2Int> slots = new List<Vector2Int>();   // x = idItem, y = cantidad
     }
 
@@ -50,6 +52,19 @@ public class WorldState
         public bool taken;
     }
 
+    public class SueloState
+    {
+        public int tipo;                 // TipoSoltado como entero
+        public Vector3 posicion;
+        public float cantidad;
+        public int unidades;
+        public float municion;
+        public int visible = -1;
+        public string nombre = "";
+        public List<Vector2Int> objetos = new List<Vector2Int>();
+    }
+
+    public List<SueloState> suelo = new List<SueloState>();
     public List<PlayerState> players = new List<PlayerState>();
     public List<EnemyState> enemies = new List<EnemyState>();
     public List<PickupState> pickups = new List<PickupState>();
@@ -66,6 +81,7 @@ public class WorldState
             {
                 w.Write(p.persistentId ?? "");
                 w.Write(p.health);
+                w.Write(p.posicion.x); w.Write(p.posicion.y); w.Write(p.posicion.z);
                 w.Write(p.slots.Count);
                 foreach (var s in p.slots)
                 {
@@ -99,6 +115,20 @@ public class WorldState
             w.Write(match.bombaPosicion.x); w.Write(match.bombaPosicion.y); w.Write(match.bombaPosicion.z);
             w.Write(match.segundosParaExplotar);
 
+            w.Write(suelo.Count);
+            foreach (var s in suelo)
+            {
+                w.Write(s.tipo);
+                w.Write(s.posicion.x); w.Write(s.posicion.y); w.Write(s.posicion.z);
+                w.Write(s.cantidad);
+                w.Write(s.unidades);
+                w.Write(s.municion);
+                w.Write(s.visible);
+                w.Write(s.nombre ?? "");
+                w.Write(s.objetos.Count);
+                foreach (var o in s.objetos) { w.Write(o.x); w.Write(o.y); }
+            }
+
             w.Flush();
             return stream.ToArray();
         }
@@ -128,7 +158,8 @@ public class WorldState
                     var p = new PlayerState
                     {
                         persistentId = r.ReadString(),
-                        health = r.ReadSingle()
+                        health = r.ReadSingle(),
+                        posicion = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())
                     };
 
                     int slotCount = r.ReadInt32();
@@ -168,6 +199,24 @@ public class WorldState
                 state.match.bombaEnSuelo = r.ReadBoolean();
                 state.match.bombaPosicion = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                 state.match.segundosParaExplotar = r.ReadSingle();
+
+                int sueloCount = r.ReadInt32();
+                for (int i = 0; i < sueloCount; i++)
+                {
+                    var s = new SueloState
+                    {
+                        tipo = r.ReadInt32(),
+                        posicion = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()),
+                        cantidad = r.ReadSingle(),
+                        unidades = r.ReadInt32(),
+                        municion = r.ReadSingle(),
+                        visible = r.ReadInt32(),
+                        nombre = r.ReadString()
+                    };
+                    int n = r.ReadInt32();
+                    for (int k = 0; k < n; k++) s.objetos.Add(new Vector2Int(r.ReadInt32(), r.ReadInt32()));
+                    state.suelo.Add(s);
+                }
             }
         }
         catch (System.Exception e)

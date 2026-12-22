@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -65,6 +67,27 @@ public class CatalogoObjetosSoltados : MonoBehaviour
     {
         Instance = this;
     }
+
+    /// <summary>Lo que llevaba un jugador que se ha ido, en una mochila donde estaba. Espera un
+    /// frame: Netcode aun esta retirando a ese jugador y no es momento de crear nada.</summary>
+    public void SoltarMochilaDe(ulong dueno, string nombre, Vector3 donde, List<Vector2Int> objetos)
+    {
+        var bomba = MisionBomba.Instance != null ? MisionBomba.Instance.itemBomba : null;
+        objetos.RemoveAll(o => o.y <= 0 || database == null || database.GetItem(o.x) == null ||
+                               database.GetItem(o.x) == bomba);   // la bomba vuelve sola a su sitio
+        if (objetos.Count > 0 && isActiveAndEnabled) StartCoroutine(SoltarLuego(dueno, nombre, donde, objetos));
+    }
+
+    private IEnumerator SoltarLuego(ulong dueno, string nombre, Vector3 donde, List<Vector2Int> objetos)
+    {
+        yield return null;
+        var m = Soltar(mochila, donde);
+        if (m != null) m.PrepararMochila(dueno, nombre, objetos);
+    }
+
+    /// <summary>El prefab de cada tipo de objeto del suelo.</summary>
+    public ObjetoSoltado Prefab(TipoSoltado tipo) =>
+        tipo == TipoSoltado.Municion ? municion : tipo == TipoSoltado.Botiquin ? botiquin : mochila;
 
     // Crea el objeto en red, apoyado en el suelo bajo 'posicion'. Solo servidor.
     public ObjetoSoltado Soltar(ObjetoSoltado prefab, Vector3 posicion)
