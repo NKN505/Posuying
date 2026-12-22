@@ -312,6 +312,7 @@ public static class GameSettings
         _segundoPlano = false;
         if (Application.isEditor || Application.isMobilePlatform) return;
         if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-medir") >= 0) return;
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-medirhorda") >= 0) return;
         Application.focusChanged -= AlCambiarFoco;
         Application.focusChanged += AlCambiarFoco;
     }

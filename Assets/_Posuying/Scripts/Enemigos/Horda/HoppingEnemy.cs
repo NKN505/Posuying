@@ -25,16 +25,18 @@ public class HoppingEnemy : EnemyBehaviour
 
         if (_hopTimer <= 0f)
         {
-            Vector3 direction = (player.position - transform.position).normalized;
-            _velocity = direction * GetSpeed() * FactorVelocidad;
-            _velocity.y = hopForce * (Arrastra ? 0.3f : 1f);   // sin piernas no salta: se impulsa
+            Vector3 hasta = player.position - transform.position;
+            hasta.y = 0f;
+            float impulso = hopForce * (Arrastra ? 0.3f : 1f);   // sin piernas no salta: se impulsa
+            // Que caiga delante del jugador y no encima: si esta cerca, el salto es mas corto
+            float enElAire = 2f * impulso / -_gravity;
+            float hueco = Mathf.Max(0f, hasta.magnitude - DistanciaDeGolpe);
+            _velocity = hasta.normalized * Mathf.Min(GetSpeed() * FactorVelocidad, hueco / enElAire);
+            _velocity.y = impulso;
             _hopTimer = hopCooldown;
         }
 
-        _velocity.y += _gravity * Time.deltaTime;
-        controller.Move(_velocity * Time.deltaTime);
-        agent.nextPosition = transform.position;
-
+        Caer();
         FaceMovement();
     }
 
@@ -51,11 +53,38 @@ public class HoppingEnemy : EnemyBehaviour
             _hopTimer = hopCooldown * 1.5f;
         }
 
-        _velocity.y += _gravity * Time.deltaTime;
-        controller.Move(_velocity * Time.deltaTime);
-        agent.nextPosition = transform.position;
-
+        Caer();
         FaceMovement();
+    }
+
+    // ---------- No quedarse subido encima de nadie ----------
+    // Su capsula puede apoyarse en la del jugador o en la de otro enemigo, y ahi se
+    // quedaba, saltando sobre su cabeza. Si aterriza sobre alguien, resbala hacia fuera.
+    private const float DistanciaDeGolpe = 0.85f, Resbalon = 4f;
+    private Vector3 _resbala;
+
+    private void Caer()
+    {
+        _velocity.y += _gravity * Time.deltaTime;
+        _resbala = Vector3.zero;
+        controller.Move(_velocity * Time.deltaTime);
+        if (_resbala != Vector3.zero)
+        {
+            _velocity = _resbala * Resbalon + Vector3.down * 2f;
+            _hopTimer = Mathf.Max(_hopTimer, 0.4f);   // hasta que toque el suelo no vuelve a saltar
+        }
+        agent.nextPosition = transform.position;
+    }
+
+    void OnControllerColliderHit(ControllerColliderHit golpe)
+    {
+        if (golpe.normal.y < 0.3f) return;   // de lado no es estar encima
+        var otro = golpe.collider.GetComponentInParent<Character>();
+        if (otro == null || otro == this) return;
+
+        Vector3 fuera = transform.position - otro.transform.position;
+        fuera.y = 0f;
+        _resbala = fuera.sqrMagnitude > 0.0025f ? fuera.normalized : -transform.forward;
     }
 
     // Su capsula ya choca con la del jugador
