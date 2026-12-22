@@ -110,7 +110,7 @@ Los triggers grandes (zonas, escondites, objetos del suelo) van en **Ignore Rayc
 
 | Enemigos vivos | 0 | 30 | 75 |
 |---|---|---|---|
-| Historia | 325 | 247 | 158 |
+| Historia | 314 | 266 | 163 |
 | Arcade | 206 | 211 | 151 |
 
 ## Paquetes principales
