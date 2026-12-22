@@ -538,6 +538,9 @@ public sealed class PlayerCameraMotion : MonoBehaviour
         }
     }
 
+    /// <summary>Puesto de PC_Renderer_Manos / Mobile_Renderer_Manos en la lista de los RPAsset.</summary>
+    public const int RendererManos = 1;
+
     private void CreateArmsOverlay(int armsBit)
     {
         var go = new GameObject("FP Arms Camera");
@@ -552,6 +555,11 @@ public sealed class PlayerCameraMotion : MonoBehaviour
         armsData.renderType = CameraRenderType.Overlay;
         armsData.renderPostProcessing = baseData.renderPostProcessing;
         armsData.renderShadows = baseData.renderShadows;
+
+        // Con el renderer normal, esta camara repetia ENTERAS la bruma volumetrica y las
+        // sombras de contacto sobre toda la pantalla. El segundo de la lista no las lleva.
+        var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        if (urp != null && urp.rendererDataList.Length > RendererManos) armsData.SetRenderer(RendererManos);
 
         if (!baseData.cameraStack.Contains(_armsCam))
             baseData.cameraStack.Add(_armsCam);

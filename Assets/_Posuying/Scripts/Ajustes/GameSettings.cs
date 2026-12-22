@@ -270,11 +270,7 @@ public static class GameSettings
         if (QualityLevel >= 0 && QualityLevel < QualitySettings.names.Length)
             QualitySettings.SetQualityLevel(QualityLevel, true);
 
-        // Sin limite de fotogramas la GPU se queda al 100% sin motivo.
-        // Con vSyncCount > 0 Unity ignora targetFrameRate, por eso son excluyentes.
-        bool useVSync = TargetFps == -1;
-        QualitySettings.vSyncCount = useVSync ? 1 : 0;
-        Application.targetFrameRate = (useVSync || TargetFps <= 0) ? -1 : TargetFps;
+        AplicarFps();
 
         // En URP la distancia de sombras y la escala viven en el perfil, no en QualitySettings
         UniversalRenderPipelineAsset urp =
@@ -290,6 +286,41 @@ public static class GameSettings
         AudioListener.volume = MasterVolume;
 
         Changed?.Invoke();
+    }
+
+    // Sin limite de fotogramas la GPU se queda al 100% sin motivo.
+    // Con vSyncCount > 0 Unity ignora targetFrameRate, por eso son excluyentes.
+    private static void AplicarFps()
+    {
+        bool useVSync = TargetFps == -1 && !_segundoPlano;
+        QualitySettings.vSyncCount = useVSync ? 1 : 0;
+        int fps = (useVSync || TargetFps <= 0) ? -1 : TargetFps;
+        if (_segundoPlano) fps = fps <= 0 ? FpsSegundoPlano : Mathf.Min(fps, FpsSegundoPlano);
+        Application.targetFrameRate = fps;
+    }
+
+    // ---------- Segundo plano ----------
+    // Con la ventana detras de otra no hace falta dibujar tanto. No baja de 30: el
+    // anfitrion sigue llevando la partida de los demas a ese ritmo.
+
+    private const int FpsSegundoPlano = 30;
+    private static bool _segundoPlano;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void VigilarSegundoPlano()
+    {
+        _segundoPlano = false;
+        if (Application.isEditor || Application.isMobilePlatform) return;
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-medir") >= 0) return;
+        Application.focusChanged -= AlCambiarFoco;
+        Application.focusChanged += AlCambiarFoco;
+    }
+
+    private static void AlCambiarFoco(bool delante)
+    {
+        if (_segundoPlano == !delante) return;
+        _segundoPlano = !delante;
+        AplicarFps();
     }
 
     // ---------- Resolucion (aparte: no se toca al aplicar el resto) ----------
