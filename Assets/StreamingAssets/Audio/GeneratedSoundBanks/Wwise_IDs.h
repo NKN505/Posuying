@@ -22,6 +22,10 @@ namespace AK
         static const AkUniqueID PLAY_GORE_CORTE = 1413805963U;
         static const AkUniqueID PLAY_LAST_BULLET_01 = 2621760585U;
         static const AkUniqueID PLAY_LAST_BULLET_02 = 2621760586U;
+        static const AkUniqueID PLAY_MACHETE_AIRE = 5871647U;
+        static const AkUniqueID PLAY_MACHETE_CORTE = 2692017595U;
+        static const AkUniqueID PLAY_MACHETE_EMPUJON = 4085853306U;
+        static const AkUniqueID PLAY_MACHETE_SALPICADURA = 3329280605U;
         static const AkUniqueID PLAY_MENU_MUSIC = 2228153899U;
         static const AkUniqueID PLAY_MUSICA = 4237703276U;
         static const AkUniqueID PLAY_PISTOL_DRYFIRE = 834668433U;

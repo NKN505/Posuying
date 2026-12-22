@@ -43,6 +43,7 @@ public class PlayerCombat : MonoBehaviour
         _cam = playerCamera != null ? playerCamera : GetComponentInChildren<Camera>(true);
         _ruido = GetComponent<PlayerNoise>();
         _abatido = GetComponent<PlayerDownedState>();
+        SonidoGolpe.Preparar();
     }
 
     void Update()
@@ -136,6 +137,8 @@ public class PlayerCombat : MonoBehaviour
     // Para que los demas vean el movimiento en su copia de este jugador
     private void AvisarGesto()
     {
+        // El silbido, al lanzar el brazo; el golpe, cuando llega (SonarGolpe)
+        SonidoGolpe.Lanzar(PuntoSonido(), _cam.transform);
         var red = GetComponent<NetworkPlayer>();
         if (red != null) red.AvisarGesto(_empujando ? Vector3.right : _tajo, _empujando);
     }
@@ -211,10 +214,14 @@ public class PlayerCombat : MonoBehaviour
 
     private void SonarGolpe(bool acierta, bool empujon)
     {
-        SonidoGolpe.Sonar(_cam.transform.position, acierta, true, empujon);
+        if (!acierta) return;
+        SonidoGolpe.Acertar(PuntoSonido(), empujon);
         var red = GetComponent<NetworkPlayer>();
-        if (red != null) red.AvisarGolpe(acierta, empujon);
+        if (red != null) red.AvisarGolpe(empujon);
     }
+
+    // Un poco por delante de la vista, donde pasa la hoja
+    private Vector3 PuntoSonido() => _cam.transform.position + _cam.transform.forward * 0.6f;
 
     // El enemigo al que da el tajo: el que toque la linea de la vista, y si no, el que
     // este pegado delante. El mas cercano de todos.
@@ -262,7 +269,6 @@ public class PlayerCombat : MonoBehaviour
     {
         Vector3 origen = _cam.transform.position, hacia = _cam.transform.forward, punto;
         EnemyBehaviour objetivo = BuscarObjetivo(origen, hacia, out punto);
-        // Suena siempre el silbido; el golpe seco, solo si da. Y lo oyen los demas.
         SonarGolpe(objetivo != null, false);
         if (Vista != null) Vista.OnMelee(_tajo, 1f);
         if (objetivo == null) return;

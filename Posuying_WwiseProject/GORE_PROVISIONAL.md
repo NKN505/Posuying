@@ -12,3 +12,21 @@ Archivos: `Originals/SFX/Gore_Carne_01..12.wav` y `Gore_Hueso_01..10.wav`.
 | Squish sounds effects | EZduzziteh | https://opengameart.org/content/squish-sounds-effects |
 | Slimy monster or murder sounds | pauliuw | https://opengameart.org/content/slimy-monster-or-murder-sounds9 |
 | Fleshy bone break/snap sfx | Zane Little Music | https://opengameart.org/content/fleshy-bone-breaksnap-sfx |
+
+# Sonidos del machete (CC0)
+
+Montados por capas con `FuentesArte/Audio/montar_machete.py` a partir de grabaciones
+**CC0** de OpenGameArt. Eventos: `Play_Machete_Aire`, `Play_Machete_Corte`,
+`Play_Machete_Salpicadura`, `Play_Machete_Empujon`; y `RC_Gore_Chorro`, que suena
+dentro de `Play_Gore_Corte`.
+
+| Pista | Autor | Página |
+|---|---|---|
+| Swish (bamboo stick) | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes |
+| 40 wet towel hits | qubodup | https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds |
+| 8 wet squish impacts | qubodup | https://opengameart.org/content/8-wet-squish-slurp-impacts |
+| 37 hits/punches | qubodup | https://opengameart.org/content/37-hitspunches |
+| Punch | qubodup | https://opengameart.org/content/punch |
+| 20 sword sound effects | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
+| 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx |
+| Fresh meat | Paul Wortmann | https://opengameart.org/content/fresh-meat |

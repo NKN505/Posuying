@@ -70,7 +70,6 @@ public partial class Desmembrable : MonoBehaviour
     // Por malla original y conjunto de huesos: que vertices son del trozo
     private static readonly Dictionary<string, bool[]> MascarasCache = new Dictionary<string, bool[]>();
     private static readonly HashSet<Mesh> AvisadasNoLegibles = new HashSet<Mesh>();
-    private static readonly HashSet<string> EventosCargados = new HashSet<string>();
 
     public int NumeroPiezas { get { Preparar(); return _piezas.Count; } }
 
@@ -482,7 +481,7 @@ public partial class Desmembrable : MonoBehaviour
                 if (revienta) Efecto(ajustes.sangreCorte, centro, Quaternion.LookRotation(eje), null);
                 Grumos(ajustes, revienta ? ajustes.grumosCabeza : ajustes.grumos, centro, golpe, p.radio);
             }
-            Sonar(ajustes.eventoCorte, centroCorte);
+            SonidoSuelto.Sonar(ajustes.eventoCorte, centroCorte);
         }
 
         // El miembro cortado sigue en el esqueleto (invisible): que no choque
@@ -913,22 +912,6 @@ public partial class Desmembrable : MonoBehaviour
         if (padre != null) go.transform.SetParent(padre, true);
         // Por si el prefab no se borra solo al acabar
         Destroy(go, 8f);
-    }
-
-    private static void Sonar(string evento, Vector3 pos)
-    {
-        if (string.IsNullOrEmpty(evento) || !AkUnitySoundEngine.IsInitialized()) return;
-        // Bancos automaticos: posteando por nombre hay que cargarlo y prepararlo
-        if (EventosCargados.Add(evento))
-        {
-            AkBankManager.LoadBank(evento, false, false, AkBankTypeEnum.AkBankType_Event);
-            AkUnitySoundEngine.PrepareEvent(AkPreparationType.Preparation_Load, new[] { evento }, 1);
-        }
-        var go = new GameObject("Sonido_Corte");
-        go.transform.position = pos;
-        go.AddComponent<AkGameObj>();
-        AkUnitySoundEngine.PostEvent(evento, go);
-        Destroy(go, 3f);
     }
 
     // ------------------------------------------------------------------

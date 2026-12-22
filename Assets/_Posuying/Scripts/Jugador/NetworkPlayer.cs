@@ -133,12 +133,12 @@ public class NetworkPlayer : NetworkBehaviour
 
     // ---------- Sonido del golpe cuerpo a cuerpo ----------
 
-    public void AvisarGolpe(bool acierta, bool empujon)
+    public void AvisarGolpe(bool empujon)
     {
-        if (IsSpawned && IsOwner) GolpeServerRpc(acierta, empujon);
+        if (IsSpawned && IsOwner) GolpeServerRpc(empujon);
     }
 
-    // El movimiento sale al pulsar; el sonido, cuando llega el golpe
+    // El movimiento y el silbido salen al pulsar; el sonido del golpe, cuando llega
 
     public void AvisarGesto(Vector3 tajo, bool empujon)
     {
@@ -151,20 +151,22 @@ public class NetworkPlayer : NetworkBehaviour
     [ClientRpc(Delivery = RpcDelivery.Unreliable)]
     private void GestoClientRpc(Vector3 tajo, bool empujon)
     {
-        if (!IsOwner) ManoMachete.EnElCuerpo(transform, tajo, empujon);
+        if (IsOwner) return;
+        ManoMachete.EnElCuerpo(transform, tajo, empujon);
+        SonidoGolpe.Lanzar(transform.position + Vector3.up * 1.4f, transform);
     }
 
     [ServerRpc(Delivery = RpcDelivery.Unreliable)]
-    private void GolpeServerRpc(bool acierta, bool empujon)
+    private void GolpeServerRpc(bool empujon)
     {
-        GolpeClientRpc(acierta, empujon);
+        GolpeClientRpc(empujon);
     }
 
     [ClientRpc(Delivery = RpcDelivery.Unreliable)]
-    private void GolpeClientRpc(bool acierta, bool empujon)
+    private void GolpeClientRpc(bool empujon)
     {
         if (IsOwner) return;   // el mio ya ha sonado al darlo
-        SonidoGolpe.Sonar(transform.position + Vector3.up * 1.4f, acierta, false, empujon);
+        SonidoGolpe.Acertar(transform.position + Vector3.up * 1.4f + transform.forward * 0.6f, empujon);
     }
 
     public override void OnNetworkDespawn()

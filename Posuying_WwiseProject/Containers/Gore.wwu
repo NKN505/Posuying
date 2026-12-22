@@ -534,6 +534,1086 @@
 						</Sound>
 					</ChildrenList>
 				</RandomSequenceContainer>
+				<RandomSequenceContainer Name="RC_Machete_Aire" ID="{09F29FE4-B957-4999-AC37-E112F8948330}" ShortID="963534917">
+					<PropertyList>
+						<Property Name="3DSpatialization" Type="int16" Value="1"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="Pitch" Type="int32">
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{83BD7576-1D7C-42B7-8562-5F5863DBBC83}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="150"/>
+											<Property Name="Min" Type="Real64" Value="-150"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+						<Property Name="RandomAvoidRepeatingCount" Type="int32" Value="3"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>-6</Value>
+							</ValueList>
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{2CE75C1F-40E2-46DE-94AD-AA0835DE10F9}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="1.5"/>
+											<Property Name="Min" Type="Real64" Value="-1.5"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Player_Footsteps" ID="{C66699C7-05EE-4177-B38B-7AE21FC7D4C9}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<Sound Name="Machete_Aire_01" ID="{0DF27682-A276-4719-A111-238FFE64DC19}" ShortID="567924791">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_01" ID="{D92727F8-B855-4A0F-9A3E-95FCAFF4C1A4}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_01.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="191523092"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_01" ID="{D92727F8-B855-4A0F-9A3E-95FCAFF4C1A4}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Aire_02" ID="{6958DA19-A023-457E-8D81-190E64AB9AAB}" ShortID="692772572">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_02" ID="{52473EA5-DD16-4F1C-A13D-4EE1EFC2E8E9}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_02.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="866391363"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_02" ID="{52473EA5-DD16-4F1C-A13D-4EE1EFC2E8E9}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Aire_03" ID="{7C651D09-7313-4F5D-874C-E20E9CAD2622}" ShortID="366744202">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_03" ID="{BF996E9C-590B-473D-8B29-6471B7A03848}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_03.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="568800130"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_03" ID="{BF996E9C-590B-473D-8B29-6471B7A03848}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Aire_04" ID="{B1A17472-CFD2-40CC-AC92-02A1537F1C1C}" ShortID="56272093">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_04" ID="{AC96F1D9-C8D7-4170-9162-C18AF96EC3EA}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_04.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="389975906"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_04" ID="{AC96F1D9-C8D7-4170-9162-C18AF96EC3EA}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Aire_05" ID="{8BB65181-18D9-41EA-849E-BB834DC77107}" ShortID="439301471">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_05" ID="{B447D6B9-D385-4B96-8D8D-C8118CE0D6E4}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_05.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="820882307"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_05" ID="{B447D6B9-D385-4B96-8D8D-C8118CE0D6E4}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Aire_06" ID="{BAAA916A-C703-4D70-A2E6-6BEC89F537A5}" ShortID="583958966">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_06" ID="{4CB7EB52-4FB3-40AA-8A54-C7715F110225}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_06.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="3087701"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_06" ID="{4CB7EB52-4FB3-40AA-8A54-C7715F110225}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Aire_07" ID="{08377931-2F99-4EC8-9C93-EAAB4D5327AE}" ShortID="1051823630">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_07" ID="{BDF85C94-4A7D-48B8-861F-2BDE4D903D13}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_07.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="473954898"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_07" ID="{BDF85C94-4A7D-48B8-861F-2BDE4D903D13}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Aire_08" ID="{E43EF8C0-BD23-43E0-BB2E-CB69C00C50C5}" ShortID="326523468">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Aire_08" ID="{A0807286-48E0-44E2-A544-CEE8FDCA36C1}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Aire_08.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="900297289"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Aire_08" ID="{A0807286-48E0-44E2-A544-CEE8FDCA36C1}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+					</ChildrenList>
+				</RandomSequenceContainer>
+				<RandomSequenceContainer Name="RC_Machete_Corte" ID="{B47A2656-26CC-44A1-84F9-A5F0AB5ABF09}" ShortID="696787345">
+					<PropertyList>
+						<Property Name="3DSpatialization" Type="int16" Value="1"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="Pitch" Type="int32">
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{822ECDDE-84DA-4C7C-883E-1B390EFBC3ED}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="150"/>
+											<Property Name="Min" Type="Real64" Value="-150"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+						<Property Name="RandomAvoidRepeatingCount" Type="int32" Value="3"/>
+						<Property Name="Volume" Type="Real64">
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{D8F9FDDE-5F1D-4257-9584-319595AA9788}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="1.5"/>
+											<Property Name="Min" Type="Real64" Value="-1.5"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Player_Footsteps" ID="{C66699C7-05EE-4177-B38B-7AE21FC7D4C9}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<Sound Name="Machete_Corte_01" ID="{EA84F003-F802-4FAF-B08B-47CADFBC1F1B}" ShortID="470847388">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_01" ID="{7344D0BD-B127-4A56-92A4-19744AFE8DD8}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_01.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="756576723"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_01" ID="{7344D0BD-B127-4A56-92A4-19744AFE8DD8}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_02" ID="{944A5FD9-C7E4-4192-8A1F-0C82578D45B3}" ShortID="101186088">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_02" ID="{5C03E3D1-182C-4CA5-AC7E-7F476E4034AC}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_02.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="1060444191"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_02" ID="{5C03E3D1-182C-4CA5-AC7E-7F476E4034AC}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_03" ID="{36B3899B-89DD-4358-8333-4F9F5DA90756}" ShortID="622095963">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_03" ID="{5FC923C3-923A-4B4E-A8AF-6EE9B717AE8A}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_03.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="729619284"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_03" ID="{5FC923C3-923A-4B4E-A8AF-6EE9B717AE8A}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_04" ID="{82953598-633A-4083-ABC9-2F1CBE16D911}" ShortID="797633371">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_04" ID="{62E3EED7-D5E0-41D4-B14F-19842C7F7127}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_04.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="285782535"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_04" ID="{62E3EED7-D5E0-41D4-B14F-19842C7F7127}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_05" ID="{C64E42A4-2B14-4D3D-B67D-AE86D7D50349}" ShortID="710482690">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_05" ID="{A4E8F853-7B0D-4CB8-9318-D75BA849414E}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_05.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="557242326"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_05" ID="{A4E8F853-7B0D-4CB8-9318-D75BA849414E}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_06" ID="{542E6675-B73B-416E-A99E-03C225FB440D}" ShortID="661695444">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_06" ID="{B065C388-1966-42B1-817C-3FD2D9AEA417}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_06.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="1065641219"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_06" ID="{B065C388-1966-42B1-817C-3FD2D9AEA417}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_07" ID="{0A807D9E-B797-46AE-801B-B0540F246D98}" ShortID="346803994">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_07" ID="{DF851E8B-BB65-434D-8F04-334991B0EA87}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_07.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="532500322"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_07" ID="{DF851E8B-BB65-434D-8F04-334991B0EA87}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_08" ID="{EBA26975-151D-4FA0-B19F-2DF00B5F8FF0}" ShortID="16637699">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_08" ID="{9BD402D4-2836-481C-9F35-1F587C110CF9}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_08.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="743309876"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_08" ID="{9BD402D4-2836-481C-9F35-1F587C110CF9}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_09" ID="{6F78692C-C0A2-4B17-81C4-5C2E06C5C92A}" ShortID="828942861">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_09" ID="{B9C8375C-37EE-4A41-94C8-E285AB9E24F1}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_09.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="189584185"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_09" ID="{B9C8375C-37EE-4A41-94C8-E285AB9E24F1}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Corte_10" ID="{0278C291-264D-4BFF-BD46-1BB49AB1A322}" ShortID="263031273">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Corte_10" ID="{415279B3-B60E-4165-B7DE-A3C7FF39AA9F}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Corte_10.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="310783728"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Corte_10" ID="{415279B3-B60E-4165-B7DE-A3C7FF39AA9F}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+					</ChildrenList>
+				</RandomSequenceContainer>
+				<RandomSequenceContainer Name="RC_Machete_Salpicadura" ID="{50BA42D7-8951-4EF7-BC55-784C22845785}" ShortID="136619227">
+					<PropertyList>
+						<Property Name="3DSpatialization" Type="int16" Value="1"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="Pitch" Type="int32">
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{18E2AF70-1196-430F-A549-EACE28051975}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="150"/>
+											<Property Name="Min" Type="Real64" Value="-150"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+						<Property Name="RandomAvoidRepeatingCount" Type="int32" Value="3"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>-3</Value>
+							</ValueList>
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{1E668177-5DF4-495F-BA7B-44263E1523E3}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="1.5"/>
+											<Property Name="Min" Type="Real64" Value="-1.5"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Player_Footsteps" ID="{C66699C7-05EE-4177-B38B-7AE21FC7D4C9}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<Sound Name="Machete_Salpicadura_01" ID="{65584DD6-4346-4783-9E4B-9E1E753E2373}" ShortID="593047627">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_01" ID="{5EA8E995-2DD9-48AE-832D-5FE539E6A357}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_01.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="995939939"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_01" ID="{5EA8E995-2DD9-48AE-832D-5FE539E6A357}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Salpicadura_02" ID="{BF68A5C6-54C5-4BE6-922B-52602A211B0A}" ShortID="652000458">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_02" ID="{AF9449CE-EBF7-4163-B2CE-31966F786F01}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_02.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="651621610"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_02" ID="{AF9449CE-EBF7-4163-B2CE-31966F786F01}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Salpicadura_03" ID="{7EBBBD72-4279-4BB0-9D7D-AD95B95615F4}" ShortID="309250611">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_03" ID="{5DE1C650-39E4-4C54-9132-0526BB9D80FD}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_03.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="55328918"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_03" ID="{5DE1C650-39E4-4C54-9132-0526BB9D80FD}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Salpicadura_04" ID="{893107CA-A247-430B-9318-4699051685D2}" ShortID="499252319">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_04" ID="{23A43BEA-C827-462C-8849-252A7E6DE6C2}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_04.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="692621048"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_04" ID="{23A43BEA-C827-462C-8849-252A7E6DE6C2}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Salpicadura_05" ID="{4BED844A-B935-410B-B3AD-C6B3CD612D57}" ShortID="117465186">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_05" ID="{B84A3E3B-0097-456E-A01B-DE9625547CBF}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_05.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="668649763"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_05" ID="{B84A3E3B-0097-456E-A01B-DE9625547CBF}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Salpicadura_06" ID="{83F42988-F5E6-4D17-A5E0-D9CCCE8FBC9F}" ShortID="182209652">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_06" ID="{85458C79-C343-4926-B323-50C7688D8B55}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_06.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="862261928"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_06" ID="{85458C79-C343-4926-B323-50C7688D8B55}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Salpicadura_07" ID="{ABF4C86D-3994-4D7A-85D9-1724A41072DF}" ShortID="244344366">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_07" ID="{7129C024-0092-4B5E-B685-235C768224CE}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_07.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="157327514"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_07" ID="{7129C024-0092-4B5E-B685-235C768224CE}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Salpicadura_08" ID="{B0012C2D-E6FF-4D68-8E31-D362AF7425E9}" ShortID="810191896">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Salpicadura_08" ID="{77B93D63-D6CD-456C-B8ED-A50316D7EBA3}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Salpicadura_08.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="126501201"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Salpicadura_08" ID="{77B93D63-D6CD-456C-B8ED-A50316D7EBA3}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+					</ChildrenList>
+				</RandomSequenceContainer>
+				<RandomSequenceContainer Name="RC_Machete_Empujon" ID="{176A124B-AB6B-495D-8D23-FE3B562FE1E5}" ShortID="1067294466">
+					<PropertyList>
+						<Property Name="3DSpatialization" Type="int16" Value="1"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="Pitch" Type="int32">
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{C1DA5F0E-50F5-439C-AD89-B4666F8E40EC}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="150"/>
+											<Property Name="Min" Type="Real64" Value="-150"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+						<Property Name="RandomAvoidRepeatingCount" Type="int32" Value="3"/>
+						<Property Name="Volume" Type="Real64">
+							<ValueList>
+								<Value>-1</Value>
+							</ValueList>
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{7D8AA114-28D0-4BAB-98E5-72DE8CA70308}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="1.5"/>
+											<Property Name="Min" Type="Real64" Value="-1.5"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Player_Footsteps" ID="{C66699C7-05EE-4177-B38B-7AE21FC7D4C9}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<Sound Name="Machete_Empujon_01" ID="{6D32C0D4-C5E3-4145-AEA8-96BA958EAD75}" ShortID="93732434">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Empujon_01" ID="{26B7012F-EAE3-45A1-9C6C-946EFFBD5092}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Empujon_01.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="280671890"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Empujon_01" ID="{26B7012F-EAE3-45A1-9C6C-946EFFBD5092}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Empujon_02" ID="{6ADC1E14-F2D7-425F-8673-A1F976B641C4}" ShortID="366373068">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Empujon_02" ID="{C127CBAB-6EF6-491E-8FEC-9777C4D5B82E}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Empujon_02.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="558562322"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Empujon_02" ID="{C127CBAB-6EF6-491E-8FEC-9777C4D5B82E}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Empujon_03" ID="{961FB40E-F486-4EE4-96C6-734A26C07692}" ShortID="879139387">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Empujon_03" ID="{E7AEFD2E-9470-4E74-8CC7-2B0CAE721C5C}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Empujon_03.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="640710062"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Empujon_03" ID="{E7AEFD2E-9470-4E74-8CC7-2B0CAE721C5C}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Empujon_04" ID="{0C168031-BB38-4606-9704-546D8887CFA0}" ShortID="1070430043">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Empujon_04" ID="{518A0640-8161-4CD2-B76D-E7910249545D}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Empujon_04.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="589866524"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Empujon_04" ID="{518A0640-8161-4CD2-B76D-E7910249545D}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Empujon_05" ID="{8FF02D68-61C9-44C7-9598-BE7760C65DD5}" ShortID="195191183">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Empujon_05" ID="{13BBCCF7-D99D-4423-BD86-84774DA10EED}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Empujon_05.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="42140631"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Empujon_05" ID="{13BBCCF7-D99D-4423-BD86-84774DA10EED}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Machete_Empujon_06" ID="{3ED03F14-AB56-42CA-B8EF-13F407946081}" ShortID="446595833">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Machete_Empujon_06" ID="{4FF66980-5813-4B54-8F95-9AD5CA23A890}">
+									<Language>SFX</Language>
+									<AudioFile>Machete_Empujon_06.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="375273566"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Machete_Empujon_06" ID="{4FF66980-5813-4B54-8F95-9AD5CA23A890}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+					</ChildrenList>
+				</RandomSequenceContainer>
+				<RandomSequenceContainer Name="RC_Gore_Chorro" ID="{ABB9030A-E72C-4369-83DA-CCF54513CAE0}" ShortID="645595192">
+					<PropertyList>
+						<Property Name="3DSpatialization" Type="int16" Value="1"/>
+						<Property Name="OverrideOutput" Type="bool" Value="True"/>
+						<Property Name="OverridePositioning" Type="bool" Value="True"/>
+						<Property Name="Pitch" Type="int32">
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{ECA6D3AE-E559-43B5-B558-2142776179C6}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="150"/>
+											<Property Name="Min" Type="Real64" Value="-150"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+						<Property Name="RandomAvoidRepeatingCount" Type="int32" Value="3"/>
+						<Property Name="Volume" Type="Real64">
+							<ModifierList>
+								<ModifierInfo>
+									<Modifier Name="" ID="{A10FA28D-17A6-4F34-A601-587F38FDC93C}">
+										<PropertyList>
+											<Property Name="Enabled" Type="bool" Value="True"/>
+											<Property Name="Max" Type="Real64" Value="1.5"/>
+											<Property Name="Min" Type="Real64" Value="-1.5"/>
+										</PropertyList>
+									</Modifier>
+								</ModifierInfo>
+							</ModifierList>
+						</Property>
+					</PropertyList>
+					<ReferenceList>
+						<Reference Name="Attenuation">
+							<ObjectRef Name="Att_Player_Footsteps" ID="{C66699C7-05EE-4177-B38B-7AE21FC7D4C9}" WorkUnitID="{48C058A1-1840-4E07-B87C-89CAD9D4C508}"/>
+						</Reference>
+						<Reference Name="Conversion">
+							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+						</Reference>
+						<Reference Name="OutputBus">
+							<ObjectRef Name="SFX" ID="{83737F22-E9AC-4287-B1A8-691C71F2A0EF}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+						</Reference>
+					</ReferenceList>
+					<ChildrenList>
+						<Sound Name="Gore_Chorro_01" ID="{067335C8-06C2-46F3-9052-0E1F3E7ECB1E}" ShortID="466135470">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Gore_Chorro_01" ID="{FFE95821-9137-46A3-9B9D-A025EA082012}">
+									<Language>SFX</Language>
+									<AudioFile>Gore_Chorro_01.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="714412393"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Gore_Chorro_01" ID="{FFE95821-9137-46A3-9B9D-A025EA082012}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Gore_Chorro_02" ID="{1E43C640-513B-408F-BDE0-59134B39B140}" ShortID="904251026">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Gore_Chorro_02" ID="{061A94F1-17D1-47E7-AB93-ED16BA0C8F74}">
+									<Language>SFX</Language>
+									<AudioFile>Gore_Chorro_02.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="556998766"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Gore_Chorro_02" ID="{061A94F1-17D1-47E7-AB93-ED16BA0C8F74}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Gore_Chorro_03" ID="{DD1C0844-3A9E-4AD8-B0E8-9C495B0DD2D4}" ShortID="244309362">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Gore_Chorro_03" ID="{D3966C6E-5B78-473C-9C9D-EF52B6366604}">
+									<Language>SFX</Language>
+									<AudioFile>Gore_Chorro_03.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="258902513"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Gore_Chorro_03" ID="{D3966C6E-5B78-473C-9C9D-EF52B6366604}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Gore_Chorro_04" ID="{C388498D-2BF6-40CD-AF84-ACF865437F23}" ShortID="120975179">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Gore_Chorro_04" ID="{1DCAF893-54D3-4B74-BB02-7D3D4BBE8B21}">
+									<Language>SFX</Language>
+									<AudioFile>Gore_Chorro_04.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="254345715"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Gore_Chorro_04" ID="{1DCAF893-54D3-4B74-BB02-7D3D4BBE8B21}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Gore_Chorro_05" ID="{1F8790B3-043F-4436-89B7-1567D7A1DE4D}" ShortID="67016778">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Gore_Chorro_05" ID="{4CE8C824-C908-42C7-A5BF-0437095D21BD}">
+									<Language>SFX</Language>
+									<AudioFile>Gore_Chorro_05.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="366919444"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Gore_Chorro_05" ID="{4CE8C824-C908-42C7-A5BF-0437095D21BD}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Sound Name="Gore_Chorro_06" ID="{1F20F8C4-CD22-4239-9726-64B54EAC53AE}" ShortID="28532163">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{893001A1-433B-4DA6-8EB3-C78FC39D57DA}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="Gore_Chorro_06" ID="{3F622371-6FFB-466A-8CD9-D2238CFE015E}">
+									<Language>SFX</Language>
+									<AudioFile>Gore_Chorro_06.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="772340340"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="Gore_Chorro_06" ID="{3F622371-6FFB-466A-8CD9-D2238CFE015E}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+					</ChildrenList>
+				</RandomSequenceContainer>
 			</ChildrenList>
 		</WorkUnit>
 	</Containers>
