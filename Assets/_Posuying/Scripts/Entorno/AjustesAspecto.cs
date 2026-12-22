@@ -29,4 +29,18 @@ public class AjustesAspecto : ScriptableObject
     [Range(0f, 1f)] public float grano = 0.22f;
     [Tooltip("Aclara u oscurece la imagen, en pasos de camara. Para igualar con el aspecto anterior")]
     [Range(-1f, 1f)] public float exposicion = 0f;
+
+    [Header("Enemigos, jugadores, armas y objetos")]
+    [Tooltip("Filo de luz de luna que los separa del fondo. 0 = sin borde")]
+    [Range(0f, 2f)] public float borde = 0.35f;
+    public Color colorBorde = new Color(0.62f, 0.76f, 1f);
+    [Tooltip("Mas alto, mas fino")]
+    [Range(1f, 8f)] public float finuraBorde = 3.5f;
+    [Tooltip("Metros a los que ya no se ve: que no delate a los que estan lejos a oscuras")]
+    public float alcanceBorde = 22f;
+
+    [System.Serializable]
+    public struct Sustituto { public Material original, sustituto; }
+    [Tooltip("Materiales que desentonan y por cual se cambian al aparecer el enemigo")]
+    public Sustituto[] sustitutos = new Sustituto[0];
 }

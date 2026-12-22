@@ -14,6 +14,7 @@ using UnityEngine.SceneManagement;
 //   - CIELO ABIERTO: para no mojar los interiores hace falta saber que hay techado.
 //     Al empezar se tiran rayos desde arriba y se guarda en una textura la altura
 //     de lo primero que tocan. Lo que queda por debajo esta a cubierto.
+//   - PERSONAJES: borde de luz y colores apagados (AspectoPersonajes.cs).
 //   - IMAGEN: sombras azuladas, luces calidas y grano, con un Volume propio.
 //
 // Se crea solo. Para quitarlo: menu Posuying > Aspecto > Desactivar.
@@ -28,6 +29,7 @@ public class AspectoVisual : MonoBehaviour
     private const float Techo = 200f, Fondo = -200f;
 
     private AjustesAspecto _ajustes;
+    private AspectoPersonajes _personajes;
     private Texture2D _ruido, _lluvia;
     private Object _hechoPara;      // el mapa del que es la textura de alturas
     private bool _midiendo;
@@ -44,7 +46,10 @@ public class AspectoVisual : MonoBehaviour
         if (ajustes == null) return;
         var go = new GameObject("Aspecto visual");
         DontDestroyOnLoad(go);
-        go.AddComponent<AspectoVisual>()._ajustes = ajustes;
+        var visual = go.AddComponent<AspectoVisual>();
+        visual._ajustes = ajustes;
+        visual._personajes = go.AddComponent<AspectoPersonajes>();
+        visual._personajes.ajustes = ajustes;
     }
 
     void OnDestroy()
@@ -64,6 +69,8 @@ public class AspectoVisual : MonoBehaviour
         Shader.SetGlobalVector(IdA, superficies
             ? new Vector4(_ajustes.humedad, 1f - _ajustes.charcos, _ajustes.suciedad, _ajustes.chorretones) : Vector4.zero);
         Shader.SetGlobalVector(IdB, new Vector4(Plataforma.Tactil ? 0f : 1f, 0f, 0f, 0f));
+        _personajes.colores = toca;
+        _personajes.borde = superficies && !Bruma.EnPlato;
         Imagen(toca && !Bruma.EnPlato);     // el plato de la sala tiene su propia luz
     }
 
