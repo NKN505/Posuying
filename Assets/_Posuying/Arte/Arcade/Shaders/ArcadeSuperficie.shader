@@ -13,6 +13,7 @@ Shader "Posuying/Arcade Superficie"
         _Metal ("Metalico", Range(0,1)) = 0
         _Realce ("Claridad (es un juego de noche)", Range(0.5,4)) = 1.6
         _Manchas ("Manchas grandes", Range(0,1)) = 0.35
+        [Toggle] _Local ("Pegada al objeto (lo que se mueve)", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Caras ocultas", Float) = 2
     }
     SubShader
@@ -27,7 +28,7 @@ Shader "Posuying/Arcade Superficie"
             float4 _BaseMap_ST;
             half4 _BaseColor;
             float _Escala;
-            half _Relieve, _Brillo, _Metal, _Manchas, _Cull, _Realce;
+            half _Relieve, _Brillo, _Metal, _Manchas, _Cull, _Realce, _Local;
         CBUFFER_END
         ENDHLSL
 
@@ -52,11 +53,26 @@ Shader "Posuying/Arcade Superficie"
             half4 Frag(Variantes i) : SV_Target
             {
                 half3 color, normal;
-                float3 p = i.posicionWS * _Escala;
+                float3 lugar = i.posicionWS;
+                half3 nGeo = normalize(i.normalWS);
+                UNITY_BRANCH if (_Local > 0.5)
+                {
+                    float3x3 m = (float3x3)UNITY_MATRIX_M;
+                    float3 tam = float3(length(m._m00_m10_m20), length(m._m01_m11_m21), length(m._m02_m12_m22));
+                    lugar = TransformWorldToObject(i.posicionWS) * tam;
+                    nGeo = normalize(mul(nGeo, m) / tam);
+                }
+                float3 p = lugar * _Escala;
                 Triplanar(TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap), TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap),
-                          p, normalize(i.normalWS), _Relieve, color, normal);
+                          p, nGeo, _Relieve, color, normal);
+                UNITY_BRANCH if (_Local > 0.5)
+                {
+                    float3x3 m = (float3x3)UNITY_MATRIX_M;
+                    float3 tam = float3(length(m._m00_m10_m20), length(m._m01_m11_m21), length(m._m02_m12_m22));
+                    normal = normalize(mul(m, normal / tam));
+                }
                 // La misma textura muy ampliada rompe la repeticion y hace de suciedad
-                float2 g = (i.posicionWS.xz + i.posicionWS.y) * _Escala * 0.13;
+                float2 g = (lugar.xz + lugar.y) * _Escala * 0.13;
                 half mancha = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, g).rgb, half3(0.33, 0.34, 0.33));
                 color *= lerp(1, 0.55 + mancha * 0.9, _Manchas) * _BaseColor.rgb;
                 color = min(color * _Realce, 0.8);
