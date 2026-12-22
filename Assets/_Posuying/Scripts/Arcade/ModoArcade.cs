@@ -47,11 +47,21 @@ public class ModoArcade : NetworkBehaviour
     [Tooltip("0 = al azar. Otro numero: siempre ese mapa (para pruebas)")]
     public int semillaFija = 0;
 
+    [Header("Objetos por el mapa, para un jugador")]
+    public int balas = 6;
+    public int cartuchos = 3;
+    public int botiquines = 2;
+    [Tooltip("Cuanto suben por cada jugador de mas")]
+    public float botinPorJugador = 0.4f;
+    [Tooltip("Enemigos que vigilan el alijo")]
+    public int vigilantes = 5;
+
     private readonly NetworkVariable<bool> netActivo = new NetworkVariable<bool>();
     private readonly NetworkVariable<int> netSemilla = new NetworkVariable<int>();
     private readonly NetworkVariable<int> netNivel = new NetworkVariable<int>(1);
     private readonly NetworkVariable<int> netFase = new NetworkVariable<int>();
     private readonly NetworkVariable<int> netCogidas = new NetworkVariable<int>();     // un bit por llave
+    private readonly NetworkVariable<bool> netBotin = new NetworkVariable<bool>();    // los objetos de este nivel ya estan puestos
     private readonly NetworkVariable<double> netSeAbre = new NetworkVariable<double>();
 
     public int Nivel => netNivel.Value;
@@ -76,7 +86,7 @@ public class ModoArcade : NetworkBehaviour
     private Light _luzSalida;
 
     // Lo ultimo que ha visto esta maquina, por si le toca ser el nuevo anfitrion
-    private struct Recuerdo { public bool activo; public int semilla, nivel, fase, cogidas; public float faltan; }
+    private struct Recuerdo { public bool activo, botin; public int semilla, nivel, fase, cogidas; public float faltan; }
     private static Recuerdo _recuerdo;
 
     void Awake() => Instance = this;
@@ -96,6 +106,7 @@ public class ModoArcade : NetworkBehaviour
                 netNivel.Value = Mathf.Max(1, r.nivel);
                 netFase.Value = r.fase;
                 netCogidas.Value = r.cogidas;
+                netBotin.Value = r.botin;
                 netSeAbre.Value = NetworkManager.ServerTime.Time + r.faltan;
             }
             else
@@ -104,6 +115,7 @@ public class ModoArcade : NetworkBehaviour
                 netNivel.Value = 1;
                 netFase.Value = 0;
                 netCogidas.Value = 0;
+                netBotin.Value = false;
                 netSemilla.Value = SemillaNueva();
             }
         }
@@ -132,7 +144,7 @@ public class ModoArcade : NetworkBehaviour
         if (!Activo) return;
         _recuerdo = new Recuerdo
         {
-            activo = true, semilla = netSemilla.Value, nivel = netNivel.Value, fase = netFase.Value,
+            activo = true, botin = netBotin.Value, semilla = netSemilla.Value, nivel = netNivel.Value, fase = netFase.Value,
             cogidas = netCogidas.Value, faltan = SegundosParaAbrir
         };
 
@@ -207,6 +219,7 @@ public class ModoArcade : NetworkBehaviour
         yo.TeleportarA(sp.position + hueco, sp.eulerAngles.y);
         _colocado = true;
         Fundido.DesdeNegro(0.8f);
+        if (Nivel == 1) Notifications.Show("Busca la luz azul: hay un alijo vigilado");
         Notifications.Show("Nivel " + Nivel + " de " + Niveles + ": encuentra " + LlavesTotales + " llaves");
     }
 
@@ -235,6 +248,8 @@ public class ModoArcade : NetworkBehaviour
             }
         }
         if (!_todosListos || !MapaListo || !SalaEspera.EnJuego) return;
+        if (MatchManager.Instance != null && MatchManager.Instance.MatchOver) return;
+        if (!netBotin.Value) PonerBotin();
 
         if (FaseActual == Fase.Resistir)
         {
@@ -266,11 +281,60 @@ public class ModoArcade : NetworkBehaviour
 
         if (netNivel.Value >= Niveles)
         {
-            if (FinDelJuego.Instance != null) FinDelJuego.Instance.CompletarJuego();
-            enabled = false;
+            Ganar();
             return;
         }
         PasarA(netNivel.Value + 1);
+    }
+
+    /// <summary>Se acaba aqui, con los resultados en la misma partida: desde ahi se puede jugar otra vez.</summary>
+    public void Ganar()
+    {
+        if (!IsServer || !Activo || MatchManager.Instance == null || MatchManager.Instance.MatchOver) return;
+        MatchManager.Instance.DeclararVictoria("Habéis superado los " + Niveles + " niveles");
+        LimpiarMapa();
+    }
+
+    // Municion y botiquines repartidos, y el alijo con sus vigilantes
+    private void PonerBotin()
+    {
+        netBotin.Value = true;
+        var catalogo = CatalogoObjetosSoltados.Instance;
+        if (catalogo == null) return;
+
+        int jugadores = 0;
+        foreach (var p in NetworkPlayer.AllPlayers) if (p != null && p.GetComponent<NetworkPlayer>() != null) jugadores++;
+        float mas = 1f + botinPorJugador * Mathf.Max(0, jugadores - 1);
+        var plano = _mapa.Plano;
+        PonerObjetos(catalogo, catalogo.municion, plano.balas, Mathf.RoundToInt(balas * mas));
+        PonerObjetos(catalogo, catalogo.cartuchos, plano.cartuchos, Mathf.RoundToInt(cartuchos * mas));
+        PonerObjetos(catalogo, catalogo.botiquin, plano.botiquines, Mathf.RoundToInt(botiquines * mas));
+        if (plano.alijo == null) return;
+
+        Vector3 centro = plano.alijo.Value;
+        var premio = new[] { catalogo.municion, catalogo.cartuchos, catalogo.municion, catalogo.botiquin };
+        for (int k = 0; k < premio.Length; k++)
+            PonerObjeto(catalogo, premio[k], centro + Quaternion.Euler(0f, k * 90f + 45f, 0f) * Vector3.forward * 1f);
+
+        var horda = FindFirstObjectByType<HordeDirector>();
+        if (horda == null || !horda.active) return;
+        int n = Mathf.RoundToInt(vigilantes * mas);
+        for (int k = 0; k < n; k++)
+        {
+            Vector3 p = _mapa.AEscena(centro) + Quaternion.Euler(0f, k * 360f / n, 0f) * Vector3.forward * Random.Range(2.2f, 3.8f);
+            if (UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) horda.PonerVigilante(hit.position);
+        }
+    }
+
+    private void PonerObjetos(CatalogoObjetosSoltados catalogo, ObjetoSoltado prefab, List<Vector3> sitios, int cuantos)
+    {
+        for (int k = 0; k < sitios.Count && k < cuantos; k++) PonerObjeto(catalogo, prefab, sitios[k]);
+    }
+
+    private void PonerObjeto(CatalogoObjetosSoltados catalogo, ObjetoSoltado prefab, Vector3 sitio)
+    {
+        var o = catalogo.Soltar(prefab, _mapa.AEscena(sitio));
+        if (o != null) o.segundosDeVida = 0f;   // estos esperan a que alguien los encuentre
     }
 
     private void PasarA(int nivel)
@@ -279,6 +343,7 @@ public class ModoArcade : NetworkBehaviour
         _todosListos = false;
         netFase.Value = 0;
         netCogidas.Value = 0;
+        netBotin.Value = false;
         netSemilla.Value = SemillaNueva();
         netNivel.Value = nivel;
 
@@ -303,6 +368,8 @@ public class ModoArcade : NetworkBehaviour
             if (o != null && o.NetworkObject != null && o.NetworkObject.IsSpawned) o.NetworkObject.Despawn(true);
         var especiales = FindFirstObjectByType<DirectorEspeciales>();
         if (especiales != null) especiales.Reiniciar();
+        var horda = FindFirstObjectByType<HordeDirector>();
+        if (horda != null) horda.OlvidarVigilantes();
         if (NpcDirector.Instance != null) NpcDirector.Instance.RemoveAll();
     }
 
@@ -395,6 +462,21 @@ public class ModoArcade : NetworkBehaviour
             luz.intensity = 5f;
             luz.range = 9f;
             _llavesVista.Add(go);
+        }
+
+        if (_mapa.Plano.alijo != null)
+        {
+            var go = new GameObject("Alijo");
+            go.transform.SetParent(_mapa.transform, false);
+            go.transform.position = _mapa.AEscena(_mapa.Plano.alijo.Value);
+            if (paleta.alijo != null) Instantiate(paleta.alijo, go.transform).name = "Modelo";
+            var luz = new GameObject("Luz").AddComponent<Light>();
+            luz.transform.SetParent(go.transform, false);
+            luz.transform.localPosition = Vector3.up * 1.8f;
+            luz.type = LightType.Point;
+            luz.color = new Color(0.35f, 0.65f, 1f);
+            luz.intensity = 7f;
+            luz.range = 11f;
         }
 
         _luzSalida = new GameObject("LuzSalida").AddComponent<Light>();

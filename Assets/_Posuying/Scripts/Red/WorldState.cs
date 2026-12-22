@@ -13,7 +13,7 @@ using UnityEngine;
 //   suelo:      lo que hay tirado (mochilas, botiquines, municion) y su contenido
 public class WorldState
 {
-    public const int Version = 4;
+    public const int Version = 5;
 
     // Lo que no pertenece a nadie en concreto: vidas, avance y mision
     public class MatchState
@@ -61,6 +61,7 @@ public class WorldState
         public float municion, cartuchos;    // balas y cartuchos dentro de una mochila
         public int visible = -1;
         public string nombre = "";
+        public bool fijo;                // no desaparece con el tiempo
         public List<Vector2Int> objetos = new List<Vector2Int>();
     }
 
@@ -126,6 +127,7 @@ public class WorldState
                 w.Write(s.cartuchos);
                 w.Write(s.visible);
                 w.Write(s.nombre ?? "");
+                w.Write(s.fijo);
                 w.Write(s.objetos.Count);
                 foreach (var o in s.objetos) { w.Write(o.x); w.Write(o.y); }
             }
@@ -213,7 +215,8 @@ public class WorldState
                         municion = r.ReadSingle(),
                         cartuchos = r.ReadSingle(),
                         visible = r.ReadInt32(),
-                        nombre = r.ReadString()
+                        nombre = r.ReadString(),
+                        fijo = r.ReadBoolean()
                     };
                     int n = r.ReadInt32();
                     for (int k = 0; k < n; k++) s.objetos.Add(new Vector2Int(r.ReadInt32(), r.ReadInt32()));

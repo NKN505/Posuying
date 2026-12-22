@@ -96,6 +96,7 @@ public class DirectorEspeciales : MonoBehaviour
         var red = NetworkManager.Singleton;
         if (red == null || !red.IsServer) return;
         if (!SalaEspera.EnJuego || ModoArcade.Preparando || NetworkPlayer.AllPlayers.Count == 0) return;
+        if (MatchManager.Victoria) return;
 
         int tercio = TercioActual();
         if (tercio != _tercioAnterior)

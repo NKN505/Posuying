@@ -13,5 +13,6 @@ public static class UIState
 
     // True si alguna ventana esta abierta: el jugador no debe moverse
     // y el raton debe estar libre.
-    public static bool BlocksGameplay => NetMenuOpen || InventoryOpen || ChatOpen || SalaAbierta || ModoArcade.SinMapa;
+    public static bool BlocksGameplay => NetMenuOpen || InventoryOpen || ChatOpen || SalaAbierta ||
+                                         ModoArcade.SinMapa || MatchManager.Victoria;
 }

@@ -111,11 +111,18 @@ public class Pertenencias : NetworkBehaviour
         }
     }
 
+    private const float reservaAlEmpezar = 45f;   // la misma que trae la pistola
+
     [ClientRpc]
     private void RestablecerMunicionClientRpc()
     {
         if (!IsOwner) return;
-        foreach (var arma in GetComponentsInChildren<Weapon>(true)) Llenar(arma);
+        foreach (var arma in GetComponentsInChildren<Weapon>(true))
+        {
+            Llenar(arma);
+            // Partida nueva, no una reaparicion: la pistola con toda su reserva
+            if (arma.SeConserva) Recargar(arma, arma.GetCapacity(), reservaAlEmpezar);
+        }
         var inventario = GetComponent<Inventory>();
         if (inventario != null) inventario.SelectSlot(0);
     }

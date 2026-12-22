@@ -630,6 +630,7 @@ public class PlayerController : Character, IPassiveRegenerator
         controller.enabled = false;
         transform.position = posicion;
         transform.rotation = Quaternion.Euler(0f, rumboY, 0f);
+        pitch = 0f;           // mirando al frente, no a donde miraba antes
         controller.enabled = true;
 
         ResetVelocity();      // no arrastrar la velocidad de antes

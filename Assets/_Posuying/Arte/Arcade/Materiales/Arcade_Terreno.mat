@@ -39,6 +39,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 35a0252d85087844b887734ace0ff64f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Mascara:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Roca:
         m_Texture: {fileID: 2800000, guid: a504856eb25221a46ac9ad39c09f5b47, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -57,10 +61,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _ConMascara: 0
     - _Cull: 2
     - _Escala: 0.3
     - _Realce: 2.4
     m_Colors:
+    - _MascaraZona: {r: 0, g: 0, b: 1, a: 1}
     - _TinteAsfalto: {r: 1, g: 1, b: 1, a: 1}
     - _TinteHierba: {r: 0.78431374, g: 0.8156863, b: 0.6901961, a: 1}
     - _TinteRoca: {r: 1, g: 1, b: 1, a: 1}

@@ -38,6 +38,11 @@ public class PlanoArcade
     public readonly List<Solar> solares = new List<Solar>();
     public Solar inicio, salida;
     public readonly List<Vector3> llaves = new List<Vector3>();
+
+    /// <summary>Sitios para objetos, por orden: el servidor usa los primeros que toquen segun cuantos sean.</summary>
+    public readonly List<Vector3> balas = new List<Vector3>(), cartuchos = new List<Vector3>(), botiquines = new List<Vector3>();
+    /// <summary>El alijo vigilado (mas botin), o null si no ha cabido.</summary>
+    public Vector3? alijo;
     public readonly bool[] asfaltoX = new bool[N + 1], asfaltoZ = new bool[N + 1];
     public readonly bool[,] perdidoX = new bool[N + 1, N], perdidoZ = new bool[N, N + 1];
 
@@ -70,6 +75,7 @@ public class PlanoArcade
                 perdidoX[i, j] = _azar.Valor() < 0.4f;
                 perdidoZ[j, i] = _azar.Valor() < 0.4f;
             }
+        Botin();
     }
 
     // ---------- Construccion ----------
@@ -229,6 +235,93 @@ public class PlanoArcade
             elegidos.Add(mejor);
             llaves.Add(mejor.AMapa(mejor.bloque.libres[_azar.Entero(0, mejor.bloque.libres.Length)]));
         }
+    }
+
+    // Explorar compensa: los objetos salen junto a los edificios, repartidos y mejor
+    // cuanto mas lejos del camino recto entre el inicio y la salida.
+    private void Botin()
+    {
+        var hay = new Dictionary<Solar, int>();
+        var puestos = new List<Vector3>(llaves);
+
+        Solar mejor = null;
+        float nota = -1f;
+        foreach (var s in solares)
+        {
+            if (!TieneSitio(s)) continue;
+            bool conLlave = false;
+            foreach (var l in llaves) conLlave |= s.zona.Contains(new Vector2(l.x, l.z));
+            if (conLlave) continue;
+            float n = Desvio(s) * (0.6f + 0.8f * _azar.Valor());
+            if (n > nota) { nota = n; mejor = s; }
+        }
+        if (mejor != null)
+        {
+            alijo = Rincon(mejor, puestos);
+            if (alijo != null) { puestos.Add(alijo.Value); hay[mejor] = 2; }
+        }
+
+        Repartir(botiquines, 4, puestos, hay);
+        Repartir(cartuchos, 6, puestos, hay);
+        Repartir(balas, 12, puestos, hay);
+    }
+
+    private bool TieneSitio(Solar s) => s != inicio && s != salida && s.bloque != null && s.bloque.libres.Length > 0;
+
+    // De 0 (en la recta del inicio a la salida) a 1 (en una esquina de las otras)
+    private float Desvio(Solar s)
+    {
+        Vector2 a = inicio.zona.center, d = (salida.zona.center - a).normalized, v = s.zona.center - a;
+        return Mathf.Clamp01(Mathf.Abs(v.x * d.y - v.y * d.x) / (Lado * 0.6f));
+    }
+
+    private void Repartir(List<Vector3> lista, int cuantos, List<Vector3> puestos, Dictionary<Solar, int> hay)
+    {
+        for (int k = 0; k < cuantos; k++)
+        {
+            Solar mejor = null;
+            float nota = -1f;
+            foreach (var s in solares)
+            {
+                if (!TieneSitio(s)) continue;
+                float cerca = Lado;
+                foreach (var p in lista) cerca = Mathf.Min(cerca, Vector2.Distance(s.zona.center, new Vector2(p.x, p.z)));
+                hay.TryGetValue(s, out int ya);
+                float n = (cerca + 20f) * (0.5f + 0.5f * Desvio(s)) * (0.6f + 0.8f * _azar.Valor()) / (1f + ya);
+                if (n > nota) { nota = n; mejor = s; }
+            }
+            if (mejor == null) return;
+            var sitio = Rincon(mejor, puestos);
+            hay.TryGetValue(mejor, out int antes);
+            hay[mejor] = antes + 1;
+            if (sitio == null) continue;
+            lista.Add(sitio.Value);
+            puestos.Add(sitio.Value);
+        }
+    }
+
+    // De los sitios despejados de la parcela, uno de los que estan mas pegados a lo construido
+    private Vector3? Rincon(Solar s, List<Vector3> puestos)
+    {
+        var l = new List<KeyValuePair<float, Vector3>>();
+        foreach (var libre in s.bloque.libres)
+        {
+            Vector3 p = s.AMapa(libre);
+            bool pegado = false;
+            foreach (var o in puestos) pegado |= (o - p).sqrMagnitude < 9f;
+            if (pegado) continue;
+            float d = 99f;
+            foreach (var c in s.bloque.obstaculos)
+            {
+                float dx = Mathf.Max(0f, Mathf.Abs(libre.x - c.centro.x) - c.tamano.x * 0.5f);
+                float dz = Mathf.Max(0f, Mathf.Abs(libre.z - c.centro.z) - c.tamano.z * 0.5f);
+                d = Mathf.Min(d, dx * dx + dz * dz);
+            }
+            l.Add(new KeyValuePair<float, Vector3>(d, p));
+        }
+        if (l.Count == 0) return null;
+        l.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Value.x != b.Value.x ? a.Value.x.CompareTo(b.Value.x) : a.Value.z.CompareTo(b.Value.z));
+        return l[_azar.Entero(0, Mathf.Min(4, l.Count))].Value;
     }
 
     // ---------- Consultas ----------
