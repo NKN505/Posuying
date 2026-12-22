@@ -117,11 +117,27 @@ public class PlayerCombat : MonoBehaviour
         {
             _corteEn = ManoMachete.MomentoDelEmpujon;
             ManoMachete.Empujon(_cam);
+            AvisarGesto();
             return;
         }
         _tajo = DireccionTajo();
         _corteEn = ManoMachete.MomentoDelCorte;
         ManoMachete.Tajo(_cam, _tajo);
+        if (Vista != null) Vista.OnMelee(_tajo, -0.35f);
+        AvisarGesto();
+    }
+
+    private PlayerCameraMotion _vista;
+    private PlayerCameraMotion Vista
+    {
+        get { if (_vista == null && _cam != null) _vista = _cam.GetComponent<PlayerCameraMotion>(); return _vista; }
+    }
+
+    // Para que los demas vean el movimiento en su copia de este jugador
+    private void AvisarGesto()
+    {
+        var red = GetComponent<NetworkPlayer>();
+        if (red != null) red.AvisarGesto(_empujando ? Vector3.right : _tajo, _empujando);
     }
 
     private float _corteEn;         // segundos que faltan para que corte; 0 = no hay golpe
@@ -188,14 +204,16 @@ public class PlayerCombat : MonoBehaviour
             e.RequestEmpujon(dir, fuerzaEmpujon * fuerza, aturdimiento * fuerza);
             e.RequestDamage(danoEmpujon, punto, dir);
         }
-        SonarGolpe(alguno);
+        SonarGolpe(alguno, true);
+        if (Vista != null) Vista.OnShove(alguno);
+        if (alguno) ManoMachete.Clavar(_cam, false);
     }
 
-    private void SonarGolpe(bool acierta)
+    private void SonarGolpe(bool acierta, bool empujon)
     {
-        SonidoGolpe.Sonar(_cam.transform.position, acierta, true);
+        SonidoGolpe.Sonar(_cam.transform.position, acierta, true, empujon);
         var red = GetComponent<NetworkPlayer>();
-        if (red != null) red.AvisarGolpe(acierta);
+        if (red != null) red.AvisarGolpe(acierta, empujon);
     }
 
     // El enemigo al que da el tajo: el que toque la linea de la vista, y si no, el que
@@ -245,8 +263,11 @@ public class PlayerCombat : MonoBehaviour
         Vector3 origen = _cam.transform.position, hacia = _cam.transform.forward, punto;
         EnemyBehaviour objetivo = BuscarObjetivo(origen, hacia, out punto);
         // Suena siempre el silbido; el golpe seco, solo si da. Y lo oyen los demas.
-        SonarGolpe(objetivo != null);
+        SonarGolpe(objetivo != null, false);
+        if (Vista != null) Vista.OnMelee(_tajo, 1f);
         if (objetivo == null) return;
+        if (Vista != null) Vista.OnMeleeHit(_tajo);
+        ManoMachete.Clavar(_cam, true);
 
         float dano = meleeDamage * (_conFuerza ? 1f : 0.5f);
 

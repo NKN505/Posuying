@@ -30,6 +30,9 @@ public class NetworkPlayer : NetworkBehaviour
         if (GetComponent<AkGameObj>() == null)
             gameObject.AddComponent<AkGameObj>();
 
+        // El arma en la mano del cuerpo entero: la que ven los demas
+        if (GetComponent<ArmasVista>() == null) gameObject.AddComponent<ArmasVista>();
+
         if (IsOwner)
         {
             // Este es MI personaje
@@ -123,27 +126,45 @@ public class NetworkPlayer : NetworkBehaviour
 
         var armas = GetComponentsInChildren<ArmaDeFuego>(true);
         if (cual < armas.Length) armas[cual].PlayRemoteShot(gameObject);
+        var vista = GetComponent<ArmasVista>();
+        if (vista != null) vista.Fogonazo();
         SondaPruebas.DisparosOidos++;
     }
 
     // ---------- Sonido del golpe cuerpo a cuerpo ----------
 
-    public void AvisarGolpe(bool acierta)
+    public void AvisarGolpe(bool acierta, bool empujon)
     {
-        if (IsSpawned && IsOwner) GolpeServerRpc(acierta);
+        if (IsSpawned && IsOwner) GolpeServerRpc(acierta, empujon);
+    }
+
+    // El movimiento sale al pulsar; el sonido, cuando llega el golpe
+
+    public void AvisarGesto(Vector3 tajo, bool empujon)
+    {
+        if (IsSpawned && IsOwner) GestoServerRpc(tajo, empujon);
     }
 
     [ServerRpc(Delivery = RpcDelivery.Unreliable)]
-    private void GolpeServerRpc(bool acierta)
+    private void GestoServerRpc(Vector3 tajo, bool empujon) { GestoClientRpc(tajo, empujon); }
+
+    [ClientRpc(Delivery = RpcDelivery.Unreliable)]
+    private void GestoClientRpc(Vector3 tajo, bool empujon)
     {
-        GolpeClientRpc(acierta);
+        if (!IsOwner) ManoMachete.EnElCuerpo(transform, tajo, empujon);
+    }
+
+    [ServerRpc(Delivery = RpcDelivery.Unreliable)]
+    private void GolpeServerRpc(bool acierta, bool empujon)
+    {
+        GolpeClientRpc(acierta, empujon);
     }
 
     [ClientRpc(Delivery = RpcDelivery.Unreliable)]
-    private void GolpeClientRpc(bool acierta)
+    private void GolpeClientRpc(bool acierta, bool empujon)
     {
         if (IsOwner) return;   // el mio ya ha sonado al darlo
-        SonidoGolpe.Sonar(transform.position + Vector3.up * 1.4f, acierta, false);
+        SonidoGolpe.Sonar(transform.position + Vector3.up * 1.4f, acierta, false, empujon);
     }
 
     public override void OnNetworkDespawn()

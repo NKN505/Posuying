@@ -58,6 +58,9 @@ public class HoppingEnemy : EnemyBehaviour
         FaceMovement();
     }
 
+    // Su capsula ya choca con la del jugador
+    protected override void MantenerDistancia() { }
+
     // Este se mueve a mano, y puede que el empujon lo pille en el aire
     protected override void MoverEmpujado(Vector3 paso)
     {

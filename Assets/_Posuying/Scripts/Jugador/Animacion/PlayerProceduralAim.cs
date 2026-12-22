@@ -99,6 +99,9 @@ public class PlayerProceduralAim : NetworkBehaviour
         get { return !IsSpawned || IsOwner; }
     }
 
+    /// <summary>Hacia donde mira en vertical (grados, positivo hacia abajo). Vale en todas las maquinas.</summary>
+    public float Pitch { get { return MandoYo ? LeerPitchDeLaCamara() : _pitchRed.Value; } }
+
     private void Awake()
     {
         if (animator == null) animator = GetComponent<Animator>();

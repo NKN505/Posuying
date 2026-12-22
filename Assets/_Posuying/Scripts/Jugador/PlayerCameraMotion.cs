@@ -298,6 +298,26 @@ public sealed class PlayerCameraMotion : MonoBehaviour
         _fovKick += shotFov * strength;
     }
 
+    /// <summary>Un tajo: la vista acompana a la hoja. 'tajo' en el espacio de la camara.</summary>
+    /// <param name="strength">1 = el tajo; negativo y pequeno = coger impulso antes.</param>
+    public void OnMelee(Vector3 tajo, float strength)
+    {
+        Kick(new Vector3(tajo.x, tajo.y, 0f) * 0.012f * strength,
+             new Vector3(-tajo.y * 1.6f, tajo.x * 1.6f, -tajo.x * 1.8f) * strength);
+    }
+
+    /// <summary>La hoja se clava: la vista se frena contra el golpe.</summary>
+    public void OnMeleeHit(Vector3 tajo)
+    {
+        Kick(new Vector3(-tajo.x * 0.01f, 0f, 0.02f),
+             new Vector3(1.6f, -tajo.x * 1.4f, tajo.x * 1.6f));
+    }
+
+    public void OnShove(bool hit)
+    {
+        Kick(new Vector3(0f, -0.005f, 0.04f), new Vector3(hit ? 2.2f : 1f, 0f, RandomSign() * (hit ? 0.8f : 0.3f)));
+    }
+
     public void OnWeaponSwap()
     {
         float s = RandomSign();

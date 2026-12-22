@@ -173,6 +173,43 @@ public abstract class EnemyBehaviour : Character
             case State.Patrolling: Patrol(); break;
             case State.Chasing:   Chase();   break;
         }
+        MantenerDistancia();
+    }
+
+    // ---------- No meterse dentro del jugador ----------
+    // El NavMeshAgent no sabe que el jugador ocupa sitio y se le metia dentro. Se para
+    // al tocarlo, que sigue siendo distancia de golpe, y lo encara. Si ya esta dentro
+    // sale despacio: andando no se puede apartar a la horda, para eso esta el empujon.
+    private const float VelocidadDeSalida = 2f;
+
+    protected virtual void MantenerDistancia()
+    {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh || controller == null) return;
+
+        foreach (var jugador in NetworkPlayer.AllPlayers)
+        {
+            if (jugador == null) continue;
+            Vector3 fuera = transform.position - jugador.transform.position;
+            if (Mathf.Abs(fuera.y) > 2.2f) continue;
+            fuera.y = 0f;
+            float d = fuera.magnitude, minima = controller.radius + RadioJugador(jugador) + 0.05f;
+            if (d > minima + 0.1f) continue;
+
+            fuera = d > 0.01f ? fuera / d : -transform.forward;
+            float haciaDentro = Vector3.Dot(agent.velocity, fuera);
+            if (haciaDentro < 0f) agent.velocity -= fuera * haciaDentro;
+            if (d < minima) agent.Move(fuera * Mathf.Min(minima - d, VelocidadDeSalida * Time.deltaTime));
+
+            if (jugador.transform == player && state == State.Chasing)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(-fuera),
+                                                              agent.angularSpeed * Time.deltaTime);
+        }
+    }
+
+    private static float RadioJugador(PlayerController jugador)
+    {
+        var cuerpo = jugador.GetComponent<CharacterController>();
+        return cuerpo != null ? cuerpo.radius : 0.25f;
     }
 
     // Con varios jugadores, el enemigo va a por el que tenga mas cerca

@@ -8,7 +8,10 @@ using UnityEngine;
 // No hay animacion hecha: cada fotograma se recoloca el brazo izquierdo ENCIMA de lo
 // que haya dejado el Animator (hombro, codo, muneca y dedos). Por eso va detras de
 // Weapon en LateUpdate, y en Update deshace lo suyo.
-// Solo es la imagen, y solo la ve quien golpea: el dano es de PlayerCombat.
+// Solo es la imagen: el dano es de PlayerCombat.
+//
+// El mismo movimiento vale para el cuerpo entero (EnElCuerpo), que es lo que ven los
+// demas: alli la "camara" es un punto a la altura de los ojos.
 [DefaultExecutionOrder(200)]
 public class ManoMachete : MonoBehaviour
 {
@@ -52,19 +55,42 @@ public class ManoMachete : MonoBehaviour
     /// <summary>'tajo' en el espacio de la camara: (1,0,0) es de izquierda a derecha.</summary>
     public static void Tajo(Camera camara, Vector3 tajo)
     {
-        if (camara == null) return;
-        var mano = camara.GetComponent<ManoMachete>();
-        if (mano == null) mano = camara.gameObject.AddComponent<ManoMachete>();
-        mano.Empezar(tajo, false);
+        if (camara != null) De(camara.gameObject).Empezar(tajo, false);
     }
+
+    private static ManoMachete De(GameObject donde)
+    {
+        var mano = donde.GetComponent<ManoMachete>();
+        return mano != null ? mano : donde.AddComponent<ManoMachete>();
+    }
+
+    /// <summary>El mismo golpe en el cuerpo de tercera persona de 'jugador'.</summary>
+    public static void EnElCuerpo(Transform jugador, Vector3 tajo, bool empujon)
+    {
+        var mano = De(jugador.gameObject);
+        mano._enCuerpo = true;
+        mano.Empezar(tajo, empujon);
+    }
+
+    /// <summary>Ha dado en carne: la hoja se frena un instante y, si corta, se mancha.</summary>
+    public static void Clavar(Camera camara, bool corta)
+    {
+        var mano = camara != null ? camara.GetComponent<ManoMachete>() : null;
+        if (mano == null || mano._machete == null) return;
+        mano._frenadaHasta = Time.time + (corta ? 0.07f : 0.04f);
+        if (corta) SangreEnHoja.Manchar(mano._machete);
+    }
+
+    private bool _enCuerpo;
+    private float _frenadaHasta;
+    private Animator _animador;
+    private PlayerProceduralAim _mirada;
+    private Transform _cabeza;
 
     /// <summary>El machete de plano por delante, para quitarse a alguien de encima.</summary>
     public static void Empujon(Camera camara)
     {
-        if (camara == null) return;
-        var mano = camara.GetComponent<ManoMachete>();
-        if (mano == null) mano = camara.gameObject.AddComponent<ManoMachete>();
-        mano.Empezar(Vector3.right, true);
+        if (camara != null) De(camara.gameObject).Empezar(Vector3.right, true);
     }
 
     private bool _empujon;
@@ -87,20 +113,36 @@ public class ManoMachete : MonoBehaviour
 
     private bool Preparar()
     {
-        _cam = transform;
-        _soporte = _cam.Find("Weapon Holder");
         var prefab = AjustesGore.Cargar().machete;
-        if (_soporte == null || prefab == null) return false;
+        if (prefab == null) return false;
+
+        Transform raiz = transform;
+        if (_enCuerpo)
+        {
+            _animador = GetComponent<Animator>();
+            _mirada = GetComponent<PlayerProceduralAim>();
+            if (_animador == null || !_animador.isHuman) return false;
+            _cabeza = _animador.GetBoneTransform(HumanBodyBones.Head);
+            _cam = new GameObject("Vista del golpe").transform;
+            _cam.SetParent(transform, false);
+        }
+        else
+        {
+            _cam = transform;
+            raiz = _soporte = _cam.Find("Weapon Holder");
+            if (_soporte == null) return false;
+        }
 
         SkinnedMeshRenderer malla = null;
-        foreach (var s in _soporte.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            if (Hueso(s, "LeftHand") >= 0) malla = s;
+        foreach (var s in raiz.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            if (malla == null && Hueso(s, "LeftHand") >= 0 && (!_enCuerpo || s.GetComponentInParent<Camera>(true) == null)) malla = s;
         if (malla == null) return false;
 
         var h = malla.bones;
         _brazo = h[Hueso(malla, "LeftArm")];
         _antebrazo = h[Hueso(malla, "LeftForeArm")];
-        _giro = h[Hueso(malla, "LeftForeArmRoll")];
+        int iGiro = Hueso(malla, "LeftForeArmRoll");       // no todos los esqueletos lo tienen
+        _giro = iGiro >= 0 ? h[iGiro] : null;
         _manoDerecha = h[Hueso(malla, "RightHand")];
         int iMano = Hueso(malla, "LeftHand");
         _mano = h[iMano];
@@ -109,8 +151,11 @@ public class ManoMachete : MonoBehaviour
         var enlaces = malla.sharedMesh.bindposes;
         System.Func<string, Vector3> sitio = n => enlaces[iMano].MultiplyPoint3x4(enlaces[Hueso(malla, n)].inverse.GetColumn(3));
         _dedosMano = sitio("LeftHandMiddle1").normalized;
-        _pulgarMano = Vector3.ProjectOnPlane(sitio("LeftHandIndex1") - sitio("LeftHandPinky1"), _dedosMano).normalized;
+        _pulgarMano = Vector3.ProjectOnPlane(sitio("LeftHandIndex1") - sitio(Hueso(malla, "LeftHandPinky1") >= 0 ? "LeftHandPinky1" : "LeftHandMiddle1"), _dedosMano).normalized;
         _palmaMano = Vector3.Cross(_pulgarMano, _dedosMano);
+
+        Transform nudillo = h[Hueso(malla, "LeftHandMiddle1")];
+        _largoMano = Vector3.Distance(nudillo.position, _mano.position);
 
         CerrarPuno(malla, enlaces, iMano);
 
@@ -127,7 +172,8 @@ public class ManoMachete : MonoBehaviour
         _machete.localPosition = PunoEnMano / Mathf.Max(1e-4f, _mano.lossyScale.x);
         _machete.gameObject.SetActive(false);
 
-        var tocados = new System.Collections.Generic.List<Transform> { _brazo, _antebrazo, _giro, _mano };
+        var tocados = new System.Collections.Generic.List<Transform> { _brazo, _antebrazo, _mano };
+        if (_giro != null) tocados.Add(_giro);
         tocados.AddRange(_dedos);
         _huesos = tocados.ToArray();
         _posiciones = new Vector3[_huesos.Length];
@@ -136,7 +182,8 @@ public class ManoMachete : MonoBehaviour
     }
 
     // Centro del puno cerrado, en metros y en los ejes de la mano
-    private Vector3 PunoEnMano { get { return _dedosMano * 0.118f + _palmaMano * 0.034f; } }
+    private Vector3 PunoEnMano { get { return (_dedosMano * 0.93f + _palmaMano * 0.27f) * _largoMano; } }
+    private float _largoMano;       // de la muneca a los nudillos
 
     private static int Hueso(SkinnedMeshRenderer malla, string nombre)
     {
@@ -161,6 +208,7 @@ public class ManoMachete : MonoBehaviour
         foreach (string dedo in new[] { "Index", "Middle", "Ring", "Pinky" })
         {
             Quaternion padre = Quaternion.identity;
+            if (Hueso(malla, "LeftHand" + dedo + "1") < 0) continue;       // manos de menos dedos
             if (dedo == "Pinky") padre = (enlaces[iMano] * enlaces[Hueso(malla, "LeftInHandPinky")].inverse).rotation;
             for (int f = 0; f < 3; f++)
             {
@@ -194,8 +242,11 @@ public class ManoMachete : MonoBehaviour
     {
         if (!_tocados) return;
         _tocados = false;
-        _soporte.localRotation = _soporte.localRotation * Quaternion.Inverse(_soporteGirado);
-        _soporte.localPosition -= _soporteMovido;
+        if (_soporte != null)
+        {
+            _soporte.localRotation = _soporte.localRotation * Quaternion.Inverse(_soporteGirado);
+            _soporte.localPosition -= _soporteMovido;
+        }
         for (int i = 0; i < _huesos.Length; i++)
         {
             _huesos[i].localPosition = _posiciones[i];
@@ -206,8 +257,15 @@ public class ManoMachete : MonoBehaviour
     private void LateUpdate()
     {
         if (_mano == null) { enabled = false; return; }
-        _t += Time.deltaTime;
+        // Al clavarse casi se para un instante. Solo la imagen: el juego sigue
+        _t += Time.deltaTime * (Time.time < _frenadaHasta ? 0.12f : 1f);
         if (_t >= Fin || !_mano.gameObject.activeInHierarchy) { enabled = false; return; }
+        if (_enCuerpo)
+        {
+            if (!_animador.enabled) { enabled = false; return; }        // ha caido: es del ragdoll
+            _cam.position = _cabeza.position + transform.forward * 0.05f + Vector3.up * 0.08f;
+            _cam.rotation = transform.rotation * Quaternion.Euler(_mirada != null ? _mirada.Pitch : 0f, 0f, 0f);
+        }
 
         for (int i = 0; i < _huesos.Length; i++)
         {
@@ -218,7 +276,7 @@ public class ManoMachete : MonoBehaviour
 
         // 0 = la mano sigue en el arma, 1 = es del machete
         float peso = Suave(0f, Cadera, _t) * (1f - Suave(Guardado, Fin, _t));
-        ApartarArma(Suave(0f, Arranque, _t) * (1f - Suave(Final, Fin, _t)));
+        if (_soporte != null) ApartarArma(Suave(0f, Arranque, _t) * (1f - Suave(Final, Fin, _t)));
 
         // Con la mano fuera de la vista se coge y se guarda el machete
         bool visible = _t > Cadera * 0.75f && _t < Guardado + 0.03f;
@@ -320,7 +378,8 @@ public class ManoMachete : MonoBehaviour
         Quaternion giroMano0 = aCamara * _mano.rotation;
         float largoBrazo = Vector3.Distance(hombro0, codo0), largoAnte = Vector3.Distance(codo0, mano0);
 
-        Vector3 hombro = Vector3.Lerp(hombro0, Hombro, peso);
+        // En primera persona el hombro no se ve y se pone donde conviene
+        Vector3 hombro = _enCuerpo ? hombro0 : Vector3.Lerp(hombro0, Hombro, peso);
         Vector3 mano = Vector3.Lerp(mano0, puno - giroMano * PunoEnMano, peso);
 
         // Codo: triangulo de lados conocidos, doblado hacia abajo y hacia fuera
@@ -353,7 +412,7 @@ public class ManoMachete : MonoBehaviour
         _brazo.position = _cam.TransformPoint(hombro);
         _brazo.rotation = _cam.rotation * giroBrazo;
         _antebrazo.rotation = _cam.rotation * Quaternion.AngleAxis(torsion * 0.25f, eje) * giroAnte;
-        _giro.rotation = _cam.rotation * Quaternion.AngleAxis(torsion * 0.35f, eje) * (aCamara * _giro.rotation);
+        if (_giro != null) _giro.rotation = _cam.rotation * Quaternion.AngleAxis(torsion * 0.35f, eje) * (aCamara * _giro.rotation);
         _mano.position = _cam.TransformPoint(mano);
         _mano.rotation = _cam.rotation * giroMano;
     }
