@@ -1,0 +1,240 @@
+# Bitácora
+
+Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
+
+**Cómo ampliarla:** al unir una rama a `dev`, añade tu entrada encima de las demás con el modelo de abajo. Cuenta lo que cambia para quien juega o programa, no la lista de commits. Después ejecuta `python Docs/generar_pdf.py`.
+
+```
+## AAAA-MM-DD · Título corto
+
+**Nuevo:** lo que antes no existía.
+**Corregido:** qué fallaba y por qué.
+**Decidido:** lo que se eligió y el motivo.
+**Pendiente:** lo que queda por hacer o probar.
+```
+
+## 2026-12-22 · Versiones web y Android, y conexión por internet
+
+**Nuevo**
+
+- El navegador y el PC juegan en la misma partida, y la web elige un servidor cercano por la zona horaria.
+- La versión de Android compila con sus sonidos.
+- Documentación del proyecto: guías, catálogo de scripts, esta bitácora y su PDF.
+
+**Corregido**
+
+- **La web se veía lisa o en negro.** Al compilar con el editor en otra plataforma se perdían los efectos de pantalla. La herramienta cambia ahora de plataforma antes.
+- **Un invitado de PC se caía a los 30 segundos.** La conexión por WebSocket perdía datos al entrar. PC y móvil van por UDP y solo la web usa WebSocket.
+
+**Pendiente:** probar el APK en un teléfono y publicar la web nueva.
+
+## 2026-12-22 · Modo Arcade
+
+![Mapa Arcade generado, visto desde arriba en el editor](img/arcade.jpg)
+
+**Nuevo**
+
+- Segundo modo de juego: tres niveles con mapas generados a partir de 34 bloques. Hay que encontrar las llaves, volver a la salida, aguantar la horda y salir.
+- Alijo vigilado, munición y botiquines repartidos, y final propio con «Jugar otra vez».
+- Pinos nuevos, con ramas, sin gastar más.
+
+**Decidido:** el mapa se genera dentro de la escena `Mapa` para conservar la sala, el chat y el cambio de anfitrión. Por la red solo viaja un número. No se entra en los edificios.
+
+## 2026-12-22 · Combate, armas y desmembramiento
+
+**Nuevo**
+
+- Los enemigos pierden cabeza, brazos y piernas. Sin una pierna, se arrastran.
+- Machete y escopeta recortada, visibles también para los demás jugadores.
+- Empujón a los enemigos pegados, heridas de bala y opción para quitar la sangre.
+- Munición distinta para cada arma.
+
+**Corregido:** el machete no hacía daño a los enemigos pegados. Ahora los enemigos paran a unos 0,8 m, y a los que están encima se les empuja.
+
+**Decidido**
+
+- Las armas son objetos del inventario, sin excepciones.
+- A los enemigos grandes no se les puede empujar.
+- El machete sube de 50 a 75 de daño. El Némesis baja de 160 a 120 y el Acechador de 500 a 350. Los comunes suben de 10 a 15.
+
+## 2026-12-22 · Hordas por rachas
+
+**Nuevo:** en Historia hay calma, un aullido de aviso, horda y respiro. Con cada horda llegan uno o dos especiales.
+
+**Antes:** los enemigos llegaban sin parar, sin momentos de tensión ni de descanso.
+
+## 2026-12-22 · HUD, inventario y mando
+
+**Nuevo**
+
+- HUD rehecho con el estilo de los menús.
+- Inventario nuevo: arrastrar, dividir montones y ficha de cada objeto. Todo lo valida el servidor.
+
+**Corregido**
+
+- Menús, inventario y pausa se manejan bien con mando.
+- En la pantalla de derrota el ratón se quedaba bloqueado.
+
+## 2026-12-22 · Aspecto y rendimiento
+
+![La gasolinera de noche, con el aspecto nuevo](img/noche-humeda.jpg)
+
+**Nuevo**
+
+- Texturas para todo el mapa de Historia, sin mover ninguna pieza.
+- Noche húmeda: charcos, suciedad y un filo de luz en enemigos y objetos.
+
+**Corregido**
+
+- **Enemigos invisibles y mallas estiradas.**
+- **Un cálculo doble:** la cámara de los brazos repetía la bruma y las sombras de contacto. El fotograma baja de 4,06 a 3,31 ms.
+- En segundo plano el juego se limita a 30 FPS.
+
+**Decidido:** texturas y aspecto son provisionales y se quitan desde el menú. Los sustituirán los de nuestro compañero.
+
+| Mapa antes | Mapa después |
+|---|---|
+| ![Gasolinera con colores lisos](img/mapa-antes.jpg) | ![Gasolinera con texturas](img/mapa-despues.jpg) |
+
+## 2026-12-21 · Enemigos especiales y música adaptativa
+
+**Nuevo**
+
+- Director de especiales: cada uno sale en su tercio del mapa, con sus topes y su ritmo.
+- Música que cambia con lo que ocurre: exploración, alerta, combate y peligro. De momento, con pistas libres.
+
+**Pendiente:** las nueve composiciones definitivas.
+
+## 2026-12-05 · Sala de espera y taquilla
+
+![Sala de espera con dos jugadores](img/sala.jpg)
+
+**Nuevo**
+
+- Plató propio para la sala, con pose de reposo para cada jugador.
+- Taquilla: cinco trajes y ocho colores, guardados en la cuenta.
+- Daño según la zona del cuerpo: cabeza, corazón, torso, extremidades, manos y pies.
+
+**Decidido:** el catálogo de aspecto está pensado para poder cambiar de modelo más adelante.
+
+## 2026-12-04 · Menús y bosque
+
+![Pantalla de título](img/menu.jpg)
+
+**Nuevo**
+
+- Menús rehechos, con el mapa en movimiento de fondo y transiciones.
+- Pinar de unos 11.800 árboles alrededor del mapa, que antes acababa en el vacío.
+
+## 2026-11-28 · Licencias y builds que no se mezclan
+
+**Corregido**
+
+- El anfitrión echaba a compañeros con «no tiene el juego». El ticket se perdía al reconectar; ahora se guarda y dura 30 minutos.
+- La web servía versiones antiguas guardadas en caché.
+- Partidas con builds distintas: ahora se rechaza a quien tenga otro código.
+
+**Decidido:** los tickets no usan ninguna clave secreta, porque el repositorio es público.
+
+## 2026-11-18 · Cuentas y sonido en todas las plataformas
+
+**Nuevo**
+
+- Cuentas con usuario y contraseña, y licencias con códigos de un solo uso.
+- Wwise suena también en Android y en el navegador.
+
+## 2026-10-17 · Multiplataforma
+
+**Nuevo**
+
+- Primeras versiones para Android y navegador, con controles táctiles.
+- Publicación de la web en Vercel.
+
+## 2026-10-09 · Bruma volumétrica
+
+**Nuevo:** bruma espesa, con calidad y densidad en las opciones.
+
+**Corregido:** se veía la barra de vida de algunos enemigos, pero no el cuerpo. Sus huesos no se movían si nacían fuera de la vista.
+
+## 2026-10-04 · Sala de espera
+
+**Nuevo:** antes de jugar se pasa por una sala donde cada uno marca LISTO, y el anfitrión acepta a quien llega tarde.
+
+## 2026-10-02 · La misión
+
+**Nuevo**
+
+- Misión de la bomba: recogerla, colocarla y escapar antes de que explote.
+- Puertas, portones, llaves y tarjetas de acceso.
+- Chat de texto, chat de voz por cercanía y marcadores para el equipo.
+- Sonidos de disparo con Wwise y dispersión según el movimiento.
+
+## 2026-09-30 · Final y objetos que sueltan los enemigos
+
+**Nuevo**
+
+- Los enemigos sueltan munición y botiquines, y al caer se deja una mochila.
+- Se reaparece en el tercio al que ha llegado el equipo.
+- Escena final con vídeo.
+
+## 2026-09-25 · Mapa definitivo y Wwise
+
+**Nuevo**
+
+- `Mapa.unity`, el mapa de Historia hecho a mano, dividido en tres tercios.
+- Primera integración de Wwise.
+
+## 2026-09-16 · Orden en el proyecto
+
+**Decidido:** todo lo nuestro va en `Assets/_Posuying`, ordenado por función, y lo externo en `Assets/Terceros`.
+
+**Nuevo:** música de menú y control de volumen.
+
+## 2026-09-07 · Los enemigos especiales
+
+**Nuevo**
+
+- Los ocho especiales: Acechador, Garrador, Némesis, Cobarde, Tanque, Hunter, Psycho-Killer y Alertador.
+- Sistemas que comparten: ruido, visión, escondites y avisos entre ellos.
+
+**Corregido (9 y 10 de septiembre):** andaban a tirones porque repetían una ruta imposible.
+
+## 2026-08-31 · Compañeros, muerte con física y modelos propios
+
+**Nuevo**
+
+- Nombres sobre la cabeza, minimapa y supervivientes controlados por la máquina.
+- Muerte de enemigos con ragdoll.
+- Edificios, vehículos y objetos de ambientación hechos en Blender.
+
+**Corregido:** al cerrar el juego de golpe quedaban partidas fantasma que impedían volver a entrar.
+
+## 2026-08-29 · Caer y levantarse
+
+**Nuevo**
+
+- Estado de abatido, reanimación entre compañeros y vidas de equipo.
+- Partidas con contraseña.
+
+## 2026-08-05 · Armas y animaciones
+
+**Nuevo**
+
+- Apuntado y disparo.
+- Durante el resto del mes, animaciones de movimiento, salto y armas a dos manos.
+
+## 2026-08-01 · Multijugador
+
+**Nuevo**
+
+- Partidas por internet con código, sin abrir puertos.
+- Inventario, menú principal y avisos en pantalla.
+- Cambio de anfitrión sin perder la partida (2 de agosto).
+
+## 2026-07-14 · Supervivencia básica
+
+**Nuevo:** correr, agacharse, trepar, aguante, linterna con batería y el primer director de hordas.
+
+## 2026-06-13 · Empieza el proyecto
+
+**Nuevo:** repositorio, personaje en primera persona, cuatro tipos de enemigo y sistema de vida.

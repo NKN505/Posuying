@@ -1,0 +1,72 @@
+# Builds y pruebas
+
+## Compilar
+
+Menú **Posuying › Multiplataforma › Compilar**. El resultado queda en `Builds/<plataforma>`.
+
+| Plataforma | Notas |
+|---|---|
+| Windows | Sin nada especial |
+| Android | Unity muestra el aviso «Unsupported Input Handling»: pulsa **Yes** o se queda esperando. Unos 220 MB |
+| Web | Texturas a 512 px. La primera escena descarga los sonidos |
+| Mac, Linux | Hay que instalar su módulo en Unity Hub. Linux no tiene bancos de sonido |
+
+**Compila siempre desde ese menú.** Cambia primero la plataforma activa del editor; si no se hace, los efectos de pantalla salen vacíos y la web se ve lisa o en negro.
+
+«Comprobar que compila en todas» revisa el código para cada plataforma sin cambiar de plataforma.
+
+Para probar entre varios, todos con **la misma build**: se rechaza a quien tenga otro código.
+
+### Web
+
+- Servidor local: `python .claude/servidor_web.py 5180 Builds/Web` y abre `http://localhost:5180`. No vale uno cualquiera: hacen falta las cabeceras COOP y COEP para el sonido.
+- En Vercel, esas cabeceras las pone el `vercel.json` que genera la herramienta de publicar.
+- Publicación: Posuying › Multiplataforma › Publicar web en Vercel. Prepara `Builds/WebVercel`.
+
+## Probar con dos copias en el mismo PC
+
+El juego acepta argumentos (`Depuracion/SondaPruebas.cs`). Usa un `-profile` distinto en cada copia. Sin ellos no cambia nada.
+
+| Argumento | Qué hace |
+|---|---|
+| `-autohost` / `-autocliente` | Crea una partida local o se une a ella |
+| `-sala` | Pasa por la sala de espera en vez de saltársela |
+| `-autolisto` | El invitado marca LISTO |
+| `-online <fichero>` | Crea una partida por internet y escribe el código en el fichero |
+| `-codigo <CÓDIGO>` | Se une a una partida por internet |
+| `-empezar` | El anfitrión empieza cuando hay dos jugadores |
+| `-region <región>` | Fuerza el servidor de Relay |
+| `-salira <segundos>` | El invitado se va pasado ese tiempo |
+| `-sonda <fichero>` | Apunta lo que esa copia ve de los demás |
+
+### Pruebas automáticas
+
+```
+# Historia entera: llaves, 67 puertas, bomba, final y segunda partida (~70 s)
+Posuying.exe -autohost -sala -pruebahistoria a.txt
+Posuying.exe -autocliente    -pruebahistoria b.txt
+
+# Arcade entero: mapas iguales, tres niveles, final y «Jugar otra vez»
+Posuying.exe -autohost -sala -pruebaarcade a.txt
+Posuying.exe -autocliente    -pruebaarcade b.txt
+```
+
+Las dos teletransportan a los jugadores: no comprueban que se pueda llegar a pie.
+
+### Rendimiento
+
+```
+Posuying.exe -autohost -medir medidas.txt               # coste de cada efecto (~90 s)
+Posuying.exe -autohost [-arcade] -medirhorda horda.txt  # FPS con la horda viva (~1 min)
+```
+
+Ponen la gráfica al 100 %. Mide siempre en una build: en el editor los números no sirven.
+
+## Qué probar según lo que toques
+
+| Cambio | Prueba mínima |
+|---|---|
+| Red, sala o licencias | Dos copias **por internet** (`-online` y `-codigo`) más de un minuto |
+| Reglas de Historia o Arcade | Su prueba automática |
+| Gráficos o shaders | Build de PC y build web |
+| Inventario u objetos | Dos copias: recoger a la vez, caer y salir de la partida |
