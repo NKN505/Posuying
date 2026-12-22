@@ -596,13 +596,13 @@ public class PlayerController : Character, IPassiveRegenerator
     [ClientRpc]
     private void AnnounceDownClientRpc(string playerName)
     {
-        Notifications.Show(playerName + " esta abatido");
+        Notifications.Show(playerName + " está abatido");
     }
 
     [ClientRpc]
     private void AnnounceDeathClientRpc(string playerName)
     {
-        Notifications.Show(playerName + " ha caido");
+        Notifications.Show(playerName + " ha caído");
     }
 
     // La posicion del jugador la manda su dueno (NetworkTransform en modo Owner),

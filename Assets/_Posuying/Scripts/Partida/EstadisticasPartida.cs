@@ -173,35 +173,33 @@ public static class ResumenPartida
     {
         if (!Hay) return;
 
-        var titulo = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 18, alignment = TextAnchor.MiddleCenter };
-        var celda = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 18, alignment = TextAnchor.MiddleLeft };
-        var numero = new GUIStyle(celda) { alignment = TextAnchor.MiddleCenter };
+        var rotulo = EstiloHud.Gui(14, TextAnchor.MiddleLeft);
+        var rotuloC = EstiloHud.Gui(14, TextAnchor.MiddleCenter);
+        var celda = EstiloHud.Gui(20, TextAnchor.MiddleLeft);
+        var numero = EstiloHud.Gui(20, TextAnchor.MiddleCenter);
 
         int min = Mathf.FloorToInt(Duracion / 60f), seg = Mathf.FloorToInt(Duracion % 60f);
-        GUI.Label(new Rect(zona.x, zona.y, zona.width, 26f),
-            "<color=#c8ccd2>Tiempo: <b>" + min.ToString("00") + ":" + seg.ToString("00") +
-            "</b>      Vidas de equipo que quedaban: <b>" + Vidas + "</b></color>", titulo);
+        EstiloHud.Etiqueta(new Rect(zona.x, zona.y, zona.width, 26f),
+            "TIEMPO  <color=#EDE8E0>" + min.ToString("00") + ":" + seg.ToString("00") +
+            "</color>          VIDAS RESTANTES  <color=#EDE8E0>" + Vidas + "</color>", EstiloHud.Gui(18, TextAnchor.MiddleCenter), EstiloHud.Suave);
 
         float y = zona.y + 40f;
         float cNombre = zona.width * 0.40f, cNum = zona.width * 0.20f;
-
-        Color antes = GUI.color;
-        GUI.color = new Color(1f, 1f, 1f, 0.12f);
-        GUI.DrawTexture(new Rect(zona.x, y, zona.width, 28f), Texture2D.whiteTexture);
-        GUI.color = antes;
-
-        GUI.Label(new Rect(zona.x + 12f, y, cNombre, 28f), "<color=#ffd27a><b>JUGADOR</b></color>", celda);
-        GUI.Label(new Rect(zona.x + cNombre, y, cNum, 28f), "<color=#ffd27a><b>BAJAS</b></color>", numero);
-        GUI.Label(new Rect(zona.x + cNombre + cNum, y, cNum, 28f), "<color=#ffd27a><b>CAIDAS</b></color>", numero);
-        GUI.Label(new Rect(zona.x + cNombre + cNum * 2f, y, cNum, 28f), "<color=#ffd27a><b>REANIMA</b></color>", numero);
+        string[] columnas = { "BAJAS", "CAÍDAS", "REANIMACIONES" };
+        EstiloHud.Etiqueta(new Rect(zona.x + 14f, y, cNombre, 26f), "JUGADOR", rotulo, EstiloHud.Suave);
+        for (int i = 0; i < 3; i++)
+            EstiloHud.Etiqueta(new Rect(zona.x + cNombre + cNum * i, y, cNum, 26f), columnas[i], rotuloC, EstiloHud.Suave);
+        EstiloHud.Relleno(new Rect(zona.x, y + 27f, zona.width, 2f), EstiloMenu.Acento);
         y += 30f;
 
-        foreach (var f in Filas)
+        for (int k = 0; k < Filas.Count; k++)
         {
-            GUI.Label(new Rect(zona.x + 12f, y, cNombre, 28f), f.nombre, celda);
-            GUI.Label(new Rect(zona.x + cNombre, y, cNum, 28f), f.bajas.ToString(), numero);
-            GUI.Label(new Rect(zona.x + cNombre + cNum, y, cNum, 28f), f.caidas.ToString(), numero);
-            GUI.Label(new Rect(zona.x + cNombre + cNum * 2f, y, cNum, 28f), f.reanimaciones.ToString(), numero);
+            var f = Filas[k];
+            if (k % 2 == 0) EstiloHud.Relleno(new Rect(zona.x, y, zona.width, 30f), new Color(0.09f, 0.095f, 0.11f, 0.6f));
+            EstiloHud.Etiqueta(new Rect(zona.x + 14f, y, cNombre, 30f), f.nombre, celda, EstiloHud.Texto);
+            EstiloHud.Etiqueta(new Rect(zona.x + cNombre, y, cNum, 30f), f.bajas.ToString(), numero, EstiloHud.Texto);
+            EstiloHud.Etiqueta(new Rect(zona.x + cNombre + cNum, y, cNum, 30f), f.caidas.ToString(), numero, EstiloHud.Texto);
+            EstiloHud.Etiqueta(new Rect(zona.x + cNombre + cNum * 2f, y, cNum, 30f), f.reanimaciones.ToString(), numero, EstiloHud.Texto);
             y += 30f;
         }
     }

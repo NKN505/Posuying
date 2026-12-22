@@ -21,11 +21,11 @@ public class InventoryPanel : MonoBehaviour
     public float slotSize = 56f;
     public float spacing = 6f;
     public float padding = 16f;
-    public Color panelColor = new Color(0f, 0f, 0f, 0.85f);
-    public Color slotColor = new Color(1f, 1f, 1f, 0.12f);
-    public Color hotbarSlotColor = new Color(1f, 1f, 1f, 0.22f);
-    public Color selectedColor = new Color(1f, 1f, 0.3f, 0.6f);
-    public Color sourceColor = new Color(0.3f, 0.8f, 1f, 0.7f);
+
+    private static readonly Color slotColor = EstiloMenu.BotonFondo;
+    private static readonly Color hotbarSlotColor = EstiloMenu.BotonFondoEncima;
+    private static readonly Color selectedColor = EstiloMenu.BotonFondoEncima;
+    private static readonly Color sourceColor = EstiloMenu.Acento;
 
     private RectTransform _root;
     private Image[] _bgs;
@@ -36,7 +36,6 @@ public class InventoryPanel : MonoBehaviour
     private int _sourceIndex = -1;   // hueco elegido a la espera de destino
     private bool _built;
     private bool _open;
-    private Font _font;
 
     void Update()
     {
@@ -87,8 +86,6 @@ public class InventoryPanel : MonoBehaviour
 
         if (inventory == null || canvas == null) return;
 
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
         BuildPanel();
 
         inventory.OnInventoryChanged += Refresh;
@@ -126,8 +123,8 @@ public class InventoryPanel : MonoBehaviour
         float gridWidth = columns * slotSize + (columns - 1) * spacing;
         float contentWidth = gridWidth;
 
-        float titleH = 28f;
-        float hintH = 22f;
+        float titleH = 40f;
+        float hintH = 30f;
         float contentHeight = titleH + rows * slotSize + (rows - 1) * spacing + hintH;
 
         GameObject rootGO = new GameObject("PanelInventario", typeof(RectTransform), typeof(Image));
@@ -137,7 +134,8 @@ public class InventoryPanel : MonoBehaviour
         _root.pivot = new Vector2(0.5f, 0.5f);
         _root.anchoredPosition = Vector2.zero;
         _root.sizeDelta = new Vector2(contentWidth + padding * 2, contentHeight + padding * 2);
-        rootGO.GetComponent<Image>().color = panelColor;
+        rootGO.GetComponent<Image>().color = EstiloMenu.PanelFuerte;
+        EstiloHud.Caja("Acento", _root, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(_root.sizeDelta.x, 3f), EstiloMenu.Acento);
 
         int total = inventory.TotalSlots;
         _bgs = new Image[total];
@@ -147,7 +145,7 @@ public class InventoryPanel : MonoBehaviour
         float topY = contentHeight / 2f;
 
         CreateLabel("Titulo", "MOCHILA", _root, new Vector2(0f, topY - titleH / 2f),
-            new Vector2(contentWidth, titleH), 18, TextAnchor.MiddleCenter, Color.white);
+            new Vector2(contentWidth, titleH), 24, TextAnchor.UpperLeft, EstiloHud.Texto);
 
         // Cuadricula de la mochila
         float gridTop = topY - titleH;
@@ -169,8 +167,7 @@ public class InventoryPanel : MonoBehaviour
         // Linea de ayuda abajo del panel
         _hint = CreateLabel("Ayuda", "", _root,
             new Vector2(0f, -contentHeight / 2f + hintH / 2f),
-            new Vector2(contentWidth, hintH), 12, TextAnchor.MiddleCenter,
-            new Color(1f, 1f, 1f, 0.6f));
+            new Vector2(contentWidth, hintH), 14, TextAnchor.LowerLeft, EstiloHud.Suave, false);
     }
 
     private void CreateSlot(int slotIndex, Vector2 position, string keyLabel)
@@ -208,21 +205,10 @@ public class InventoryPanel : MonoBehaviour
                 12, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.6f));
     }
 
-    private Text CreateLabel(string name, string content, Transform parent, Vector2 position,
-        Vector2 size, int fontSize, TextAnchor anchor, Color color)
+    private static Text CreateLabel(string name, string content, Transform parent, Vector2 position,
+        Vector2 size, int fontSize, TextAnchor anchor, Color color, bool titulos = true)
     {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.SetParent(parent, false);
-        rt.sizeDelta = size;
-        rt.anchoredPosition = position;
-
-        Text text = go.GetComponent<Text>();
-        text.font = _font;
-        text.fontSize = fontSize;
-        text.alignment = anchor;
-        text.color = color;
-        text.raycastTarget = false;
+        Text text = EstiloHud.Rotulo(name, parent, new Vector2(0.5f, 0.5f), position, size, fontSize, anchor, color, titulos);
         text.text = content;
         return text;
     }

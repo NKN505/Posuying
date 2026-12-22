@@ -101,21 +101,14 @@ public class NetworkUI : MonoBehaviour
     // Cartel a media pantalla mientras se rehace la conexion
     private void DrawMigrationBanner()
     {
-        var style = new GUIStyle(GUI.skin.label)
-        {
-            richText = true,
-            fontSize = 30,
-            alignment = TextAnchor.MiddleCenter
-        };
-
-        float w = 900f;
+        float w = 1100f;
         float h = 120f;
         float x = (ReferenceHeight * ((float)Screen.width / Screen.height) - w) / 2f;
         float y = ReferenceHeight / 2f - h / 2f;
 
-        GUI.Box(new Rect(x, y, w, h), GUIContent.none);
-        GUI.Label(new Rect(x, y, w, h),
-            "<b>CAMBIANDO DE ANFITRION</b>\nReconectando...", style);
+        EstiloHud.FranjaGui(new Rect(x, y, w, h), 1.2f);
+        EstiloHud.Etiqueta(new Rect(x, y + 14f, w, 54f), "CAMBIANDO DE ANFITRIÓN", EstiloHud.Gui(42, TextAnchor.MiddleCenter), EstiloHud.Texto);
+        EstiloHud.Etiqueta(new Rect(x, y + 72f, w, 30f), "Reconectando...", EstiloHud.Gui(20, TextAnchor.MiddleCenter, false), EstiloHud.Suave);
     }
 
     private void DrawInGame()
@@ -130,11 +123,12 @@ public class NetworkUI : MonoBehaviour
         {
             if (UIState.SalaAbierta) return;   // en la sala de espera, pantalla limpia
 
-            string hint = menuKey + " = menu";
+            if (MatchManager.Instance != null && MatchManager.Instance.MatchOver) return;
+            string hint = Plataforma.Tactil ? "" : (Controles.UsandoMando ? Controles.NombreBoton(BotonMando.Start) : "Esc") + "  MENÚ";
             if (onlineSession != null && !string.IsNullOrEmpty(onlineSession.JoinCode))
-                hint += "   |   CODIGO: " + onlineSession.JoinCode;
+                hint += (hint.Length > 0 ? "      " : "") + "CÓDIGO  " + onlineSession.JoinCode;
 
-            GUI.Label(new Rect(10, 10, 500, 26), "<b>" + hint + "</b>", RichLabel());
+            EstiloHud.Etiqueta(new Rect(20f, 14f, 500f, 20f), hint, EstiloHud.Gui(13, TextAnchor.MiddleLeft), EstiloHud.Tenue);
             return;
         }
 
@@ -192,10 +186,5 @@ public class NetworkUI : MonoBehaviour
     {
         var nm = NetworkManager.Singleton;
         return nm != null && (nm.IsClient || nm.IsServer);
-    }
-
-    private GUIStyle RichLabel(int size = 13)
-    {
-        return new GUIStyle(GUI.skin.label) { richText = true, fontSize = size };
     }
 }

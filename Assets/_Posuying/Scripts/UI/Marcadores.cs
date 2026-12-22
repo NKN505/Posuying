@@ -171,10 +171,7 @@ public class Marcadores : NetworkBehaviour
         if (camara == null || !camara.enabled) camara = Camera.main;
         if (camara == null) return;
 
-        var estilo = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.UpperCenter, richText = true, fontSize = Mathf.RoundToInt(Screen.height / 62f)
-        };
+        var estilo = EstiloHud.Gui(Mathf.RoundToInt(Screen.height / 62f), TextAnchor.UpperCenter);
         float margen = Screen.height * 0.07f;
         float rombo = Screen.height * 0.016f;
 
@@ -208,9 +205,9 @@ public class Marcadores : NetworkBehaviour
                 x = centro.x + dir.x; y = centro.y + dir.y;
             }
 
-            Color color = m.tipo == Tipo.Enemigo ? new Color(1f, 0.25f, 0.2f)
-                        : m.tipo == Tipo.Objeto ? new Color(0.4f, 1f, 0.45f)
-                        : new Color(1f, 0.85f, 0.2f);
+            Color color = m.tipo == Tipo.Enemigo ? EstiloHud.Rojo
+                        : m.tipo == Tipo.Objeto ? EstiloHud.Verde
+                        : EstiloHud.Ambar;
             // Aparece con un pequeno "pop" y se desvanece el ultimo segundo
             float alfa = Mathf.Clamp01(duracion - edad);
             float tam = rombo * (1f + Mathf.Clamp01(1f - edad * 4f) * 0.8f);
@@ -228,11 +225,8 @@ public class Marcadores : NetworkBehaviour
             string texto = m.nombre + (m.tipo == Tipo.Enemigo ? " · ENEMIGO" : m.tipo == Tipo.Objeto ? " · OBJETO" : "") +
                            "\n" + metros + " m";
             Rect zona = new Rect(x - 130f, y + rombo, 260f, 60f);
-            GUI.color = new Color(0f, 0f, 0f, alfa * 0.85f);
-            GUI.Label(new Rect(zona.x + 1.5f, zona.y + 1.5f, zona.width, zona.height), texto, estilo);
-            GUI.color = new Color(color.r, color.g, color.b, alfa);
-            GUI.Label(zona, texto, estilo);
             GUI.color = antes;
+            EstiloHud.Etiqueta(zona, texto, estilo, new Color(color.r, color.g, color.b, alfa));
         }
 
         foreach (var clave in _caducadas) _marcas.Remove(clave);

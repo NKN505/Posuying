@@ -37,6 +37,8 @@ public class FpsCounter : MonoBehaviour
             _text.gameObject.SetActive(show);
 
         if (!show) return;
+        // En movil, a la izquierda del boton de pausa
+        _text.rectTransform.anchoredPosition = anchorPosition + new Vector2(ControlesTactiles.Activos ? -130f : 0f, 0f);
 
         _accumulated += Time.unscaledDeltaTime;
         _frames++;
@@ -47,10 +49,8 @@ public class FpsCounter : MonoBehaviour
         float fps = _frames / _accumulated;
         _text.text = Mathf.RoundToInt(fps) + " FPS";
 
-        // Verde si va fino, amarillo si regular, rojo si va mal
-        _text.color = fps >= 55f ? new Color(0.5f, 1f, 0.5f)
-                    : fps >= 30f ? new Color(1f, 0.9f, 0.4f)
-                                 : new Color(1f, 0.5f, 0.5f);
+        // Discreto si va fino, amarillo si regular, rojo si va mal
+        _text.color = fps >= 55f ? EstiloHud.Suave : fps >= 30f ? EstiloHud.Ambar : EstiloHud.Rojo;
 
         _accumulated = 0f;
         _frames = 0;
@@ -73,16 +73,8 @@ public class FpsCounter : MonoBehaviour
         rt.sizeDelta = new Vector2(140f, 28f);
 
         _text = go.AddComponent<Text>();
-        _text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        _text.fontSize = 18;
-        _text.fontStyle = FontStyle.Bold;
-        _text.alignment = TextAnchor.UpperRight;
-        _text.raycastTarget = false;
+        EstiloHud.Vestir(_text, 15, TextAnchor.UpperRight, EstiloHud.Suave);
         _text.text = "";
-
-        Shadow shadow = go.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.9f);
-        shadow.effectDistance = new Vector2(1.5f, -1.5f);
 
         _built = true;
     }

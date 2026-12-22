@@ -8,6 +8,11 @@ public class EnemyHealthBar : MonoBehaviour
     public Image background;
     public float maxHealth = 1000f;
 
+    private const float Largo = 0.55f, Grosor = 0.3f;
+
+    // Mas oscuro que el rojo del HUD: la bruma lo aclara y se veia rosa
+    private static readonly Color RojoVida = new Color(0.62f, 0.04f, 0.04f, 1f);
+
     private float _fullWidth;
 
     // Camara a la que miran TODAS las barras. Es compartida porque siempre es la
@@ -49,6 +54,7 @@ public class EnemyHealthBar : MonoBehaviour
 
         FaceCamera(cam);
 
+        if (background != null) background.color = EstiloHud.FondoBarra;
         if (fillBar == null) return;
 
         EnsureFullWidth();
@@ -60,7 +66,7 @@ public class EnemyHealthBar : MonoBehaviour
         Vector2 size = fillBar.rectTransform.sizeDelta;
         size.x = _fullWidth * ratio;
         fillBar.rectTransform.sizeDelta = size;
-        fillBar.color = Color.Lerp(Color.red, Color.green, ratio);
+        fillBar.color = RojoVida;
 
         // Centrar va DESPUES de cambiar la anchura, y cada frame en vez de una
         // sola vez al arrancar: hacerlo en Start dependia de cuando se activaba
@@ -142,7 +148,17 @@ public class EnemyHealthBar : MonoBehaviour
             ? background.rectTransform
             : fillBar.rectTransform;
 
-        _fullWidth = reference.rect.width;
+        // Mas corta y fina que la del prefab: de cerca tapaba media pantalla
+        _fullWidth = reference.rect.width * Largo;
+        float alto = reference.rect.height * Grosor;
+        if (background != null) Medir(background.rectTransform, alto);
+        Medir(fillBar.rectTransform, alto);
+    }
+
+    private void Medir(RectTransform rt, float alto)
+    {
+        rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, _fullWidth);
+        rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, alto);
     }
 
     private void Center(Image image)

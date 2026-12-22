@@ -11,12 +11,17 @@ public class InventoryHUD : MonoBehaviour
     [Header("Estilo")]
     public float slotSize = 64f;
     public float spacing = 6f;
-    public Color normalColor = new Color(0f, 0f, 0f, 0.5f);
-    public Color selectedColor = new Color(1f, 1f, 0.3f, 0.85f);
 
     private Image[] _bgs;
     private Image[] _icons;
-    private Text[] _counts;
+    private Text[] _counts, _teclas;
+    private Image[] _lineas;
+    private float[] _t;               // 0 = en reposo, 1 = elegido
+    private Text _nombre;             // el objeto elegido, un par de segundos tras cambiar
+    private CanvasGroup _grupo;
+    private float _cambioEn = -99f;
+    private int _elegidoVisto = -1;
+    private string _nombreVisto = "";
 
     private bool _built = false;
 
@@ -25,7 +30,9 @@ public class InventoryHUD : MonoBehaviour
         if (_built)
         {
             // El cinturon no pinta nada en la sala de espera (taparia los botones)
-            bool ver = SalaEspera.EnJuego;
+            bool ver = SalaEspera.EnJuego && !UIState.NetMenuOpen && !ModoArcade.SinMapa &&
+                       !(MatchManager.Instance != null && MatchManager.Instance.MatchOver);
+            if (ver) Animar();
             if (container.gameObject.activeSelf != ver) container.gameObject.SetActive(ver);
 
             // Mismo motivo que en InventoryPanel: tras un cambio de anfitrion el
@@ -78,7 +85,13 @@ public class InventoryHUD : MonoBehaviour
         _icons = new Image[n];
         _counts = new Text[n];
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _teclas = new Text[n];
+        _lineas = new Image[n];
+        _t = new float[n];
+        _grupo = container.gameObject.GetComponent<CanvasGroup>();
+        if (_grupo == null) _grupo = container.gameObject.AddComponent<CanvasGroup>();
+        _nombre = EstiloHud.Rotulo("Nombre", container, new Vector2(0.5f, 0.5f), new Vector2(0f, slotSize * 0.5f + 20f),
+                                   new Vector2(400f, 24f), 17, TextAnchor.MiddleCenter, EstiloHud.Texto);
 
         float totalWidth = n * slotSize + (n - 1) * spacing;
         float startX = -totalWidth / 2f + slotSize / 2f;
@@ -92,7 +105,7 @@ public class InventoryHUD : MonoBehaviour
             rt.sizeDelta = new Vector2(slotSize, slotSize);
             rt.anchoredPosition = new Vector2(startX + i * (slotSize + spacing), 0f);
             Image bg = slotGO.GetComponent<Image>();
-            bg.color = normalColor;
+            bg.color = Reposo;
             bg.raycastTarget = true;
             _bgs[i] = bg;
 
@@ -101,6 +114,9 @@ public class InventoryHUD : MonoBehaviour
             var button = slotGO.AddComponent<InventorySlotButton>();
             button.index = i;
             button.onClick = OnHotbarSlotClicked;
+
+            // Linea roja bajo el elegido
+            _lineas[i] = EstiloHud.Caja("Linea", rt, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), EstiloHud.Rojo);
 
             // Icono del objeto
             GameObject iconGO = new GameObject("Icon", typeof(RectTransform), typeof(Image));
@@ -114,35 +130,47 @@ public class InventoryHUD : MonoBehaviour
             icon.enabled = false;
             _icons[i] = icon;
 
-            // Contador de cantidad
-            GameObject cGO = new GameObject("Count", typeof(RectTransform), typeof(Text));
-            RectTransform crt = cGO.GetComponent<RectTransform>();
-            crt.SetParent(rt, false);
-            crt.sizeDelta = new Vector2(slotSize, slotSize);
-            crt.anchoredPosition = Vector2.zero;
-            Text count = cGO.GetComponent<Text>();
-            count.font = font;
-            count.fontSize = 18;
-            count.fontStyle = FontStyle.Bold;
-            count.alignment = TextAnchor.LowerRight;
-            count.color = Color.white;
-            count.raycastTarget = false;
-            count.text = "";
-            _counts[i] = count;
+            var centro = new Vector2(0.5f, 0.5f);
+            var dentro = new Vector2(slotSize - 10f, slotSize - 8f);
+            _counts[i] = EstiloHud.Rotulo("Count", rt, centro, Vector2.zero, dentro, 18, TextAnchor.LowerRight, EstiloHud.Texto);
+            _teclas[i] = EstiloHud.Rotulo("Key", rt, centro, Vector2.zero, dentro, 13, TextAnchor.UpperLeft, EstiloHud.Tenue);
+            _teclas[i].text = (i + 1).ToString();
+        }
+    }
 
-            // Numero de tecla (esquina superior izquierda)
-            GameObject kGO = new GameObject("Key", typeof(RectTransform), typeof(Text));
-            RectTransform krt = kGO.GetComponent<RectTransform>();
-            krt.SetParent(rt, false);
-            krt.sizeDelta = new Vector2(slotSize, slotSize);
-            krt.anchoredPosition = Vector2.zero;
-            Text key = kGO.GetComponent<Text>();
-            key.font = font;
-            key.fontSize = 14;
-            key.alignment = TextAnchor.UpperLeft;
-            key.color = new Color(1f, 1f, 1f, 0.6f);
-            key.raycastTarget = false;
-            key.text = (i + 1).ToString();
+    // Grises casi opacos: en espacio lineal el blanco translucido se ve demasiado claro
+    private static readonly Color Reposo = new Color(0.02f, 0.025f, 0.035f, 0.66f);
+    private static readonly Color Elegido = new Color(0.13f, 0.135f, 0.15f, 0.92f);
+
+    // El hueco elegido se levanta; si no se toca nada, el cinturon se apaga un poco
+    private void Animar()
+    {
+        int sel = inventory != null ? inventory.SelectedIndex : -1;
+        ItemData item = sel >= 0 ? inventory.GetItemAt(sel) : null;
+        string nombre = item != null ? item.itemName : "";
+        if (sel != _elegidoVisto || nombre != _nombreVisto)
+        {
+            _elegidoVisto = sel;
+            _nombreVisto = nombre;
+            _nombre.text = nombre.ToUpper();
+            _cambioEn = Time.unscaledTime;
+        }
+
+        float dt = Time.unscaledDeltaTime, hace = Time.unscaledTime - _cambioEn;
+        bool despierto = UIState.InventoryOpen || hace < 4f;
+        _grupo.alpha = Mathf.MoveTowards(_grupo.alpha, despierto ? 1f : 0.6f, dt * (despierto ? 6f : 0.8f));
+        Color c = EstiloHud.Texto;
+        c.a = Mathf.Clamp01(2.6f - hace);
+        _nombre.color = c;
+
+        for (int i = 0; i < _bgs.Length; i++)
+        {
+            _t[i] = Mathf.MoveTowards(_t[i], i == sel ? 1f : 0f, dt * 8f);
+            float k = EstiloMenu.Frenada(_t[i]);
+            _bgs[i].color = Color.Lerp(Reposo, Elegido, k);
+            _bgs[i].rectTransform.anchoredPosition = new Vector2(_bgs[i].rectTransform.anchoredPosition.x, 5f * k);
+            _lineas[i].rectTransform.sizeDelta = new Vector2(slotSize * k, 3f);
+            _teclas[i].color = Color.Lerp(EstiloHud.Tenue, EstiloHud.Texto, k);
         }
     }
 
@@ -150,8 +178,6 @@ public class InventoryHUD : MonoBehaviour
     {
         for (int i = 0; i < _bgs.Length; i++)
         {
-            _bgs[i].color = (i == inventory.SelectedIndex) ? selectedColor : normalColor;
-
             Inventory.SlotData slot = inventory.GetSlot(i);
             ItemData item = inventory.GetItemAt(i);
 

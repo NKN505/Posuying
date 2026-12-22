@@ -287,6 +287,7 @@ public class ControlesTactiles : MonoBehaviour
     // ---------- Dibujo ----------
 
     private static Texture2D _circulo;
+    private GUIStyle _estilo;
 
     void OnGUI()
     {
@@ -294,11 +295,8 @@ public class ControlesTactiles : MonoBehaviour
         if (_circulo == null) _circulo = CrearCirculo(128);
 
         bool jugando = !UIState.BlocksGameplay;
-        var estilo = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false,
-            fontSize = Mathf.RoundToInt(24f * Escala)
-        };
+        if (_estilo == null) _estilo = new GUIStyle(EstiloHud.Gui(24, TextAnchor.MiddleCenter));
+        var estilo = _estilo;
         Color antes = GUI.color;
 
         foreach (var b in _botones)

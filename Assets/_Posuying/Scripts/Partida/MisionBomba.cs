@@ -7,7 +7,7 @@ public enum FaseBomba { BuscarBomba = 0, LlevarBomba = 1, Escapar = 2, Explotada
 //   1. Recoger la bomba (esta en el 2o tercio). La LLEVA quien la coge: no puede
 //      correr, anda mas despacio y, si le abaten, la bomba se queda en el suelo
 //      donde cayo y otro tiene que recogerla.
-//   2. Colocarla en el edificio grande del 3er tercio (solo quien la lleva).
+//   2. Colocarla en el edificio grande del tercer tercio (solo quien la lleva).
 //   3. Se activa una cuenta atras que ven todos: hay que volver al 1er tercio y
 //      escapar por el punto de salida antes de que explote.
 // Si la cuenta llega a cero con el equipo dentro, la partida se pierde.
@@ -136,7 +136,7 @@ public class MisionBomba : NetworkBehaviour
 
         netPortador.Value = jugador.OwnerClientId;
         netFase.Value = (int)FaseBomba.LlevarBomba;
-        AvisarClientRpc(Nombre(jugador) + " lleva la bomba: protegedle hasta el edificio del 3er tercio");
+        AvisarClientRpc(Nombre(jugador) + " lleva la bomba: protegedle hasta el edificio del tercer tercio");
     }
 
     private PlayerController JugadorDe(ulong cliente)
@@ -182,7 +182,7 @@ public class MisionBomba : NetworkBehaviour
         var portador = JugadorDe(cliente);
         if (portador == null) return;
         DejarEnElSuelo(portador, portador.transform.position,
-                       Nombre(portador.GetComponent<NetworkPlayer>()) + " ha caido: la bomba esta en el suelo");
+                       Nombre(portador.GetComponent<NetworkPlayer>()) + " ha caído: la bomba esta en el suelo");
     }
 
     // Se mira aqui y no al recogerla: mientras esta lejos no hay nada que avise
@@ -305,7 +305,7 @@ public class MisionBomba : NetworkBehaviour
 
         var nombre = portador.GetComponent<PlayerName>();
         DejarEnElSuelo(portador, portador.transform.position,
-                       (nombre != null ? nombre.Name : "Un jugador") + " ha caido: la bomba esta en el suelo");
+                       (nombre != null ? nombre.Name : "Un jugador") + " ha caído: la bomba esta en el suelo");
     }
 
     private void ColocarBomba(NetworkPlayer jugador)
@@ -317,7 +317,7 @@ public class MisionBomba : NetworkBehaviour
         netExplota.Value = NetworkManager.ServerTime.Time + segundosParaEscapar;
         netPortador.Value = SinPortador;
         netFase.Value = (int)FaseBomba.Escapar;
-        AvisarClientRpc(Nombre(jugador) + " ha colocado la bomba. ¡Volved al 1er tercio y escapad!");
+        AvisarClientRpc(Nombre(jugador) + " ha colocado la bomba. ¡Volved al primer tercio y escapad!");
     }
 
     private void Explotar()
@@ -386,7 +386,7 @@ public class MisionBomba : NetworkBehaviour
             var nombre = player.GetComponent<PlayerName>();
             if (nombre != null) return nombre.Name;
         }
-        return "Un companero";
+        return "tu compañero";
     }
 
     [ClientRpc]
@@ -451,76 +451,33 @@ public class MisionBomba : NetworkBehaviour
         }
     }
 
-    // ---------- Interfaz: objetivo y cuenta atras, en todas las maquinas ----------
+    // ---------- Interfaz: lo pinta HUD ----------
 
-    private const float ReferenceHeight = 1080f;
-
-    void OnGUI()
+    public ObjetivoHud ParaHud()
     {
-        if (!IsSpawned || Event.current.type != EventType.Repaint) return;
-        if (MatchManager.Instance != null && MatchManager.Instance.MatchOver) return;
-        if (ModoArcade.Activo) return;     // Arcade tiene su propio objetivo
-        if (!SalaEspera.EnJuego) return;   // el objetivo se ensena cuando empieza la partida
-
-        Matrix4x4 previous = GUI.matrix;
-        float scale = Screen.height / ReferenceHeight;
-        GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
-        float refWidth = ReferenceHeight * ((float)Screen.width / Screen.height);
-
-        string objetivo = "";
+        var o = new ObjetivoHud { titulo = "OBJETIVO", metros = -1, cuenta = -1f };
         switch (Fase)
         {
             case FaseBomba.BuscarBomba:
-                objetivo = BombaCaida ? "OBJETIVO: recupera la bomba, se ha quedado en el suelo"
-                                      : "OBJETIVO: encuentra la bomba en el 2º tercio";
+                o.texto = BombaCaida ? "Recupera la bomba: se ha quedado en el suelo" : "Encuentra la bomba en el segundo tercio";
                 break;
             case FaseBomba.LlevarBomba:
-                objetivo = LocalLlevaBomba
-                    ? "LLEVAS LA BOMBA (no puedes correr, " + Controles.Nombre(Accion.Soltar) +
-                      " la suelta): colocala en el edificio del 3er tercio"
-                    : "OBJETIVO: protege a " + NombrePortador() + ", que lleva la bomba al edificio del 3er tercio";
+                if (LocalLlevaBomba)
+                {
+                    o.titulo = "LLEVAS LA BOMBA";
+                    o.texto = "Colócala en el edificio del tercer tercio  <color=#A9A59F>(sin correr · " +
+                              Controles.Nombre(Accion.Soltar) + " la suelta)</color>";
+                    if (SitioCercano() != null) o.accion = "Colocar la bomba";
+                }
+                else o.texto = "Protege a " + NombrePortador() + ", que lleva la bomba al edificio del tercer tercio";
                 break;
-            case FaseBomba.Escapar: objetivo = "OBJETIVO: vuelve al 1er tercio y escapa"; break;
+            case FaseBomba.Escapar:
+                o.texto = "Vuelve al primer tercio y escapa";
+                o.cuentaTitulo = "LA BOMBA EXPLOTA EN";
+                o.cuenta = SegundosRestantes;
+                o.urgente = true;
+                break;
         }
-
-        var estilo = new GUIStyle(GUI.skin.label) { richText = true, alignment = TextAnchor.MiddleCenter, fontSize = 18 };
-        // Justo debajo de las vidas y por encima de los avisos, que empiezan en y = 60
-        Texto(new Rect(refWidth / 2f - 400f, 38f, 800f, 24f), "<color=#ffe08a>" + objetivo + "</color>", estilo);
-
-        if (Fase == FaseBomba.Escapar)
-        {
-            float t = SegundosRestantes;
-            int minutos = Mathf.FloorToInt(t / 60f), segundos = Mathf.FloorToInt(t % 60f);
-            // Rojo y parpadeando en el ultimo medio minuto
-            bool apurado = t <= 30f;
-            string color = !apurado ? "#ffffff" : (Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0 ? "#ff5555" : "#ffaaaa");
-            // Arriba a la derecha: en el centro lo tapaban los avisos
-            estilo.alignment = TextAnchor.MiddleRight;
-            estilo.fontSize = 20;
-            Texto(new Rect(refWidth - 440f, 70f, 400f, 26f), "<color=#ffe08a>LA BOMBA EXPLOTA EN</color>", estilo);
-            estilo.fontSize = 64;
-            Texto(new Rect(refWidth - 440f, 92f, 400f, 76f),
-                  "<b><color=" + color + ">" + minutos.ToString("00") + ":" + segundos.ToString("00") + "</color></b>", estilo);
-            estilo.alignment = TextAnchor.MiddleCenter;
-        }
-        else if (SitioCercano() != null && !UIState.BlocksGameplay)
-        {
-            estilo.fontSize = 26;
-            Texto(new Rect(refWidth / 2f - 400f, ReferenceHeight * 0.62f, 800f, 40f),
-                  "Pulsa <b>" + Controles.Nombre(Accion.Interactuar) + "</b> para colocar la bomba", estilo);
-        }
-
-        GUI.matrix = previous;
-    }
-
-    // Con sombra, para que se lea sobre cualquier fondo
-    private static void Texto(Rect zona, string texto, GUIStyle estilo)
-    {
-        Color antes = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, 0.85f);
-        string plano = System.Text.RegularExpressions.Regex.Replace(texto, "</?color[^>]*>", "");
-        GUI.Label(new Rect(zona.x + 2f, zona.y + 2f, zona.width, zona.height), plano, estilo);
-        GUI.color = antes;
-        GUI.Label(zona, texto, estilo);
+        return o;
     }
 }

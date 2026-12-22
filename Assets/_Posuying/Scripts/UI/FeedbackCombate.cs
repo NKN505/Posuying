@@ -4,7 +4,7 @@ using UnityEngine;
 // Lo que te dice la pantalla durante el combate:
 //   - AL ACERTAR: marca en la reticula (roja si el tiro mata) y el dano en un
 //     numero que sube desde el punto de impacto.
-//   - AL RECIBIR: fogonazo rojo en los bordes y una flecha hacia quien te ha pegado.
+//   - AL RECIBIR: fogonazo rojo en los bordes y un arco hacia quien te ha pegado.
 //   - CON POCA VIDA: los bordes se quedan en rojo, latiendo.
 //
 // Es solo visual y de cada jugador: nada de esto viaja por la red. Se crea solo
@@ -45,7 +45,7 @@ public class FeedbackCombate : MonoBehaviour
     private Vector3 _atacante;
     private float _flechaHasta;
 
-    private static Texture2D _bordes, _flecha;
+    private static Texture2D _bordes;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void CrearAlArrancar()
@@ -148,7 +148,7 @@ public class FeedbackCombate : MonoBehaviour
 
         if (_bordes == null) _bordes = CrearBordes(128);
         Color antes = GUI.color;
-        GUI.color = new Color(0.75f, 0f, 0f, alfa);
+        GUI.color = new Color(0.32f, 0.012f, 0.01f, alfa * 0.85f);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _bordes, ScaleMode.StretchToFill);
         GUI.color = antes;
     }
@@ -167,25 +167,27 @@ public class FeedbackCombate : MonoBehaviour
         if (hacia.sqrMagnitude < 0.01f || frente.sqrMagnitude < 0.01f) return;
         float angulo = Vector3.SignedAngle(frente, hacia, Vector3.up);
 
-        if (_flecha == null) _flecha = CrearFlecha(64);
         Vector2 centro = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-        float radio = Screen.height * 0.17f, lado = Screen.height * 0.06f;
+        float radio = Screen.height * 0.19f;
 
         Matrix4x4 antesM = GUI.matrix;
         Color antes = GUI.color;
         GUIUtility.RotateAroundPivot(angulo, centro);
-        GUI.color = new Color(1f, 0.15f, 0.1f, Mathf.Clamp01(queda / 0.4f) * 0.9f);
-        GUI.DrawTexture(new Rect(centro.x - lado * 0.5f, centro.y - radio - lado, lado, lado), _flecha);
+        GUI.color = EstiloHud.Alfa(EstiloHud.Rojo, Mathf.Clamp01(queda / 0.4f) * 0.95f);
+        GUI.DrawTexture(new Rect(centro.x - radio, centro.y - radio, radio * 2f, radio * 2f), EstiloHud.Arco);
         GUI.color = antes;
         GUI.matrix = antesM;
     }
 
     // ---------- Numeros de dano ----------
 
+    private GUIStyle _estiloNumero;
+
     private void DibujarNumeros(Camera camara)
     {
         if (_numeros.Count == 0) return;
-        var estilo = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        if (_estiloNumero == null) _estiloNumero = new GUIStyle(EstiloHud.Gui(20, TextAnchor.MiddleCenter));
+        var estilo = _estiloNumero;
 
         for (int i = _numeros.Count - 1; i >= 0; i--)
         {
@@ -280,24 +282,6 @@ public class FeedbackCombate : MonoBehaviour
                 float dx = (x / (lado - 1f) - 0.5f) * 2f, dy = (y / (lado - 1f) - 0.5f) * 2f;
                 float d = Mathf.Sqrt(dx * dx + dy * dy) / 1.4142f;   // 0 centro, 1 esquina
                 float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, d));
-                px[y * lado + x] = new Color32(255, 255, 255, (byte)(a * 255f));
-            }
-        tex.SetPixels32(px); tex.Apply();
-        return tex;
-    }
-
-    // Triangulo apuntando hacia arriba
-    private static Texture2D CrearFlecha(int lado)
-    {
-        var tex = new Texture2D(lado, lado, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
-        var px = new Color32[lado * lado];
-        for (int y = 0; y < lado; y++)
-            for (int x = 0; x < lado; x++)
-            {
-                float v = y / (lado - 1f);                        // 0 abajo, 1 arriba (la punta)
-                float mitad = (1f - v) * 0.5f;                    // media anchura a esa altura
-                float dx = Mathf.Abs(x / (lado - 1f) - 0.5f);
-                float a = Mathf.Clamp01((mitad - dx) * lado * 0.5f);
                 px[y * lado + x] = new Color32(255, 255, 255, (byte)(a * 255f));
             }
         tex.SetPixels32(px); tex.Apply();

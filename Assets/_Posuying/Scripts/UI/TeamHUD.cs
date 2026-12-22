@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Lista de jugadores de la partida con su nombre y su vida.
-// Se ve siempre, aunque estes lejos de tus companeros.
+// Equipo, arriba a la izquierda: vidas compartidas (un rombo por vida) y debajo los
+// companeros y NPC con su nombre y su vida. Se ve aunque esten lejos.
+//
+// Tu propia vida no sale aqui: esta abajo, en grande (HUD).
 //
 // Se pone en el Canvas; se construye sola.
 public class TeamHUD : MonoBehaviour
@@ -13,29 +15,26 @@ public class TeamHUD : MonoBehaviour
 
     [Header("Colocacion")]
     public Vector2 anchorPosition = new Vector2(20f, -50f);   // desde arriba a la izquierda
-    public float rowWidth = 220f;
-    public float rowHeight = 34f;
 
-    [Header("Estilo")]
-    public Color backgroundColor = new Color(0f, 0f, 0f, 0.45f);
-    public Color barBackColor = new Color(0f, 0f, 0f, 0.6f);
-    public Color ownColor = new Color(1f, 0.95f, 0.6f, 1f);
-    public Color otherColor = Color.white;
-    [Tooltip("Mismo verde que las etiquetas de nombre, para reconocerlos igual")]
-    public Color npcColor = new Color(0.7f, 1f, 0.75f, 1f);
+    private const float Ancho = 210f, AltoFila = 38f, LadoVida = 11f;
 
     private class Row
     {
         public GameObject root;
-        public Text label;
-        public RectTransform fill;
-        public float fullWidth;
+        public Text label, estado;
+        public Image marca, fill;
+        public float vista = -1f;
+        public string nombre, textoEstado;
     }
 
-    private RectTransform _container;
+    private RectTransform _container, _filas;
     private readonly List<Row> _rows = new List<Row>();
-    private Font _font;
+    private readonly List<Image> _vidas = new List<Image>();
+    private int _vidasVistas = -1;
+    private float _vidaPerdida;
     private bool _built;
+
+    private static readonly Vector2 ArribaIzq = new Vector2(0f, 1f);
 
     void Update()
     {
@@ -48,148 +47,112 @@ public class TeamHUD : MonoBehaviour
         var players = NetworkPlayer.AllPlayers;
         var npcs = NpcSurvivor.All;
 
-        // Fuera de partida no hay nada que mostrar
-        // En la sala de espera ya se ve a cada jugador con su nombre: la lista sobra
-        _container.gameObject.SetActive(players.Count > 0 && SalaEspera.EnJuego);
-        if (players.Count == 0) return;
+        // Ni fuera de partida, ni en la sala de espera, ni sobre los menus
+        bool fin = MatchManager.Instance != null && MatchManager.Instance.MatchOver;
+        bool ver = players.Count > 0 && SalaEspera.EnJuego && !fin && !UIState.NetMenuOpen && !ModoArcade.SinMapa;
+        if (_container.gameObject.activeSelf != ver) _container.gameObject.SetActive(ver);
+        if (!ver) return;
 
-        EnsureRows(players.Count + npcs.Count);
+        Vidas();
 
         // Primero las personas y despues los NPC, para que la lista no baile
         // cuando un NPC muere y vuelve a salir.
         int filled = 0;
-
         for (int i = 0; i < players.Count; i++)
         {
             PlayerController player = players[i];
-            if (player == null) continue;
+            if (player == null || player == NetworkPlayer.LocalPlayer) continue;
 
-            var nameComponent = player.GetComponent<PlayerName>();
-            string playerName = nameComponent != null ? nameComponent.Name : "Jugador";
-
-            _rows[filled].root.SetActive(true);
-            UpdateRow(_rows[filled], playerName, player.GetHealth(), player.GetMaxHealth(),
-                      player == NetworkPlayer.LocalPlayer, false);
-            filled++;
+            var nombre = player.GetComponent<PlayerName>();
+            var caida = player.GetComponent<PlayerDownedState>();
+            string estado = caida == null ? "" : caida.IsOut ? "FUERA" : caida.IsDowned
+                ? "ABATIDO " + Mathf.CeilToInt(caida.BleedRemaining) + " s" : "";
+            UpdateRow(filled++, nombre != null ? nombre.Name : "Jugador", player.GetHealth(), player.GetMaxHealth(), estado, EstiloHud.Texto);
         }
-
         for (int i = 0; i < npcs.Count; i++)
         {
             NpcSurvivor npc = npcs[i];
             if (npc == null) continue;
+            UpdateRow(filled++, npc.Name, npc.GetHealth(), npc.GetMaxHealth(), "", EstiloHud.Verde);
+        }
+        for (int i = filled; i < _rows.Count; i++)
+            if (_rows[i].root.activeSelf) _rows[i].root.SetActive(false);
+    }
 
-            _rows[filled].root.SetActive(true);
-            UpdateRow(_rows[filled], npc.Name, npc.GetHealth(), npc.GetMaxHealth(), false, true);
-            filled++;
+    private void Vidas()
+    {
+        int vidas = MatchManager.Instance != null ? MatchManager.Instance.Lives : 0;
+        int huecos = MatchManager.Instance != null ? Mathf.Max(MatchManager.Instance.coopLives, vidas) : 0;
+        while (_vidas.Count < huecos)
+        {
+            var v = EstiloHud.Caja("Vida", _container, ArribaIzq, new Vector2(74f + _vidas.Count * 20f, -11f),
+                                   Vector2.one * LadoVida, EstiloHud.Texto);
+            v.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            v.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            _vidas.Add(v);
         }
 
-        for (int i = filled; i < _rows.Count; i++)
-            _rows[i].root.SetActive(false);
+        if (vidas != _vidasVistas)
+        {
+            if (_vidasVistas > vidas) _vidaPerdida = 1f;
+            _vidasVistas = vidas;
+        }
+        _vidaPerdida = Mathf.MoveTowards(_vidaPerdida, 0f, Time.unscaledDeltaTime * 0.8f);
+        Color llena = vidas <= 1 ? EstiloHud.Rojo : vidas == 2 ? EstiloHud.Ambar : EstiloHud.Texto;
+        for (int i = 0; i < _vidas.Count; i++)
+        {
+            bool queda = i < vidas;
+            // La que se acaba de perder se apaga en rojo
+            bool ultima = i == vidas && _vidaPerdida > 0f;
+            _vidas[i].color = queda ? llena : ultima ? Color.Lerp(new Color(0.12f, 0.125f, 0.14f, 0.8f), EstiloHud.Rojo, _vidaPerdida)
+                                                     : new Color(0.12f, 0.125f, 0.14f, 0.8f);
+            _vidas[i].rectTransform.localScale = Vector3.one * (ultima ? 1f + _vidaPerdida * 0.8f : 1f);
+        }
     }
 
     private void TryBuild()
     {
         if (canvas == null)
             canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
-
         if (canvas == null) return;
 
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-        GameObject go = new GameObject("ListaJugadores", typeof(RectTransform));
-        _container = go.GetComponent<RectTransform>();
-        _container.SetParent(canvas.transform, false);
-        _container.anchorMin = _container.anchorMax = new Vector2(0f, 1f);
-        _container.pivot = new Vector2(0f, 1f);
-        _container.anchoredPosition = anchorPosition;
-        _container.sizeDelta = new Vector2(rowWidth, rowHeight);
-
+        _container = EstiloHud.Nodo("Equipo", canvas.transform, ArribaIzq, anchorPosition, new Vector2(Ancho, 24f));
+        _container.SetAsFirstSibling();   // nunca por encima de un menu
+        EstiloHud.Rotulo("Titulo", _container, ArribaIzq, Vector2.zero, new Vector2(70f, 22f), 14,
+                         TextAnchor.MiddleLeft, EstiloHud.Suave).text = EstiloMenu.Espaciado("VIDAS");
+        _filas = EstiloHud.Nodo("Companeros", _container, ArribaIzq, new Vector2(0f, -34f), new Vector2(Ancho, 0f));
         _built = true;
-    }
-
-    private void EnsureRows(int needed)
-    {
-        while (_rows.Count < needed)
-            _rows.Add(CreateRow(_rows.Count));
     }
 
     private Row CreateRow(int index)
     {
-        GameObject rowGO = new GameObject("Jugador" + index, typeof(RectTransform), typeof(Image));
-        RectTransform rt = rowGO.GetComponent<RectTransform>();
-        rt.SetParent(_container, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.sizeDelta = new Vector2(rowWidth, rowHeight);
-        rt.anchoredPosition = new Vector2(0f, -index * (rowHeight + 4f));
-        rowGO.GetComponent<Image>().color = backgroundColor;
-
-        // Nombre
-        Text label = NewText("Nombre", rowGO.transform,
-            new Vector2(8f, -2f), new Vector2(rowWidth - 16f, 18f),
-            14, TextAnchor.MiddleLeft, Color.white);
-
-        // Fondo de la barra
-        GameObject backGO = new GameObject("BarraFondo", typeof(RectTransform), typeof(Image));
-        RectTransform back = backGO.GetComponent<RectTransform>();
-        back.SetParent(rt, false);
-        back.anchorMin = back.anchorMax = new Vector2(0f, 1f);
-        back.pivot = new Vector2(0f, 1f);
-        back.sizeDelta = new Vector2(rowWidth - 16f, 8f);
-        back.anchoredPosition = new Vector2(8f, -22f);
-        backGO.GetComponent<Image>().color = barBackColor;
-
-        // Relleno de la barra
-        GameObject fillGO = new GameObject("BarraVida", typeof(RectTransform), typeof(Image));
-        RectTransform fill = fillGO.GetComponent<RectTransform>();
-        fill.SetParent(back, false);
-        fill.anchorMin = fill.anchorMax = new Vector2(0f, 0.5f);
-        fill.pivot = new Vector2(0f, 0.5f);
-        fill.sizeDelta = new Vector2(rowWidth - 16f, 8f);
-        fill.anchoredPosition = Vector2.zero;
-        fillGO.GetComponent<Image>().color = Color.green;
-
-        return new Row
-        {
-            root = rowGO,
-            label = label,
-            fill = fill,
-            fullWidth = rowWidth - 16f
-        };
+        var rt = EstiloHud.Nodo("Companero" + index, _filas, ArribaIzq, new Vector2(0f, -index * (AltoFila + 6f)), new Vector2(Ancho, AltoFila));
+        EstiloHud.Caja("Fondo", rt, ArribaIzq, Vector2.zero, new Vector2(Ancho + 40f, AltoFila),
+                       EstiloHud.Alfa(EstiloHud.Fondo, 0.8f), EstiloHud.FranjaIzquierda);
+        var r = new Row { root = rt.gameObject };
+        r.marca = EstiloHud.Caja("Marca", rt, ArribaIzq, Vector2.zero, new Vector2(3f, AltoFila), EstiloHud.Texto);
+        r.label = EstiloHud.Rotulo("Nombre", rt, ArribaIzq, new Vector2(12f, -4f), new Vector2(Ancho - 12f, 20f), 16, TextAnchor.MiddleLeft, EstiloHud.Texto);
+        r.estado = EstiloHud.Rotulo("Estado", rt, new Vector2(1f, 1f), new Vector2(0f, -4f), new Vector2(110f, 20f), 13, TextAnchor.MiddleRight, EstiloHud.Rojo);
+        EstiloHud.Caja("BarraFondo", rt, ArribaIzq, new Vector2(12f, -28f), new Vector2(Ancho - 12f, 5f), EstiloHud.FondoBarra);
+        r.fill = EstiloHud.Caja("Barra", rt, ArribaIzq, new Vector2(12f, -28f), new Vector2(Ancho - 12f, 5f), EstiloHud.Hueso);
+        return r;
     }
 
-    private void UpdateRow(Row row, string label, float health, float maxHealth,
-                           bool isLocal, bool isNpc)
+    private void UpdateRow(int i, string nombre, float vida, float max, string estado, Color color)
     {
-        float ratio = maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
+        while (_rows.Count <= i) _rows.Add(CreateRow(_rows.Count));
+        Row r = _rows[i];
+        if (!r.root.activeSelf) { r.root.SetActive(true); r.vista = -1f; }
 
-        row.label.text = (isLocal ? "> " : "") + label + "   " + Mathf.RoundToInt(health);
-        row.label.color = isLocal ? ownColor : (isNpc ? npcColor : otherColor);
+        float f = max > 0f ? Mathf.Clamp01(vida / max) : 0f;
+        r.vista = r.vista < 0f ? f : Mathf.MoveTowards(r.vista, f, Time.unscaledDeltaTime * 1.5f);
+        if (r.nombre != nombre) r.label.text = r.nombre = nombre;
+        if (r.textoEstado != estado) r.estado.text = r.textoEstado = estado;
 
-        Vector2 size = row.fill.sizeDelta;
-        size.x = row.fullWidth * ratio;
-        row.fill.sizeDelta = size;
-
-        row.fill.GetComponent<Image>().color = Color.Lerp(Color.red, Color.green, ratio);
-    }
-
-    private Text NewText(string name, Transform parent, Vector2 position, Vector2 size,
-        int fontSize, TextAnchor anchor, Color color)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform));
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.SetParent(parent, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.sizeDelta = size;
-        rt.anchoredPosition = position;
-
-        Text text = go.AddComponent<Text>();
-        text.font = _font;
-        text.fontSize = fontSize;
-        text.alignment = anchor;
-        text.color = color;
-        text.raycastTarget = false;
-        return text;
+        bool mal = estado.Length > 0;
+        r.label.color = mal ? EstiloHud.Suave : color;
+        r.marca.color = mal ? EstiloHud.Rojo : color;
+        r.fill.color = EstiloHud.ColorVida(f);
+        r.fill.rectTransform.sizeDelta = new Vector2((Ancho - 12f) * r.vista, 5f);
     }
 }

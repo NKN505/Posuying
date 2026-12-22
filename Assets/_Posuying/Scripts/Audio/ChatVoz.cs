@@ -101,7 +101,7 @@ public class ChatVoz : NetworkBehaviour
 #endif
         if (Microphone.devices.Length == 0)
         {
-            if (!_avisadoSinMicro) Notifications.Show("Chat de voz: no se encuentra ningun microfono");
+            if (!_avisadoSinMicro) Notifications.Show("Chat de voz: no se encuentra ningún micrófono");
             _avisadoSinMicro = true;
             return;
         }
@@ -234,13 +234,13 @@ public class ChatVoz : NetworkBehaviour
         if (!IsSpawned || Event.current.type != EventType.Repaint) return;
 
         string texto = "";
-        if (_transmitiendo) texto += "<color=#7CFF8A><b>● HABLANDO</b></color>\n";
+        if (_transmitiendo) texto += "<color=#8FCC99>● HABLANDO</color>\n";
 
         foreach (var par in _ultimaVoz)
         {
             if (Time.unscaledTime - par.Value > 0.4f) continue;
             if (par.Key == NetworkManager.LocalClientId) continue;
-            texto += "<color=#ffd27a>♪ " + NombreDe(par.Key) + "</color>\n";
+            texto += "<color=#E8B07A>● " + NombreDe(par.Key) + "</color>\n";
         }
         if (texto.Length == 0) return;
 
@@ -248,15 +248,8 @@ public class ChatVoz : NetworkBehaviour
         float scale = Screen.height / ReferenceHeight;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
 
-        var estilo = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 18, alignment = TextAnchor.UpperLeft };
-        Rect zona = new Rect(24f, ReferenceHeight - 252f, 400f, 120f);   // entre el chat y el minimapa
-
-        Color antes = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, 0.85f);
-        GUI.Label(new Rect(zona.x + 2f, zona.y + 2f, zona.width, zona.height),
-                  System.Text.RegularExpressions.Regex.Replace(texto, "</?color[^>]*>", ""), estilo);
-        GUI.color = antes;
-        GUI.Label(zona, texto, estilo);
+        // Encima del minimapa, por debajo del chat
+        EstiloHud.Etiqueta(new Rect(24f, ReferenceHeight - 252f, 400f, 120f), texto, EstiloHud.Gui(16, TextAnchor.UpperLeft), Color.white);
 
         GUI.matrix = previous;
     }

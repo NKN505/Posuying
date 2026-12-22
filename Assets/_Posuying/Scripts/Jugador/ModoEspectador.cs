@@ -121,7 +121,7 @@ public class ModoEspectador : MonoBehaviour
             _camara.transform.LookAt(t.position + Vector3.up * alturaMirada);
         }
         _camara.gameObject.SetActive(true);
-        Notifications.Show("Estas fuera de combate: sigues a tus companeros (clic para cambiar)");
+        Notifications.Show("Estás fuera de combate: sigues a tus compañeros (clic para cambiar)");
     }
 
     private void Terminar()
@@ -158,13 +158,17 @@ public class ModoEspectador : MonoBehaviour
         if (!_activo || _objetivos.Count == 0) return;
 
         var nombre = _objetivos[Mathf.Clamp(_indice, 0, _objetivos.Count - 1)].GetComponent<PlayerName>();
-        string texto = "<b>ESPECTANDO A " + (nombre != null ? nombre.Name.ToUpper() : "UN COMPANERO") + "</b>" +
-                       (_objetivos.Count > 1 ? "   ·   clic para cambiar" : "");
-
-        float escala = Screen.height / 1080f;
-        var estilo = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, richText = true,
-                                                     fontSize = Mathf.RoundToInt(22 * escala) };
-        GUI.Label(new Rect(0f, Screen.height - 110f * escala, Screen.width, 40f * escala), texto, estilo);
+        if (Event.current.type != EventType.Repaint || UIState.NetMenuOpen) return;
+        float escala = Screen.height / 1080f, ancho = Screen.width / escala;
+        Matrix4x4 antes = GUI.matrix;
+        GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(escala, escala, 1f));
+        EstiloHud.FranjaGui(new Rect(ancho / 2f - 380f, 880f, 760f, 76f), 1f);
+        EstiloHud.Etiqueta(new Rect(0f, 886f, ancho, 20f), EstiloMenu.Espaciado("OBSERVANDO"),
+                           EstiloHud.Gui(14, TextAnchor.MiddleCenter), EstiloMenu.AcentoTexto);
+        EstiloHud.Etiqueta(new Rect(0f, 908f, ancho, 40f), (nombre != null ? nombre.Name : "Compañero") +
+                           (_objetivos.Count > 1 ? "   <color=#A9A59F><size=17>clic para cambiar</size></color>" : ""),
+                           EstiloHud.Gui(28, TextAnchor.MiddleCenter), EstiloHud.Texto);
+        GUI.matrix = antes;
     }
 
     void OnDisable()
