@@ -105,11 +105,35 @@ public abstract class EnemyBehaviour : Character
     public static readonly System.Collections.Generic.List<EnemyBehaviour> All =
         new System.Collections.Generic.List<EnemyBehaviour>();
 
+    // ---------- Huesos pegados al cuerpo ----------
+    // Los huesos del ragdoll llevan Rigidbody con interpolacion. En vida eso hace que
+    // la fisica los vuelva a poner donde estaban, y el que la animacion no recoloca
+    // (la raiz del Nemesis, las patas del Alertador) se quedaba atras mientras el
+    // enemigo andaba: malla estirada, o un enemigo invisible que pegaba igual.
+    // Vivo, sin interpolar; se vuelve a poner cuando el cadaver cae.
+    private RagdollDeath _muerte;
+    private Rigidbody[] _huesos;
+    private bool _huesosSuaves;
+
+    private void SuavizarHuesos(bool si)
+    {
+        if (_huesos == null)
+        {
+            _muerte = GetComponent<RagdollDeath>();
+            _huesos = GetComponentsInChildren<Rigidbody>(true);
+        }
+        _huesosSuaves = si;
+        foreach (var hueso in _huesos)
+            if (hueso != null && hueso.transform != transform)
+                hueso.interpolation = si ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
+    }
+
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
 
         if (!All.Contains(this)) All.Add(this);
+        SuavizarHuesos(false);
 
         if (IsServer)
         {
@@ -134,6 +158,9 @@ public abstract class EnemyBehaviour : Character
     protected override void Update()
     {
         base.Update();
+
+        // Ya manda la fisica: ahora si conviene suavizar los huesos
+        if (!_huesosSuaves && _muerte != null && _muerte.EnRagdoll) SuavizarHuesos(true);
 
         // La IA es autoridad del servidor: los clientes solo ven el resultado
         if (!IsServer) return;
