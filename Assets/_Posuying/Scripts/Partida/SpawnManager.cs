@@ -25,6 +25,10 @@ public class SpawnManager : MonoBehaviour
 
     public Transform GetSpawnPoint()
     {
+        // En Arcade, los puntos del mapa generado (los de la escena son de Historia)
+        var spawnPoints = ModoArcade.Activo
+            ? (MapaArcade.Actual != null ? MapaArcade.Actual.puntosJugador : null) : this.spawnPoints;
+
         if (spawnPoints == null || spawnPoints.Count == 0)
             return null;
 

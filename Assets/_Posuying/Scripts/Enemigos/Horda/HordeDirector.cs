@@ -121,7 +121,7 @@ public class HordeDirector : MonoBehaviour
         if (NetworkPlayer.AllPlayers.Count == 0) return;
 
         // En la sala de espera todavia no hay partida
-        if (!SalaEspera.EnJuego) return;
+        if (!SalaEspera.EnJuego || ModoArcade.Preparando) return;
 
         PruneDead();
         AjustarDificultad();
@@ -180,6 +180,13 @@ public class HordeDirector : MonoBehaviour
 
         // Cambia poco a poco: que no desaparezca media horda de golpe
         FactorDificultad = Mathf.MoveTowards(FactorDificultad, objetivo, 0.15f);
+    }
+
+    /// <summary>Un pico de panico ahora mismo, de esa duracion (la resistencia del modo Arcade).</summary>
+    public void Forzar(float segundos)
+    {
+        _panicEndTime = Mathf.Max(_panicEndTime, Time.time + segundos);
+        _panicTimer = segundos + Random.Range(panicEverySeconds.x, panicEverySeconds.y);
     }
 
     private void UpdatePanic()

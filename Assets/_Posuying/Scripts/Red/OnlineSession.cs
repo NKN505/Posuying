@@ -24,6 +24,7 @@ public class OnlineSession : MonoBehaviour
     public static string SessionType => "posuying-" + Plataforma.Version;
 
     private const string PropiedadVersion = "version";
+    public const string PropiedadModo = "modo";
 
     // Todos, en cualquier plataforma, hablan con el Relay por WebSocket seguro.
     // El navegador SOLO puede usar ese; si los de PC o movil usaran otro (DTLS,
@@ -41,6 +42,7 @@ public class OnlineSession : MonoBehaviour
         public int maxPlayers = 4;
         public bool isPrivate = false;
         public string password = "";
+        public bool arcade = false;      // mapas generados en vez del de Historia
     }
 
     // Partidas encontradas al buscar
@@ -212,6 +214,10 @@ public class OnlineSession : MonoBehaviour
                 // Indice de texto 3: el SDK se reserva el 1 y el 2
                 options.SessionProperties[PropiedadVersion] = new SessionProperty(
                     Plataforma.VersionRed, VisibilityPropertyOptions.Public, PropertyIndex.String3);
+
+                options.SessionProperties[PropiedadModo] = new SessionProperty(
+                    config.arcade ? "arcade" : "historia", VisibilityPropertyOptions.Public);
+                ModoArcade.Elegido = config.arcade;   // lo lee al arrancar la red
 
                 if (!string.IsNullOrWhiteSpace(config.password))
                     options.Password = config.password.Trim();

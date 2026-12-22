@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c51b03317df02e4bbe8ca1eaf4448fe, type: 3}
+  m_Name: PaletaArcade
+  m_EditorClassIdentifier: 
+  bloques:
+  - {fileID: 4630700914979647466, guid: 57fef167b0cf51d4fa9937aa34446433, type: 3}
+  - {fileID: 265424044128274865, guid: 4d8094d67a84730458f64ad0fcefc233, type: 3}
+  - {fileID: 1034697234420780650, guid: 3cef763ff3277df42bad8d3a4fa76287, type: 3}
+  - {fileID: 4897249723585164220, guid: 87539686e3154c64db04ddcdef3bfcda, type: 3}
+  - {fileID: 1840924691323886380, guid: 9ce831721966696439151e1d774ea02f, type: 3}
+  - {fileID: 1598195855442742854, guid: c24d2d733237b9a49a365ffea957f3bc, type: 3}
+  - {fileID: 3509676231114683717, guid: 8c30b1805bbb3194889bbb9497db2617, type: 3}
+  - {fileID: 368540493265085260, guid: 8f09d1ad13e880941b6fe753c7627b94, type: 3}
+  - {fileID: 3511290782120942959, guid: 04aac5a17626857458562ffd5b31d2c1, type: 3}
+  - {fileID: 143164624226011461, guid: eb02923512c5e0849a9e97991cb19a8e, type: 3}
+  - {fileID: 836649866799855973, guid: 3a27173feff7fee4ebb7cea4a58133c6, type: 3}
+  - {fileID: 8656022163837742011, guid: cbb71b11421e30c439b50f184ba2d928, type: 3}
+  - {fileID: 3107261895624057051, guid: 7c1395b7bd8200a44b3542966455c35a, type: 3}
+  - {fileID: 4357522382473927389, guid: edd29046112050943a35b299a1316999, type: 3}
+  - {fileID: 3969278534342252661, guid: 9b7016b4606741349a186ad38d802869, type: 3}
+  - {fileID: 6039543704696913814, guid: 6e73a6429032e65408de3bc7f909745e, type: 3}
+  - {fileID: 5777302358766877372, guid: b5ea4b18d0316394fba7e975b6038996, type: 3}
+  - {fileID: 6901512094338126631, guid: 73b6c6cb8f89d7a45a6cd6eecd709d7e, type: 3}
+  - {fileID: 5610566251422710350, guid: 17bb6d911480a9d40aeb25ebb4d1bcb0, type: 3}
+  - {fileID: 6244959884772197503, guid: 338d32c7dd5d84449a6ce1ed5c80a553, type: 3}
+  - {fileID: 127923117927299959, guid: f6486418f6d86e841a61c176c705c816, type: 3}
+  - {fileID: 830289709476960827, guid: 8c6eeb689b67b5d46842c9417c1caa29, type: 3}
+  - {fileID: 4497441131073153373, guid: abaa88c738be4f44ea441c26a022bf0e, type: 3}
+  - {fileID: 1300642290214270252, guid: 99273b136e6644a4aa8d3e09b935026d, type: 3}
+  terreno: {fileID: 2100000, guid: a107347258e593b47a1cd035a84852b0, type: 2}
+  hierbaPorNivel:
+  - {r: 0.7372549, g: 0.78431374, b: 0.6745098, a: 1}
+  - {r: 0.78431374, g: 0.78431374, b: 0.6039216, a: 1}
+  - {r: 0.65882355, g: 0.6666667, b: 0.59607846, a: 1}
+  muro: {fileID: 2100000, guid: 6229d17804dd968449a4d64884e11a51, type: 2}
+  muros:
+  - {fileID: 2100000, guid: 6229d17804dd968449a4d64884e11a51, type: 2}
+  - {fileID: 2100000, guid: f7475d66dc069e34696b722ab0994ecc, type: 2}
+  - {fileID: 2100000, guid: 48bbfc92a6408584fb95647e0bbc9d45, type: 2}
+  - {fileID: 2100000, guid: 09adfae424407f342a2f21e3b9f13aec, type: 2}
+  - {fileID: 2100000, guid: 96a4f71de149c39429dac22cd16d9070, type: 2}
+  chapa: {fileID: 2100000, guid: 3c6c9f2911f26b245b84645b8ff2c9c2, type: 2}
+  chapas:
+  - {fileID: 2100000, guid: 3c6c9f2911f26b245b84645b8ff2c9c2, type: 2}
+  - {fileID: 2100000, guid: a6b511e1e70df6b4e8ebdb73b2c6cc22, type: 2}
+  - {fileID: 2100000, guid: 2a4a1e6fd421c1b4a9e5f4822fe29412, type: 2}
+  - {fileID: 2100000, guid: 069bdd8fd4e25a646b57a907c3440b50, type: 2}
+  plantas:
+  - {fileID: 4300000, guid: 8f47a84b6855cc7478ee9fec0c78744c, type: 2}
+  - {fileID: 4300000, guid: f664367930db38a4ea6d7004e61bf55c, type: 2}
+  - {fileID: 4300000, guid: 10e063857dbf0774d9f815fc8880719c, type: 2}
+  hojasPlantas: {fileID: 2100000, guid: 040fc0a41ee67434ca1b590dc635f582, type: 2}
+  llaves:
+  - {fileID: 919132149155446097, guid: 3b17a0df5f8abb34e964b6ecc3bb52e9, type: 3}
+  - {fileID: 919132149155446097, guid: 6014133d029ddff4bb2a5ed70d12f46f, type: 3}
+  - {fileID: 919132149155446097, guid: 26d7863ffe71f7248a17989f782e6794, type: 3}
+  - {fileID: 919132149155446097, guid: ba2b0ffa1175e4a419065f62a9900757, type: 3}

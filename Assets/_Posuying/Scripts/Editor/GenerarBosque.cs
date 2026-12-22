@@ -17,7 +17,8 @@ using UnityEngine.Rendering;
 //      borde mas cercano (el suelo, no los tejados).
 //   3. El suelo sale de esas alturas: pegado al borde a su misma altura y subiendo poco a
 //      poco hacia fuera, con lomas suaves.
-//   4. Los pinos, por toda la franja, mas apretados cerca del borde.
+//   4. Los pinos, por toda la franja, mas apretados cerca del borde. Aqui solo se decide
+//      donde van; los arboles en si los hace GenerarArboles.
 public static class GenerarBosque
 {
     private const string Carpeta = "Assets/_Posuying/Resources/Bosque";
@@ -26,19 +27,15 @@ public static class GenerarBosque
     private const float Separacion = 4f;     // entre pinos (con desorden)
     private const int Semilla = 2026;
 
-    // Tipos de pino: altura total, donde empieza la copa, radio de la copa, pisos de ramas
-    private struct Tipo
-    {
-        public string nombre; public float alto, baseCopa, radio; public int pisos; public bool seco; public float peso;
-        public float escalaMin, escalaMax;
-    }
+    // Tipos de arbol, en el mismo orden que en GenerarArboles: cuantos salen y de que tamano
+    private struct Tipo { public float peso, escalaMin, escalaMax; }
 
     private static readonly Tipo[] Tipos =
     {
-        new Tipo { nombre = "PinoAlto",  alto = 16f, baseCopa = 3.2f, radio = 2.6f, pisos = 5, peso = 0.38f, escalaMin = 0.85f, escalaMax = 1.3f },
-        new Tipo { nombre = "PinoMedio", alto = 11f, baseCopa = 1.8f, radio = 2.2f, pisos = 4, peso = 0.34f, escalaMin = 0.85f, escalaMax = 1.25f },
-        new Tipo { nombre = "PinoJoven", alto = 6f,  baseCopa = 0.5f, radio = 1.5f, pisos = 3, peso = 0.21f, escalaMin = 0.7f,  escalaMax = 1.15f },
-        new Tipo { nombre = "PinoSeco",  alto = 10f, seco = true,                            peso = 0.07f, escalaMin = 0.8f,  escalaMax = 1.2f },
+        new Tipo { peso = 0.38f, escalaMin = 0.85f, escalaMax = 1.3f },    // alto
+        new Tipo { peso = 0.34f, escalaMin = 0.85f, escalaMax = 1.25f },   // medio
+        new Tipo { peso = 0.21f, escalaMin = 0.7f,  escalaMax = 1.15f },   // joven
+        new Tipo { peso = 0.07f, escalaMin = 0.8f,  escalaMax = 1.2f },    // seco
     };
 
     [MenuItem("Posuying/Entorno/Generar bosque")]
@@ -260,34 +257,21 @@ public static class GenerarBosque
         datos.tamTrozo = tamTrozo; datos.trozosX = trozosX; datos.trozosZ = trozosZ;
         datos.inicioTrozo = inicio;
 
-        datos.tronco = CrearMaterial("MatTronco", "Universal Render Pipeline/Simple Lit", new Color(0.16f, 0.12f, 0.09f), true, null);
-        datos.hojas = CrearMaterial("MatHojas", "Universal Render Pipeline/Simple Lit", new Color(0.07f, 0.11f, 0.08f), true, null);
         datos.materialSuelo = CrearMaterial("MatSuelo", "Universal Render Pipeline/Lit", new Color(0.55f, 0.52f, 0.46f), false, TexturaSuelo());
 
         AssetDatabase.CreateAsset(datos, rutaDatos);
         mallaSuelo.name = "SueloBosque";
         AssetDatabase.AddObjectToAsset(mallaSuelo, datos);
         datos.suelo = mallaSuelo;
-        datos.pinosCerca = new Mesh[Tipos.Length];
-        datos.pinosLejos = new Mesh[Tipos.Length];
-        int carasCerca = 0;
-        for (int k = 0; k < Tipos.Length; k++)
-        {
-            datos.pinosCerca[k] = Pino(Tipos[k], false); datos.pinosCerca[k].name = Tipos[k].nombre;
-            datos.pinosLejos[k] = Pino(Tipos[k], true); datos.pinosLejos[k].name = Tipos[k].nombre + "_Lejos";
-            AssetDatabase.AddObjectToAsset(datos.pinosCerca[k], datos);
-            AssetDatabase.AddObjectToAsset(datos.pinosLejos[k], datos);
-            carasCerca = Mathf.Max(carasCerca, Caras(datos.pinosCerca[k]));
-        }
+        datos.arboles = AssetDatabase.LoadAssetAtPath<ArbolesDatos>(Carpeta + "/Arboles.asset");
         EditorUtility.SetDirty(datos);
         AssetDatabase.SaveAssets();
 
         return pos.Count + " pinos en una franja de " + Franja + " m alrededor del mapa.\n" +
-               "Suelo: " + mallaSuelo.vertexCount + " vertices. Pino detallado: como mucho " + carasCerca + " caras.\n" +
+               "Suelo: " + mallaSuelo.vertexCount + " vertices.\n" +
+               (datos.arboles == null ? "FALTAN LOS ARBOLES: usa Posuying > Entorno > Generar arboles.\n" : "") +
                "Al jugar solo se dibujan los cercanos a la camara.";
     }
-
-    private static int Caras(Mesh m) { int n = 0; for (int s = 0; s < m.subMeshCount; s++) n += (int)m.GetIndexCount(s); return n / 3; }
 
     // Hay algo del mapa en el sitio o muy cerca (2,5 m)
     private static bool TocaMapa(Vector3 p, float techo, int capas)
@@ -354,122 +338,6 @@ public static class GenerarBosque
         Vector3 n = Vector3.Cross(v[b] - v[a], v[c] - v[a]);
         if (n.y < 0f) { int t = b; b = c; c = t; }
         tris.Add(a); tris.Add(b); tris.Add(c);
-    }
-
-    // ---------- El pino ----------
-    // Low-poly de caras planas: tronco de pocos lados y pisos de ramas en cono, un poco
-    // irregulares para que no parezcan todos iguales. Submalla 0 = tronco, 1 = copa.
-
-    private class Constructor
-    {
-        public readonly List<Vector3> v = new List<Vector3>();
-        public readonly List<Vector3> n = new List<Vector3>();
-        public readonly List<int> tronco = new List<int>(), copa = new List<int>();
-
-        // Triangulo de cara plana; "fuera" decide hacia donde mira
-        public void Tri(List<int> destino, Vector3 a, Vector3 b, Vector3 c, Vector3 fuera)
-        {
-            Vector3 normal = Vector3.Cross(b - a, c - a);
-            if (Vector3.Dot(normal, fuera) < 0f) { var t = b; b = c; c = t; normal = -normal; }
-            normal.Normalize();
-            int i = v.Count;
-            v.Add(a); v.Add(b); v.Add(c); n.Add(normal); n.Add(normal); n.Add(normal);
-            destino.Add(i); destino.Add(i + 1); destino.Add(i + 2);
-        }
-
-        public Mesh Malla()
-        {
-            var m = new Mesh();
-            m.SetVertices(v);
-            m.SetNormals(n);
-            m.subMeshCount = 2;
-            m.SetTriangles(tronco, 0);
-            m.SetTriangles(copa, 1);
-            m.RecalculateBounds();
-            return m;
-        }
-    }
-
-    private static Mesh Pino(Tipo t, bool lejos)
-    {
-        var rnd = new System.Random(t.nombre.GetHashCode() ^ (lejos ? 77 : 13));
-        float J(float a) => ((float)rnd.NextDouble() - 0.5f) * 2f * a;
-        var k = new Constructor();
-
-        if (t.seco)
-        {
-            // Pino muerto: tronco hasta arriba y unas ramas secas
-            Cilindro(k, Vector3.down * 0.4f, new Vector3(J(0.3f), t.alto, J(0.3f)), 0.28f, 0.03f, lejos ? 4 : 6);
-            int ramas = lejos ? 3 : 8;
-            for (int r = 0; r < ramas; r++)
-            {
-                float h = Mathf.Lerp(2.5f, t.alto * 0.9f, (r + 0.5f) / ramas);
-                float ang = (float)rnd.NextDouble() * 360f;
-                Vector3 dir = Quaternion.Euler(-Mathf.Lerp(15f, 40f, (float)rnd.NextDouble()), ang, 0f) * Vector3.forward;
-                float largo = Mathf.Lerp(2.2f, 0.8f, h / t.alto) * Mathf.Lerp(0.7f, 1.2f, (float)rnd.NextDouble());
-                Vector3 desde = new Vector3(0f, h, 0f);
-                Cilindro(k, desde, desde + dir * largo, 0.07f, 0.015f, 4);
-            }
-            return k.Malla();
-        }
-
-        // Tronco: se ve solo por debajo de la copa
-        float radioTronco = 0.035f * t.alto + 0.08f;
-        Cilindro(k, Vector3.down * 0.4f, new Vector3(0f, t.alto * 0.7f, 0f), radioTronco, radioTronco * 0.45f, lejos ? 4 : 6);
-
-        // Pisos de ramas: conos que se solapan, cada vez mas estrechos
-        int pisos = lejos ? Mathf.Max(2, t.pisos - 2) : t.pisos;
-        int lados = lejos ? 5 : 8;
-        float altoCopa = t.alto - t.baseCopa;
-        for (int p = 0; p < pisos; p++)
-        {
-            float f = p / (float)pisos;
-            float yBase = t.baseCopa + altoCopa * f * 0.9f;
-            float yPunta = p == pisos - 1 ? t.alto : yBase + altoCopa * (1.6f / pisos);
-            float r = t.radio * (1f - f * 0.78f);
-            Cono(k, yBase, yPunta, r, lados, !lejos, rnd);
-        }
-        return k.Malla();
-    }
-
-    private static void Cono(Constructor k, float yBase, float yPunta, float r, int lados, bool conBase, System.Random rnd)
-    {
-        float J(float a) => ((float)rnd.NextDouble() - 0.5f) * 2f * a;
-        var punta = new Vector3(J(r * 0.08f), yPunta, J(r * 0.08f));
-        float giro = (float)rnd.NextDouble() * Mathf.PI * 2f;
-        float caida = r * 0.2f;   // las puntas de las ramas cuelgan un poco
-        var anillo = new Vector3[lados];
-        for (int i = 0; i < lados; i++)
-        {
-            float a = giro + i * Mathf.PI * 2f / lados + J(0.25f / lados * Mathf.PI);
-            float rr = r * (1f + J(0.15f));
-            anillo[i] = new Vector3(Mathf.Cos(a) * rr, yBase - caida + J(caida * 0.4f), Mathf.Sin(a) * rr);
-        }
-        var centroBase = new Vector3(0f, yBase + r * 0.25f, 0f);
-        for (int i = 0; i < lados; i++)
-        {
-            Vector3 a = anillo[i], b = anillo[(i + 1) % lados];
-            Vector3 medio = (a + b) * 0.5f;
-            Vector3 fuera = new Vector3(medio.x, 0f, medio.z).normalized + Vector3.up * 0.35f;
-            k.Tri(k.copa, a, b, punta, fuera);
-            if (conBase) k.Tri(k.copa, a, b, centroBase, Vector3.down);   // el envés de las ramas
-        }
-    }
-
-    private static void Cilindro(Constructor k, Vector3 desde, Vector3 hasta, float r0, float r1, int lados)
-    {
-        Vector3 eje = (hasta - desde).normalized;
-        Vector3 lado1 = Vector3.Cross(eje, Mathf.Abs(eje.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
-        Vector3 lado2 = Vector3.Cross(eje, lado1);
-        for (int i = 0; i < lados; i++)
-        {
-            float a0 = i * Mathf.PI * 2f / lados, a1 = (i + 1) * Mathf.PI * 2f / lados;
-            Vector3 d0 = lado1 * Mathf.Cos(a0) + lado2 * Mathf.Sin(a0), d1 = lado1 * Mathf.Cos(a1) + lado2 * Mathf.Sin(a1);
-            Vector3 b0 = desde + d0 * r0, b1 = desde + d1 * r0, t0 = hasta + d0 * r1, t1 = hasta + d1 * r1;
-            Vector3 fuera = (d0 + d1).normalized;
-            k.Tri(k.tronco, b0, b1, t1, fuera);
-            k.Tri(k.tronco, b0, t1, t0, fuera);
-        }
     }
 
     // ---------- Materiales ----------

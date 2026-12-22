@@ -91,7 +91,7 @@ public class DirectorEspeciales : MonoBehaviour
         if (!activo) return;
         var red = NetworkManager.Singleton;
         if (red == null || !red.IsServer) return;
-        if (!SalaEspera.EnJuego || NetworkPlayer.AllPlayers.Count == 0) return;
+        if (!SalaEspera.EnJuego || ModoArcade.Preparando || NetworkPlayer.AllPlayers.Count == 0) return;
 
         int tercio = TercioActual();
         if (tercio != _tercioAnterior)
@@ -119,6 +119,14 @@ public class DirectorEspeciales : MonoBehaviour
             // Si no hay sitio ahora, se reintenta pronto sin gastar el intervalo
             t.proximo = Aparecer(t) ? Time.time + t.intervalo : Time.time + 3f;
         }
+    }
+
+    /// <summary>Empezar de cero: los relojes y las cuentas de todos los tipos (nivel nuevo de Arcade).</summary>
+    public void Reiniciar()
+    {
+        _tercioAnterior = -1;
+        foreach (var t in tipos)
+            if (t != null) { t.vivos.Clear(); t.aparecidos = 0; t.proximo = -1f; }
     }
 
     // El tercio mas avanzado al que ha llegado el equipo (nunca retrocede)

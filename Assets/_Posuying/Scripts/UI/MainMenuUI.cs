@@ -820,13 +820,27 @@ public partial class MainMenuUI : MonoBehaviour
         float w = _content.sizeDelta.x;
         float y = _content.sizeDelta.y / 2f - 12f;
 
-        Rotulo("Nombre de la partida", new Vector2(0f, y), w);
-        _nameInput = Input("nombre", "Partida de " + PlayerProfile.Name, _content,
-            new Vector2(0f, y - 32f), new Vector2(w, 40f), false);
-
-        // Dos columnas: jugadores (izquierda) y visibilidad (derecha)
-        y -= 92f;
+        // Dos columnas: nombre y jugadores (izquierda), modo y visibilidad (derecha)
         float izq = -w / 4f - 5f, der = w / 4f + 5f, col = w / 2f - 10f;
+
+        Rotulo("Nombre de la partida", new Vector2(izq, y), col);
+        _nameInput = Input("nombre", "Partida de " + PlayerProfile.Name, _content,
+            new Vector2(izq, y - 32f), new Vector2(col, 40f), false);
+
+        Rotulo("Mapa", new Vector2(der, y), col);
+        Button historia = null, arcade = null;
+        historia = Button("HISTORIA", _content, new Vector2(10f + 68f, y - 32f), new Vector2(136f, 36f), () =>
+        {
+            _arcade = false;
+            MarcarModo(historia, arcade);
+        });
+        arcade = Button("ARCADE", _content, new Vector2(10f + 68f + 140f, y - 32f), new Vector2(136f, 36f), () =>
+        {
+            _arcade = true;
+            MarcarModo(historia, arcade);
+        });
+
+        y -= 92f;
 
         Rotulo("Jugadores", new Vector2(izq, y), col);
         float x0 = -w / 2f;
@@ -866,6 +880,7 @@ public partial class MainMenuUI : MonoBehaviour
         _ayudaVisibilidad = Label("ayuda", "", _content, new Vector2(-w / 2f + 155f, abajo + 26f),
             new Vector2(310f, 40f), 13, TextAnchor.MiddleLeft, EstiloMenu.TextoTenue);
         MarcarVisibilidad(publica, privada);
+        MarcarModo(historia, arcade);
 
         Button("CREAR PARTIDA", _content, new Vector2(w / 2f - 120f, abajo + 26f),
             new Vector2(240f, 46f), () =>
@@ -877,18 +892,35 @@ public partial class MainMenuUI : MonoBehaviour
                     name = _nameInput.text,
                     maxPlayers = _maxPlayers,
                     isPrivate = _isPrivate,
-                    password = _passwordInput.text
+                    password = _passwordInput.text,
+                    arcade = _arcade
                 });
             }, accentColor, false);
+    }
+
+    private bool _arcade;
+
+    private void MarcarModo(Button historia, Button arcade)
+    {
+        if (historia != null) historia.GetComponent<BotonMenu>().Marcado = !_arcade;
+        if (arcade != null) arcade.GetComponent<BotonMenu>().Marcado = _arcade;
+        PonerAyudaCrear();
+    }
+
+    // Abajo a la izquierda: que significa lo elegido
+    private void PonerAyudaCrear()
+    {
+        if (_ayudaVisibilidad == null) return;
+        _ayudaVisibilidad.text =
+            (_arcade ? "Arcade: 3 niveles en mapas generados.\n" : "Historia: el mapa de la misión de la bomba.\n") +
+            (_isPrivate ? "Privada: solo se entra con el código." : "Pública: aparece en Buscar partida.");
     }
 
     private void MarcarVisibilidad(Button publica, Button privada)
     {
         if (publica != null) publica.GetComponent<BotonMenu>().Marcado = !_isPrivate;
         if (privada != null) privada.GetComponent<BotonMenu>().Marcado = _isPrivate;
-        if (_ayudaVisibilidad != null)
-            _ayudaVisibilidad.text = _isPrivate ? "Privada: solo se entra con el código."
-                                                : "Pública: aparece en Buscar partida.";
+        PonerAyudaCrear();
     }
 
     // ---------- Pestana BUSCAR ----------
@@ -949,6 +981,8 @@ public partial class MainMenuUI : MonoBehaviour
                     new Vector2(w - 220f, 42f), 16, TextAnchor.MiddleLeft, joinable ? EstiloMenu.Texto : EstiloMenu.TextoTenue);
 
                 string estado = (info.MaxPlayers - info.AvailableSlots) + "/" + info.MaxPlayers;
+                if (info.Properties != null && info.Properties.TryGetValue(OnlineSession.PropiedadModo, out var modo) &&
+                    modo.Value == "arcade") estado = "arcade   ·   " + estado;
                 if (info.HasPassword) estado = "con contraseña   ·   " + estado;
                 if (info.IsLocked) estado = "cerrada   ·   " + estado;
                 Label("estado", estado, fila.transform, new Vector2(w / 2f - 16f - 100f, 0f),

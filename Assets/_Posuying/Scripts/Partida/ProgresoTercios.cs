@@ -31,7 +31,7 @@ public class ProgresoTercios : NetworkBehaviour
 
     void Update()
     {
-        if (!IsServer || Time.time < _siguiente) return;
+        if (!IsServer || ModoArcade.Activo || Time.time < _siguiente) return;   // en Arcade manda el nivel
         _siguiente = Time.time + intervalo;
 
         int maximo = netTercio.Value;

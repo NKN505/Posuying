@@ -159,6 +159,7 @@ public class MatchManager : NetworkBehaviour
         // reapareceria en el tercio de la partida anterior.
         if (ProgresoTercios.Instance != null) ProgresoTercios.Instance.Reiniciar();
         if (MisionBomba.Instance != null) MisionBomba.Instance.Reiniciar();
+        if (ModoArcade.Instance != null) ModoArcade.Instance.Reiniciar();
         if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Reiniciar();
 
         // Todos vuelven a estar en pie y en su punto de aparicion

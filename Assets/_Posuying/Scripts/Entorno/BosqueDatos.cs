@@ -11,15 +11,16 @@ public class BosqueDatos : ScriptableObject
 
     [Header("Mallas y materiales")]
     public Mesh suelo;                       // el suelo de bosque alrededor del mapa
-    public Mesh[] pinosCerca;                // un tipo de pino por elemento (detallado)
-    public Mesh[] pinosLejos;                // los mismos, con muy pocas caras
+    public ArbolesDatos arboles;             // los arboles, si esto es un bosque
+    public Mesh[] pinosCerca;                // si son plantas: una malla por tipo...
+    public Mesh[] pinosLejos;                // ...y la de lejos (puede faltar)
     public Material tronco, hojas, materialSuelo;
 
     [Header("Arboles (todos los arrays tienen la misma longitud)")]
     public Vector3[] posicion;
     public float[] rumbo;                    // giro en grados
     public float[] escala;
-    public byte[] tipo;                      // indice en pinosCerca / pinosLejos
+    public byte[] tipo;                      // alto, medio, joven o seco; o indice en pinosCerca
 
     [Header("Troceado para dibujar solo los cercanos")]
     public Vector2 origenTrozos;
