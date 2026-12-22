@@ -26,11 +26,47 @@ public class OnlineSession : MonoBehaviour
     private const string PropiedadVersion = "version";
     public const string PropiedadModo = "modo";
 
-    // Todos, en cualquier plataforma, hablan con el Relay por WebSocket seguro.
-    // El navegador SOLO puede usar ese; si los de PC o movil usaran otro (DTLS,
-    // el de por defecto), mezclar los dos en una partida da problemas. Asi un
-    // jugador de navegador, uno de movil y uno de PC caben en la misma partida.
-    private static NetworkOptions RedParaTodos() => new NetworkOptions { RelayProtocol = RelayProtocol.WSS };
+    // Cada uno habla con el Relay a su manera y el Relay los junta en la misma partida:
+    // el navegador por WebSocket seguro (no puede de otra forma) y PC y movil por DTLS.
+    // OJO: no volver a poner WSS en PC/movil. Con el, el invitado se queda sordo al
+    // recibir de golpe el estado inicial y se cae a los 30 s (Unity Transport 2.7.3).
+    private static RelayProtocol Protocolo => Plataforma.EsWeb ? RelayProtocol.WSS : RelayProtocol.DTLS;
+    private static NetworkOptions RedDeEstaMaquina() => new NetworkOptions { RelayProtocol = Protocolo };
+
+    /// <summary>Solo pruebas: obliga a usar esa region del Relay.</summary>
+    public static string RegionForzada;
+
+    // En el navegador C# cree estar siempre en UTC: hay que preguntarselo a la pagina
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] private static extern int PosuyingMinutosUtc();
+    private static double HorasDeDiferencia() => PosuyingMinutosUtc() / 60.0;
+#else
+    private static double HorasDeDiferencia() => (System.DateTime.Now - System.DateTime.UtcNow).TotalHours;
+#endif
+
+    // El SDK mide que servidor de Relay queda mas cerca, pero en el navegador no puede y
+    // cogia siempre uno de Estados Unidos (250 ms desde Espana). Alli se elige por la
+    // zona horaria. null = que lo mida el SDK.
+    private static async Task<string> RegionAsync()
+    {
+        if (!string.IsNullOrEmpty(RegionForzada)) return RegionForzada;
+        if (!Plataforma.EsWeb) return null;
+        try
+        {
+            double horas = HorasDeDiferencia();
+            string zona = horas < -1.5 ? "us" : horas < 4.5 ? "europe" : horas < 9.5 ? "asia" : "australia";
+            string elegida = null;
+            foreach (var r in await Unity.Services.Relay.RelayService.Instance.ListRegionsAsync())
+                if (r.Id.StartsWith(zona) && (elegida == null || r.Id.Contains("west"))) elegida = r.Id;
+            Debug.Log("[Red] Region del Relay: " + (elegida ?? "la de siempre") + " (UTC" + horas.ToString("+0;-0") + ")");
+            return elegida;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[Red] No se pudo elegir region: " + e.Message);
+            return null;
+        }
+    }
 
     [Tooltip("Jugadores máximos por defecto (se puede cambiar al crear la partida)")]
     public int maxPlayers = 4;
@@ -131,7 +167,7 @@ public class OnlineSession : MonoBehaviour
         if (transport == null) return;
 
         transport.SetConnectionData("0.0.0.0", 0);
-        transport.UseWebSockets = true;   // ver RedParaTodos
+        transport.UseWebSockets = Protocolo == RelayProtocol.WSS;
     }
 
     // Unity exige identificarse antes de usar Relay (basta con un login anonimo)
@@ -223,8 +259,8 @@ public class OnlineSession : MonoBehaviour
                     options.Password = config.password.Trim();
 
                 options = options
-                    .WithRelayNetwork()
-                    .WithNetworkOptions(RedParaTodos())
+                    .WithRelayNetwork(new RelayNetworkOptions(await RegionAsync()))
+                    .WithNetworkOptions(RedDeEstaMaquina())
                     .WithHostMigration(new WorldMigrationHandler());
 
                 _session = await MultiplayerService.Instance.CreateSessionAsync(options);
@@ -311,7 +347,7 @@ public class OnlineSession : MonoBehaviour
                 await SessionCleanup.PurgeGhostSessionsAsync();
 
                 var joinOptions = new JoinSessionOptions()
-                    .WithNetworkOptions(RedParaTodos())
+                    .WithNetworkOptions(RedDeEstaMaquina())
                     .WithHostMigration(new WorldMigrationHandler());
 
                 if (!string.IsNullOrWhiteSpace(password))
@@ -376,7 +412,7 @@ public class OnlineSession : MonoBehaviour
 
                 // Tambien aqui: cualquiera de los dos puede acabar siendo el host
                 var joinOptions = new JoinSessionOptions()
-                    .WithNetworkOptions(RedParaTodos())
+                    .WithNetworkOptions(RedDeEstaMaquina())
                     .WithHostMigration(new WorldMigrationHandler());
 
                 _session = await MultiplayerService.Instance
