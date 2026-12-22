@@ -43,11 +43,7 @@ public class Pertenencias : NetworkBehaviour
         if (inventario != null)
         {
             objetos = inventario.ExportSlots();
-
-            // Vaciar el inventario: todos los huecos a "nada"
-            var vacio = new List<Vector2Int>();
-            for (int i = 0; i < objetos.Count; i++) vacio.Add(new Vector2Int(ItemDatabase.EmptyId, 0));
-            inventario.ImportSlots(vacio);
+            inventario.Vaciar();
         }
 
         _mochilaPendiente = null;
@@ -56,7 +52,7 @@ public class Pertenencias : NetworkBehaviour
             var nombre = GetComponent<PlayerName>();
             _mochilaPendiente = catalogo.Soltar(catalogo.mochila, transform.position);
             if (_mochilaPendiente != null)
-                _mochilaPendiente.PrepararMochila(OwnerClientId, nombre != null ? nombre.Name : "un companero", objetos);
+                _mochilaPendiente.PrepararMochila(OwnerClientId, nombre != null ? nombre.Name : "un compañero", objetos);
         }
 
         // Pedirle al dueno sus balas (y que se quede con las de reaparecer)

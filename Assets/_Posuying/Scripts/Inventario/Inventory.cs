@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -82,6 +83,7 @@ public class Inventory : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        DejarAlIrse();
         netSlots.OnListChanged -= OnSlotsChanged;
         netSelected.OnValueChanged -= OnSelectedChanged;
     }
@@ -105,68 +107,248 @@ public class Inventory : NetworkBehaviour
         if (scroll > 0f || Controles.Pulsado(Accion.HuecoAnterior)) SelectSlot(SelectedIndex - 1);
         else if (scroll < 0f || Controles.Pulsado(Accion.HuecoSiguiente)) SelectSlot(SelectedIndex + 1);
 
-        if (Controles.Pulsado(Accion.Usar))
-            UseSelectedServerRpc();
-
-        if (Controles.Pulsado(Accion.Soltar))
-            SoltarElegido();
+        if (Controles.Pulsado(Accion.Usar)) Usar(SelectedIndex);
+        if (Controles.Pulsado(Accion.Soltar)) SoltarElegido();
     }
 
-    // Suelta lo que hay en el hueco elegido del cinturon. La bomba va por su
-    // propio camino (la mision tiene que saber donde queda); y si el hueco esta
-    // vacio pero llevas la bomba en otro, se suelta la bomba.
+    // Si el hueco elegido esta vacio pero llevas la bomba en otro, se suelta la bomba
     private void SoltarElegido()
     {
         var mision = MisionBomba.Instance;
-        ItemData elegido = GetItemAt(SelectedIndex);
-
-        if (mision != null && mision.itemBomba != null && (elegido == mision.itemBomba || elegido == null))
-        {
-            mision.PedirSoltar();
-            return;
-        }
-
-        if (elegido != null) DropSlotServerRpc(SelectedIndex);
+        if (mision != null && GetSlot(SelectedIndex).IsEmpty) mision.PedirSoltar();
+        else Soltar(SelectedIndex, 1);
     }
 
-    // Deja en el suelo, un paso por delante, lo que hay en un hueco. Un botiquin
-    // sale como botiquin; lo demas, en una mochila pequena con el objeto dentro.
-    [ServerRpc]
-    public void DropSlotServerRpc(int index)
-    {
-        SlotData slot = GetSlot(index);
-        if (slot.IsEmpty || database == null) return;
+    // ---------- Pedir cosas (el dueno) ----------
+    //
+    // Cada peticion dice QUE objeto cree el jugador que hay en el hueco. Si en lo
+    // que tarda en llegar ha cambiado (lo ha gastado, le ha entrado otra cosa), el
+    // servidor no hace nada, en vez de usar o tirar lo que no era.
 
-        ItemData item = database.GetItem(slot.itemId);
+    /// <summary>Usa lo que hay en un hueco (por ahora, los botiquines).</summary>
+    public void Usar(int index)
+    {
+        SlotData s = GetSlot(index);
+        if (IsOwner && !s.IsEmpty) UsarServerRpc(index, s.itemId);
+    }
+
+    /// <summary>Deja en el suelo 'cantidad' unidades de un hueco.</summary>
+    public void Soltar(int index, int cantidad)
+    {
+        SlotData s = GetSlot(index);
+        if (!IsOwner || s.IsEmpty || cantidad <= 0) return;
+
+        // La bomba va por su camino: la mision tiene que saber donde queda
+        var mision = MisionBomba.Instance;
+        if (mision != null && mision.itemBomba != null && GetItemAt(index) == mision.itemBomba) mision.PedirSoltar();
+        else SoltarServerRpc(index, s.itemId, cantidad);
+    }
+
+    /// <summary>Mueve 'cantidad' unidades a otro hueco: ocupa, apila o intercambia.</summary>
+    public void Mover(int from, int to, int cantidad)
+    {
+        SlotData s = GetSlot(from);
+        if (IsOwner && !s.IsEmpty && from != to && cantidad > 0) MoverServerRpc(from, to, s.itemId, cantidad);
+    }
+
+    /// <summary>Pasa un hueco entero del cinturon a la mochila, o al reves.</summary>
+    public void Traspasar(int index)
+    {
+        SlotData s = GetSlot(index);
+        if (IsOwner && !s.IsEmpty) TraspasarServerRpc(index, s.itemId);
+    }
+
+    /// <summary>Junta las pilas y ordena la mochila. El cinturon no se toca.</summary>
+    public void Ordenar()
+    {
+        if (IsOwner) OrdenarServerRpc();
+    }
+
+    // ---------- Atenderlas (el servidor) ----------
+
+    // En el suelo o eliminado no se toca el inventario
+    private bool PuedeActuar()
+    {
+        var estado = GetComponent<PlayerDownedState>();
+        return estado == null || estado.CanAct;
+    }
+
+    private bool Sigue(int index, int itemId)
+    {
+        SlotData s = GetSlot(index);
+        return !s.IsEmpty && s.itemId == itemId;
+    }
+
+    private int Tope(int itemId)
+    {
+        ItemData item = database != null ? database.GetItem(itemId) : null;
+        return item != null ? Mathf.Max(1, item.maxStack) : 1;
+    }
+
+    private void Poner(int index, int itemId, int count)
+    {
+        netSlots[index] = count > 0 ? new SlotData { itemId = itemId, count = count } : SlotData.Empty;
+    }
+
+    [ServerRpc]
+    private void UsarServerRpc(int index, int itemId)
+    {
+        if (!PuedeActuar() || !Sigue(index, itemId) || database == null) return;
+
+        ItemData item = database.GetItem(itemId);
+        if (item == null || item.type != ItemType.Consumable || item.healAmount <= 0f || _character == null) return;
+
+        // Con la vida llena no se malgasta
+        if (_character.GetHealth() >= _character.GetMaxHealth() - 0.5f)
+        {
+            Avisar("Ya tienes la vida al máximo");
+            return;
+        }
+        _character.Heal(item.healAmount);
+        Poner(index, itemId, GetSlot(index).count - 1);
+    }
+
+    // Un botiquin sale como botiquin; lo demas, como el propio objeto
+    [ServerRpc]
+    private void SoltarServerRpc(int index, int itemId, int cantidad)
+    {
+        if (!PuedeActuar() || !Sigue(index, itemId) || database == null || cantidad <= 0) return;
+
+        ItemData item = database.GetItem(itemId);
         var catalogo = CatalogoObjetosSoltados.Instance;
         if (item == null || catalogo == null) return;
-
-        // La bomba no se suelta por aqui: la mision lleva la cuenta de donde esta
         if (MisionBomba.Instance != null && item == MisionBomba.Instance.itemBomba) return;
 
-        Vector3 donde = transform.position + transform.forward * 1.5f;
+        int hay = GetSlot(index).count;
+        cantidad = Mathf.Min(cantidad, hay);
+        Vector3 donde = DondeSoltar();
         ObjetoSoltado suelto;
 
         if (item == catalogo.itemBotiquin && catalogo.botiquin != null)
         {
             suelto = catalogo.Soltar(catalogo.botiquin, donde);
-            if (suelto != null) suelto.unidades = slot.count;
+            if (suelto != null) suelto.unidades = cantidad;
         }
         else
         {
             suelto = catalogo.Soltar(catalogo.mochila, donde);
             if (suelto != null)
             {
-                var nombre = GetComponent<PlayerName>();
-                suelto.PrepararMochila(OwnerClientId, nombre != null ? nombre.Name : "un companero",
-                    new System.Collections.Generic.List<Vector2Int> { new Vector2Int(slot.itemId, slot.count) });
-                suelto.MostrarComoObjeto(slot.itemId);   // que se vea la llave, no una mochila
+                suelto.PrepararMochila(OwnerClientId, NombreJugador(), new List<Vector2Int> { new Vector2Int(itemId, cantidad) });
+                suelto.MostrarComoObjeto(itemId);   // que se vea la llave, no una mochila
             }
         }
 
         if (suelto == null) return;          // no se pudo crear: no se pierde el objeto
         suelto.BloquearPara(OwnerClientId, 3f);
-        netSlots[index] = SlotData.Empty;
+        Poner(index, itemId, hay - cantidad);
+    }
+
+    // Un paso por delante, pero nunca al otro lado de una pared: ahi no habria quien lo cogiera
+    private Vector3 DondeSoltar()
+    {
+        const float paso = 1.5f;
+        Vector3 pecho = transform.position + Vector3.up;
+        float libre = paso;
+        foreach (var g in Physics.SphereCastAll(pecho, 0.2f, transform.forward, paso, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (g.collider.GetComponentInParent<Character>() == null) libre = Mathf.Min(libre, g.distance);
+        return transform.position + transform.forward * Mathf.Max(0f, libre - 0.1f);
+    }
+
+    [ServerRpc]
+    private void MoverServerRpc(int from, int to, int itemId, int cantidad)
+    {
+        if (!PuedeActuar() || from == to || cantidad <= 0 || to < 0 || to >= netSlots.Count || !Sigue(from, itemId)) return;
+
+        SlotData origen = netSlots[from], destino = netSlots[to];
+        cantidad = Mathf.Min(cantidad, origen.count);
+
+        // Vacio, o del mismo objeto y con sitio: pasa lo que quepa
+        if (destino.IsEmpty || (destino.itemId == itemId && destino.count < Tope(itemId)))
+        {
+            int habia = destino.IsEmpty ? 0 : destino.count;
+            int pasan = Mathf.Min(cantidad, Tope(itemId) - habia);
+            if (pasan <= 0) return;
+            Poner(to, itemId, habia + pasan);
+            Poner(from, itemId, origen.count - pasan);
+            return;
+        }
+
+        // Ocupado por otra cosa: se cambian, pero solo si se mueve la pila entera
+        if (cantidad < origen.count || destino.itemId == itemId) return;
+        netSlots[to] = origen;
+        netSlots[from] = destino;
+    }
+
+    [ServerRpc]
+    private void TraspasarServerRpc(int index, int itemId)
+    {
+        if (!PuedeActuar() || !Sigue(index, itemId)) return;
+
+        int ini = IsHotbarSlot(index) ? hotbarSize : 0;
+        int fin = IsHotbarSlot(index) ? netSlots.Count : hotbarSize;
+        int habia = netSlots[index].count;
+        int quedan = Repartir(itemId, habia, ini, fin);
+        if (quedan == habia) Avisar(ini == 0 ? "El cinturón está lleno" : "La mochila está llena");
+        else Poner(index, itemId, quedan);
+    }
+
+    [ServerRpc]
+    private void OrdenarServerRpc()
+    {
+        if (!PuedeActuar() || database == null) return;
+
+        // Se cuenta lo que hay, se ordena y se vuelve a colocar de una vez
+        var total = new SortedDictionary<int, int>();
+        for (int i = hotbarSize; i < netSlots.Count; i++)
+            if (!netSlots[i].IsEmpty)
+                total[netSlots[i].itemId] = (total.TryGetValue(netSlots[i].itemId, out int n) ? n : 0) + netSlots[i].count;
+
+        var ids = new List<int>(total.Keys);
+        ids.Sort((a, b) =>
+        {
+            ItemData x = database.GetItem(a), y = database.GetItem(b);
+            int t = Prioridad(x).CompareTo(Prioridad(y));
+            return t != 0 ? t : a.CompareTo(b);
+        });
+
+        var nuevos = new List<SlotData>();
+        foreach (int id in ids)
+            for (int q = total[id]; q > 0; q -= Tope(id))
+                nuevos.Add(new SlotData { itemId = id, count = Mathf.Min(q, Tope(id)) });
+        if (nuevos.Count > netSlots.Count - hotbarSize) return;   // no deberia pasar; antes que perder algo, nada
+
+        for (int i = hotbarSize; i < netSlots.Count; i++)
+        {
+            SlotData s = i - hotbarSize < nuevos.Count ? nuevos[i - hotbarSize] : SlotData.Empty;
+            if (!netSlots[i].Equals(s)) netSlots[i] = s;
+        }
+    }
+
+    // Armas, curas y luego lo demas (llaves, tarjetas)
+    private static int Prioridad(ItemData item) =>
+        item == null ? 9 : item.type == ItemType.Weapon ? 0 : item.type == ItemType.Consumable ? 1 : 2;
+
+    private void Avisar(string texto)
+    {
+        var pertenencias = GetComponent<Pertenencias>();
+        if (pertenencias != null) pertenencias.AvisarClientRpc(texto);
+    }
+
+    private float _avisoLlenoHasta;
+
+    /// <summary>Servidor: no le cabe lo que tiene a los pies. Se le dice, pero no en cada frame.</summary>
+    public void AvisarLleno(string que)
+    {
+        if (!IsServer || Time.time < _avisoLlenoHasta) return;
+        _avisoLlenoHasta = Time.time + 5f;
+        Avisar("Inventario lleno: no puedes coger " + que);
+    }
+
+    private string NombreJugador()
+    {
+        var nombre = GetComponent<PlayerName>();
+        return nombre != null ? nombre.Name : "un compañero";
     }
 
     // ---------- Lectura (para la interfaz) ----------
@@ -191,54 +373,6 @@ public class Inventory : NetworkBehaviour
         netSelected.Value = ((index % hotbarSize) + hotbarSize) % hotbarSize;
     }
 
-    // Mover o intercambiar dos huecos (lo pide la interfaz, lo hace el servidor)
-    [ServerRpc]
-    public void MoveSlotServerRpc(int from, int to)
-    {
-        if (from == to) return;
-        if (from < 0 || from >= netSlots.Count || to < 0 || to >= netSlots.Count) return;
-
-        SlotData origin = netSlots[from];
-        SlotData target = netSlots[to];
-
-        if (origin.IsEmpty) return;
-
-        if (target.IsEmpty)
-        {
-            netSlots[to] = origin;
-            netSlots[from] = SlotData.Empty;
-            return;
-        }
-
-        // Mismo objeto: apilar lo que quepa
-        if (target.itemId == origin.itemId && database != null)
-        {
-            ItemData item = database.GetItem(target.itemId);
-            int maxStack = item != null ? Mathf.Max(1, item.maxStack) : 1;
-
-            if (target.count < maxStack)
-            {
-                int moved = Mathf.Min(maxStack - target.count, origin.count);
-                target.count += moved;
-                origin.count -= moved;
-
-                netSlots[to] = target;
-                netSlots[from] = origin.count > 0 ? origin : SlotData.Empty;
-                return;
-            }
-        }
-
-        // Objetos distintos (o pila llena): intercambiar
-        netSlots[to] = origin;
-        netSlots[from] = target;
-    }
-
-    [ServerRpc]
-    public void UseSelectedServerRpc()
-    {
-        UseSlot(SelectedIndex);
-    }
-
     // ---------- Logica del servidor ----------
 
     // Anade objetos. Solo servidor. Devuelve cuantos NO cupieron.
@@ -254,30 +388,26 @@ public class Inventory : NetworkBehaviour
         int id = database.GetId(item);
         if (id < 0) return amount;
 
-        int maxStack = Mathf.Max(1, item.maxStack);
+        return Repartir(id, amount, 0, netSlots.Count);   // el cinturon va antes en la lista
+    }
 
-        // 1) Rellenar pilas existentes del mismo objeto
-        for (int i = 0; i < netSlots.Count && amount > 0; i++)
-        {
-            SlotData slot = netSlots[i];
-            if (slot.IsEmpty || slot.itemId != id || slot.count >= maxStack) continue;
+    // Mete unidades en los huecos [ini, fin): primero completa pilas del mismo
+    // objeto y luego ocupa vacios. Devuelve las que no han cabido.
+    private int Repartir(int id, int amount, int ini, int fin)
+    {
+        int tope = Tope(id);
+        for (int vuelta = 0; vuelta < 2; vuelta++)
+            for (int i = ini; i < fin && amount > 0; i++)
+            {
+                SlotData s = netSlots[i];
+                bool vale = vuelta == 0 ? !s.IsEmpty && s.itemId == id && s.count < tope : s.IsEmpty;
+                if (!vale) continue;
 
-            int toAdd = Mathf.Min(maxStack - slot.count, amount);
-            slot.count += toAdd;
-            netSlots[i] = slot;
-            amount -= toAdd;
-        }
-
-        // 2) Ocupar huecos vacios (primero el cinturon, que va antes en la lista)
-        for (int i = 0; i < netSlots.Count && amount > 0; i++)
-        {
-            if (!netSlots[i].IsEmpty) continue;
-
-            int toAdd = Mathf.Min(maxStack, amount);
-            netSlots[i] = new SlotData { itemId = id, count = toAdd };
-            amount -= toAdd;
-        }
-
+                int habia = s.IsEmpty ? 0 : s.count;
+                int pasan = Mathf.Min(tope - habia, amount);
+                Poner(i, id, habia + pasan);
+                amount -= pasan;
+            }
         return amount;
     }
 
@@ -316,50 +446,47 @@ public class Inventory : NetworkBehaviour
 
     // ---------- Guardado / restauracion (migracion de host) ----------
 
-    public System.Collections.Generic.List<Vector2Int> ExportSlots()
+    public List<Vector2Int> ExportSlots()
     {
-        var list = new System.Collections.Generic.List<Vector2Int>();
+        var list = new List<Vector2Int>();
         for (int i = 0; i < netSlots.Count; i++)
             list.Add(new Vector2Int(netSlots[i].itemId, netSlots[i].count));
         return list;
     }
 
-    public void ImportSlots(System.Collections.Generic.List<Vector2Int> list)
+    public void ImportSlots(List<Vector2Int> list)
     {
         if (!IsServer || list == null) return;
 
-        for (int i = 0; i < netSlots.Count && i < list.Count; i++)
-            netSlots[i] = new SlotData { itemId = list[i].x, count = list[i].y };
+        // Lo guardado puede venir de otra version: ids que ya no existen o pilas mas
+        // grandes que el tope de ahora. Lo que no encaja en su hueco se recoloca.
+        var sobra = new List<Vector2Int>();
+        for (int i = 0; i < netSlots.Count; i++) netSlots[i] = SlotData.Empty;
+        for (int i = 0; i < list.Count; i++)
+        {
+            int id = list[i].x, n = list[i].y;
+            if (n <= 0 || database == null || database.GetItem(id) == null) continue;
+            int cabe = i < netSlots.Count ? Mathf.Min(n, Tope(id)) : 0;
+            if (cabe > 0) Poner(i, id, cabe);
+            if (n > cabe) sobra.Add(new Vector2Int(id, n - cabe));
+        }
+        foreach (var s in sobra) Repartir(s.x, s.y, 0, netSlots.Count);
     }
 
-    private void UseSlot(int index)
+    /// <summary>Partida nueva: sin nada encima. Solo servidor.</summary>
+    public void Vaciar()
     {
-        if (!IsServer) return;
+        if (IsServer) ImportSlots(new List<Vector2Int>());
+    }
 
-        SlotData slot = GetSlot(index);
-        if (slot.IsEmpty || database == null) return;
+    // Quien se va de la partida deja aqui lo que llevaba: puede ser la llave que necesitan los demas
+    private void DejarAlIrse()
+    {
+        var red = NetworkManager;
+        if (!IsServer || red == null || red.ShutdownInProgress || OwnerClientId == red.LocalClientId) return;
+        if (!SalaEspera.EnJuego || (MatchManager.Instance != null && MatchManager.Instance.MatchOver)) return;
 
-        ItemData item = database.GetItem(slot.itemId);
-        if (item == null) return;
-
-        switch (item.type)
-        {
-            case ItemType.Consumable:
-                if (_character != null && item.healAmount > 0f)
-                {
-                    _character.Heal(item.healAmount);   // ya estamos en el servidor
-
-                    slot.count--;
-                    netSlots[index] = slot.count > 0 ? slot : SlotData.Empty;
-                }
-                break;
-
-            case ItemType.Weapon:
-                Debug.Log("Arma seleccionada: " + item.itemName);
-                break;
-
-            case ItemType.Generic:
-                break;
-        }
+        var catalogo = CatalogoObjetosSoltados.Instance;
+        if (catalogo != null) catalogo.SoltarMochilaDe(OwnerClientId, NombreJugador(), transform.position, ExportSlots());
     }
 }

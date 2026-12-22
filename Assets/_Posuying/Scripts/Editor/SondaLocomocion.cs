@@ -75,7 +75,7 @@ public static class SondaLocomocion
                 float d = (c.transform.position - cam.transform.position).sqrMagnitude;
                 if (d < mejor) { mejor = d; _loco = c; }
             }
-            _anim = _loco.GetComponentInChildren<Animator>(true);
+            _anim = EnemyLocomotionAnimator.AnimatorConControlador(_loco);
             _agente = _loco.GetComponent<NavMeshAgent>();
             _t0 = Time.realtimeSinceStartup;
             _lineas.Add("objetivo;" + _loco.gameObject.name + ";de;" + todos.Length);

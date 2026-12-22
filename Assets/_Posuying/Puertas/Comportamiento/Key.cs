@@ -159,6 +159,14 @@ public class Key : NetworkBehaviour
 
     private void OnTakenChanged(bool previous, bool current) => ApplyTaken(current);
 
+    /// <summary>Partida nueva: nadie tiene llaves y todas vuelven a su sitio. Solo servidor.</summary>
+    public static void ReponerTodas()
+    {
+        _llaves.Clear();
+        foreach (var k in FindObjectsByType<Key>(FindObjectsSortMode.None))
+            if (k.IsServer && k.IsSpawned) k.taken.Value = false;
+    }
+
     private void ApplyTaken(bool isTaken)
     {
         foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = !isTaken;

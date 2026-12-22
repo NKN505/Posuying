@@ -14,6 +14,9 @@ public class WorldRestorer : MonoBehaviour
     [Tooltip("Segundos de espera antes de reconstruir, para que la red se asiente")]
     public float restoreDelay = 1f;
 
+    [Tooltip("Segundos que se espera a los que faltan antes de dejar sus cosas en el suelo")]
+    public float esperaAusentes = 60f;
+
     private WorldState _pending;                       // estado recibido, aun por aplicar
     private readonly Dictionary<string, WorldState.PlayerState> _pendingPlayers =
         new Dictionary<string, WorldState.PlayerState>();
@@ -42,6 +45,7 @@ public class WorldRestorer : MonoBehaviour
             {
                 persistentId = idComponent.Id,
                 health = player.GetHealth(),
+                posicion = player.transform.position,
                 slots = inventory != null ? inventory.ExportSlots() : new List<Vector2Int>()
             });
         }
@@ -102,6 +106,10 @@ public class WorldRestorer : MonoBehaviour
                 taken = item.IsTaken
             });
 
+        // Lo que hay tirado: una mochila puede tener la llave que falta
+        foreach (var o in FindObjectsByType<ObjetoSoltado>(FindObjectsSortMode.None))
+            if (o.IsSpawned) state.suelo.Add(o.Guardar());
+
         return state;
     }
 
@@ -141,10 +149,20 @@ public class WorldRestorer : MonoBehaviour
         RestoreMatch();
         RestoreEnemies();
         RestorePickups();
+        RestoreSuelo();
         RestorePlayersAlreadyHere();
 
         Debug.Log("Mundo reconstruido tras la migracion de host.");
         _pending = null;
+
+        // Quien no ha vuelto (el anfitrion que se fue, casi siempre) deja sus cosas donde
+        // estaba. Ya no se le guarda sitio: si vuelve luego, estan en el suelo, no repetidas.
+        yield return new WaitForSeconds(esperaAusentes);
+        var catalogo = CatalogoObjetosSoltados.Instance;
+        if (catalogo == null || NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) yield break;
+        foreach (var p in _pendingPlayers.Values)
+            catalogo.SoltarMochilaDe(ulong.MaxValue, "un compañero", p.posicion, p.slots);
+        _pendingPlayers.Clear();
     }
 
     private void RestoreMatch()
@@ -187,6 +205,18 @@ public class WorldRestorer : MonoBehaviour
         foreach (var item in FindObjectsByType<ItemPickup>(FindObjectsSortMode.None))
             if (taken.TryGetValue(SceneObjectKey(item.gameObject), out bool wasTaken))
                 item.SetTaken(wasTaken);
+    }
+
+    private void RestoreSuelo()
+    {
+        var catalogo = CatalogoObjetosSoltados.Instance;
+        if (_pending == null || catalogo == null) return;
+
+        foreach (var s in _pending.suelo)
+        {
+            var o = catalogo.Soltar(catalogo.Prefab((TipoSoltado)s.tipo), s.posicion);
+            if (o != null) o.Restaurar(s);
+        }
     }
 
     // Los jugadores cuyo id llego ANTES que el estado guardado se quedaban sin

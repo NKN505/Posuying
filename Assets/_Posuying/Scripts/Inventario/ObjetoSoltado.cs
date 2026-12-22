@@ -128,7 +128,7 @@ public class ObjetoSoltado : NetworkBehaviour
             visual.localPosition = _visualBase + Vector3.up * (Mathf.Sin(Time.time * 2f) * alturaFlote);
         }
 
-        if (IsServer && IsSpawned && segundosDeVida > 0f && Time.time - _nacio > segundosDeVida)
+        if (IsServer && IsSpawned && segundosDeVida > 0f && Time.time - _nacio > segundosDeVida && !LlevaAlgoUnico)
             Retirar();
     }
 
@@ -166,6 +166,44 @@ public class ObjetoSoltado : NetworkBehaviour
         if (!IsServer) return;
         _municionMochila += Mathf.Max(0f, balas);
         if (EstaVacia) Retirar();
+    }
+
+    // Una llave, una tarjeta o un arma no se borran por tiempo: podria ser la unica
+    private bool LlevaAlgoUnico
+    {
+        get
+        {
+            var catalogo = CatalogoObjetosSoltados.Instance;
+            if (_objetos.Count == 0 || catalogo == null || catalogo.database == null) return false;
+            foreach (var o in _objetos)
+            {
+                var item = catalogo.database.GetItem(o.x);
+                if (item != null && item.type != ItemType.Consumable) return true;
+            }
+            return false;
+        }
+    }
+
+    // ---------- Cambio de anfitrion ----------
+
+    public WorldState.SueloState Guardar() => new WorldState.SueloState
+    {
+        tipo = (int)tipo, posicion = transform.position, cantidad = cantidad, unidades = unidades,
+        municion = _municionMochila, visible = netObjetoVisible.Value, nombre = _nombreDueno ?? "",
+        objetos = new List<Vector2Int>(_objetos)
+    };
+
+    public void Restaurar(WorldState.SueloState s)
+    {
+        if (!IsServer) return;
+        cantidad = s.cantidad;
+        unidades = s.unidades;
+        _dueno = ulong.MaxValue;       // los numeros de cliente ya son otros
+        _nombreDueno = s.nombre;
+        _municionMochila = s.municion;
+        _objetos.Clear();
+        _objetos.AddRange(s.objetos);
+        netObjetoVisible.Value = s.visible;
     }
 
     private bool EstaVacia => _objetos.Count == 0 && _municionMochila <= 0f;
@@ -206,11 +244,14 @@ public class ObjetoSoltado : NetworkBehaviour
                 if (catalogo != null && catalogo.itemBotiquin != null && inventario != null)
                 {
                     int sobran = inventario.AddItem(catalogo.itemBotiquin, Mathf.Max(1, unidades));
-                    if (sobran >= Mathf.Max(1, unidades)) return;   // no le cabe: se queda para otro
+                    if (sobran >= Mathf.Max(1, unidades))   // no le cabe: se queda para otro
+                    {
+                        inventario.AvisarLleno("el botiquín");
+                        return;
+                    }
 
                     if (pertenencias != null)
-                        pertenencias.AvisarClientRpc("Botiquin guardado (" +
-                            "usalo desde el cinturon)");
+                        pertenencias.AvisarClientRpc("Botiquín guardado");
                     unidades = sobran;
                     if (sobran <= 0) Retirar();
                     break;
@@ -234,6 +275,7 @@ public class ObjetoSoltado : NetworkBehaviour
     {
         var inventario = jugador.GetComponent<Inventory>();
         int objetosCogidos = 0;
+        string noCabe = null;
 
         if (inventario != null && inventario.database != null)
         {
@@ -245,9 +287,15 @@ public class ObjetoSoltado : NetworkBehaviour
                 int sobran = inventario.AddItem(item, _objetos[i].y);
                 objetosCogidos += _objetos[i].y - sobran;
                 if (sobran <= 0) _objetos.RemoveAt(i);
-                else _objetos[i] = new Vector2Int(_objetos[i].x, sobran);   // lo que no cabe se queda
+                else
+                {
+                    _objetos[i] = new Vector2Int(_objetos[i].x, sobran);   // lo que no cabe se queda
+                    noCabe = item.itemName;
+                }
             }
         }
+
+        if (noCabe != null) inventario.AvisarLleno(noCabe);
 
         float balas = _municionMochila;
         if (balas > 0f && pertenencias != null)

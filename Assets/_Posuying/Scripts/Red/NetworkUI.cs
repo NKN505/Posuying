@@ -59,7 +59,8 @@ public class NetworkUI : MonoBehaviour
             // (en el mando la pausa es el boton Start/Options, fijo)
             // En movil: el boton de pausa en pantalla o el boton "atras" del sistema (llega como Escape)
             bool pausa = Input.GetKeyDown(menuKey) || Controles.BotonPulsado(BotonMando.Start) || ControlesTactiles.PausaPulsada;
-            if (pausa && !UIState.ChatOpen && !MainMenuUI.CapturingKey)
+            // Con el inventario abierto, Escape cierra el inventario (lo hace InventoryPanel)
+            if (pausa && !UIState.ChatOpen && !MainMenuUI.CapturingKey && !InventoryPanel.CapturaEscape)
             {
                 if (MainMenuUI.Instance != null && MainMenuUI.Instance.OptionsOverlayOpen)
                     MainMenuUI.Instance.CloseOptionsOverlay();

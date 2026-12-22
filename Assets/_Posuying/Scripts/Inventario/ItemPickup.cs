@@ -34,6 +34,16 @@ public class ItemPickup : NetworkBehaviour
         if (IsServer) taken.Value = value;
     }
 
+    private int _cantidadInicial;
+    void Awake() => _cantidadInicial = amount;
+
+    /// <summary>Partida nueva: vuelve a estar en su sitio.</summary>
+    public void Reponer()
+    {
+        amount = _cantidadInicial;
+        SetTaken(false);
+    }
+
     private void ApplyTaken(bool isTaken)
     {
         foreach (var r in GetComponentsInChildren<Renderer>(true))
@@ -46,14 +56,21 @@ public class ItemPickup : NetworkBehaviour
             l.enabled = !isTaken;
     }
 
-    void OnTriggerEnter(Collider other)
+    // Stay y no Enter: si llegas abatido o con el inventario lleno, se coge en cuanto
+    // puedas, sin tener que salir y volver a entrar
+    void OnTriggerStay(Collider other)
     {
-        if (!IsServer || taken.Value) return;
-        if (!other.CompareTag("Player")) return;
+        if (!IsServer || !IsSpawned || taken.Value) return;
+
+        // Solo jugadores de verdad y en pie: los NPC tambien llevan el tag Player
+        var jugador = other.GetComponentInParent<NetworkPlayer>();
+        if (jugador == null) return;
+        var estado = jugador.GetComponent<PlayerDownedState>();
+        if (estado != null && !estado.CanAct) return;
 
         // El inventario vive en el servidor, asi que lo anadimos aqui directamente
-        Inventory inv = other.GetComponent<Inventory>();
-        if (inv == null) return;
+        Inventory inv = jugador.GetComponent<Inventory>();
+        if (inv == null || item == null) return;
 
         int leftover = inv.AddItem(item, amount);
 
@@ -61,12 +78,13 @@ public class ItemPickup : NetworkBehaviour
         {
             // No le cabia: el objeto se queda en el suelo
             amount = leftover;
+            inv.AvisarLleno(item.itemName);
             return;
         }
 
         taken.Value = true;
 
-        var pertenencias = other.GetComponent<Pertenencias>();
+        var pertenencias = jugador.GetComponent<Pertenencias>();
         if (pertenencias != null) pertenencias.AvisarClientRpc("Recoges: " + item.itemName);
     }
 }

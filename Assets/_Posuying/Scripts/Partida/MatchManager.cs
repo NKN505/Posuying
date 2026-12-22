@@ -199,7 +199,16 @@ public class MatchManager : NetworkBehaviour
 
             var state = player.GetComponent<PlayerDownedState>();
             if (state != null) state.ResetForNewMatch();
+
+            // Y sin nada de la partida anterior
+            var inventario = player.GetComponent<Inventory>();
+            if (inventario != null) inventario.Vaciar();
         }
+
+        // Las llaves, tarjetas y armas del mapa vuelven a su sitio
+        foreach (var recogible in FindObjectsByType<ItemPickup>(FindObjectsSortMode.None)) recogible.Reponer();
+        Key.ReponerTodas();
+        Tarjeta.ReponerTodas();
 
         // Vaciar el mapa de enemigos: el director volvera a llenarlo
         foreach (var enemy in FindObjectsByType<EnemyBehaviour>(FindObjectsSortMode.None))
