@@ -11,6 +11,17 @@ public class PlayerCombat : MonoBehaviour
     [Tooltip("Estamina que gasta cada golpe")]
     public float meleeStamina = 12f;
 
+    [Header("Empujon")]
+    [Tooltip("Con un enemigo a menos de esto (m, hasta su cuerpo) se le empuja en vez de cortarle")]
+    public float distanciaEmpujon = 0.75f;
+    [Tooltip("Al empujar tambien salen los que esten delante hasta esta distancia")]
+    public float alcanceEmpujon = 1.2f;
+    [Tooltip("Metros que salen hacia atras")]
+    public float fuerzaEmpujon = 1.3f;
+    [Tooltip("Segundos que se quedan aturdidos: tiene que dar tiempo a rematar con el machete")]
+    public float aturdimiento = 1.1f;
+    public float danoEmpujon = 5f;
+
     [Header("Disparo")]
     public float shootDamage = 30f;
     public float shootRange = 50f;
@@ -37,7 +48,7 @@ public class PlayerCombat : MonoBehaviour
     void Update()
     {
         // Con una ventana abierta, los clics son para la interfaz (no disparar)
-        if (UIState.BlocksGameplay) return;
+        if (UIState.BlocksGameplay) { _corteEn = 0f; return; }
 
         MedirGiro();
 
@@ -45,7 +56,14 @@ public class PlayerCombat : MonoBehaviour
         if (_shootTimer > 0f) _shootTimer -= Time.deltaTime;
 
         // Abatido o fuera de combate no se pelea
-        if (_abatido != null && !_abatido.CanAct) return;
+        if (_abatido != null && !_abatido.CanAct) { _corteEn = 0f; return; }
+
+        // El dano llega cuando la hoja pasa por delante, no al pulsar
+        if (_corteEn > 0f)
+        {
+            _corteEn -= Time.deltaTime;
+            if (_corteEn <= 0f) { if (_empujando) Empujar(); else Cortar(); }
+        }
 
         // Golpe cuerpo a cuerpo con su propia tecla: vale con el arma en la mano
         // (un culatazo) y es lo que queda cuando se acaban las balas.
@@ -91,33 +109,146 @@ public class PlayerCombat : MonoBehaviour
         var yo = GetComponent<Character>();
         bool conFuerza = yo == null || yo.ConsumeStamina(meleeStamina);
 
-        Vector3 tajo = DireccionTajo();     // en el espacio de la camara
-        EmpujarArma(tajo);
-        MacheteVista.Tajo(_cam, tajo);
+        _conFuerza = conFuerza;
 
-        // Un barrido ancho y no un rayo fino: a un zombi encima se le da aunque
-        // no este justo en el centro de la pantalla. Se golpea al mas cercano.
-        Vector3 origen = _cam.transform.position, hacia = _cam.transform.forward;
-        var golpes = Physics.SphereCastAll(origen - hacia * 0.3f, meleeRadius, hacia, meleeRange + 0.3f,
-                                           Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        EnemyBehaviour objetivo = null;
-        RaycastHit mejor = default;
-        foreach (var g in golpes)
+        // Pegado no hay sitio para el tajo: se le aparta, y al siguiente se corta
+        _empujando = HayQueEmpujar();
+        if (_empujando)
         {
-            EnemyBehaviour e = g.collider.GetComponentInParent<EnemyBehaviour>();
-            if (e == null || e.IsDead) continue;
-            if (objetivo == null || g.distance < mejor.distance) { objetivo = e; mejor = g; }
+            _corteEn = ManoMachete.MomentoDelEmpujon;
+            ManoMachete.Empujon(_cam);
+            return;
         }
-        // Suena siempre el silbido; el golpe seco, solo si da. Y lo oyen los demas.
-        SonidoGolpe.Sonar(origen, objetivo != null, true);
-        var red = GetComponent<NetworkPlayer>();
-        if (red != null) red.AvisarGolpe(objetivo != null);
+        _tajo = DireccionTajo();
+        _corteEn = ManoMachete.MomentoDelCorte;
+        ManoMachete.Tajo(_cam, _tajo);
+    }
 
+    private float _corteEn;         // segundos que faltan para que corte; 0 = no hay golpe
+    private Vector3 _tajo;          // en el espacio de la camara
+    private bool _conFuerza, _empujando;
+
+    // ---------- A quien se llega ----------
+    // Se mide contra la capsula de cada enemigo y no con fisica: asi cuenta tambien
+    // el que esta encima de uno, que era justo al que no se le daba.
+
+    /// <summary>Metros en horizontal hasta su cuerpo (0 o menos: tocandose) y si queda delante.</summary>
+    private float Separacion(EnemyBehaviour e, out bool delante)
+    {
+        Vector3 hacia = e.transform.position - transform.position;
+        float alto = Mathf.Abs(hacia.y);
+        hacia.y = 0f;
+        float d = hacia.magnitude;
+        Vector3 frente = _cam.transform.forward;
+        frente.y = 0f;
+        float separacion = d - Radio(e);
+        // A los que ya estan tocando tambien se les alcanza por los lados
+        float arco = separacion < 0.4f ? -0.2f : 0.35f;
+        delante = alto < 2.2f && (d < 0.35f || Vector3.Dot(hacia / d, frente.normalized) > arco);
+        return separacion;
+    }
+
+    private static float Radio(EnemyBehaviour e)
+    {
+        var cuerpo = e.GetComponent<CharacterController>();
+        return cuerpo != null ? cuerpo.radius : 0.5f;
+    }
+
+    private bool HayQueEmpujar()
+    {
+        foreach (var e in EnemyBehaviour.All)
+        {
+            if (e == null || e.IsDead || !e.SePuedeEmpujar || e.Aturdido) continue;
+            bool delante;
+            if (Separacion(e, out delante) < distanciaEmpujon && delante) return true;
+        }
+        return false;
+    }
+
+    private void Empujar()
+    {
+        Vector3 frente = _cam.transform.forward;
+        frente.y = 0f;
+        frente.Normalize();
+        float fuerza = _conFuerza ? 1f : 0.6f;      // sin aliento, menos
+        bool alguno = false;
+
+        // Copia: el dano puede matar a alguno y sacarlo de la lista
+        foreach (var e in EnemyBehaviour.All.ToArray())
+        {
+            if (e == null || e.IsDead || !e.SePuedeEmpujar) continue;
+            bool delante;
+            if (Separacion(e, out delante) > alcanceEmpujon || !delante) continue;
+
+            alguno = true;
+            Vector3 hacia = e.transform.position - transform.position;
+            hacia.y = 0f;
+            Vector3 dir = (hacia.normalized + frente).normalized;       // se abren en abanico
+            Vector3 punto = e.transform.position - dir * Radio(e) + Vector3.up * 0.3f;
+            e.RequestEmpujon(dir, fuerzaEmpujon * fuerza, aturdimiento * fuerza);
+            e.RequestDamage(danoEmpujon, punto, dir);
+        }
+        SonarGolpe(alguno);
+    }
+
+    private void SonarGolpe(bool acierta)
+    {
+        SonidoGolpe.Sonar(_cam.transform.position, acierta, true);
+        var red = GetComponent<NetworkPlayer>();
+        if (red != null) red.AvisarGolpe(acierta);
+    }
+
+    // El enemigo al que da el tajo: el que toque la linea de la vista, y si no, el que
+    // este pegado delante. El mas cercano de todos.
+    private EnemyBehaviour BuscarObjetivo(Vector3 origen, Vector3 hacia, out Vector3 punto)
+    {
+        EnemyBehaviour mejor = null;
+        float notaMejor = float.MaxValue;
+        punto = origen;
+        foreach (var e in EnemyBehaviour.All)
+        {
+            if (e == null || e.IsDead) continue;
+            var cuerpo = e.GetComponent<CharacterController>();
+            float radio = Radio(e), medio = cuerpo != null ? Mathf.Max(0f, cuerpo.height * 0.5f - radio) : 0.5f;
+            Vector3 centro = cuerpo != null ? e.transform.TransformPoint(cuerpo.center) : e.transform.position;
+            if ((centro - origen).sqrMagnitude > 36f) continue;
+
+            float menor = float.MaxValue;
+            Vector3 toque = centro;
+            for (int i = 0; i <= 10; i++)
+            {
+                Vector3 p = origen + hacia * (meleeRange * i / 10f);
+                Vector3 eje = centro + Vector3.up * Mathf.Clamp(p.y - centro.y, -medio, medio);
+                float d = Vector3.Distance(p, eje) - radio;
+                if (d >= menor) continue;
+                menor = d;
+                toque = eje + (origen - eje).normalized * radio;
+            }
+
+            bool delante;
+            float separacion = Separacion(e, out delante);
+            bool enLaVista = menor <= meleeRadius;
+            if (!enLaVista && !(delante && separacion < distanciaEmpujon)) continue;
+
+            // Primero los que se estan mirando
+            float nota = separacion + (enLaVista ? 0f : 10f);
+            if (nota >= notaMejor) continue;
+            notaMejor = nota;
+            mejor = e;
+            punto = toque;
+        }
+        return mejor;
+    }
+
+    private void Cortar()
+    {
+        Vector3 origen = _cam.transform.position, hacia = _cam.transform.forward, punto;
+        EnemyBehaviour objetivo = BuscarObjetivo(origen, hacia, out punto);
+        // Suena siempre el silbido; el golpe seco, solo si da. Y lo oyen los demas.
+        SonarGolpe(objetivo != null);
         if (objetivo == null) return;
 
-        // SphereCast da punto (0,0,0) si ya estaba dentro al empezar
-        Vector3 punto = mejor.point.sqrMagnitude > 0.001f ? mejor.point : objetivo.transform.position + Vector3.up * 0.3f;
-        float dano = meleeDamage * (conFuerza ? 1f : 0.5f);
+        float dano = meleeDamage * (_conFuerza ? 1f : 0.5f);
 
         bool mata = objetivo.GetHealth() - dano <= 0f;
         FeedbackCombate.Impacto(punto, dano, mata);
@@ -126,7 +257,7 @@ public class PlayerCombat : MonoBehaviour
         // Se le pasa por donde entro el golpe y hacia donde iba: es lo que
         // usa el ragdoll para torcer el cuerpo por el sitio correcto.
         // Se mira que miembro se lleva el tajo: el servidor decide si se corta.
-        Vector3 barrido = _cam.transform.TransformDirection(tajo);
+        Vector3 barrido = _cam.transform.TransformDirection(_tajo);
         float calidad;
         int pieza = Desmembrable.De(objetivo).ElegirPieza(origen, hacia, barrido, meleeRange + 0.6f, out calidad);
         if (pieza >= 0) objetivo.RequestDamageConCorte(dano, punto, (hacia + barrido).normalized, pieza, calidad);
@@ -167,20 +298,6 @@ public class PlayerCombat : MonoBehaviour
         }
         _tajoDeVuelta = !_tajoDeVuelta;
         return new Vector3(_tajoDeVuelta ? -1f : 1f, -0.2f, 0f).normalized;
-    }
-
-    // No hay animacion de golpe para los brazos: se le da un empujon al soporte
-    // del arma hacia delante y el propio Weapon lo devuelve suavemente a su sitio.
-    private Transform _soporteArma;
-
-    private void EmpujarArma(Vector3 tajo)
-    {
-        if (_soporteArma == null && _cam != null) _soporteArma = _cam.transform.Find("Weapon Holder");
-        if (_soporteArma == null) return;
-
-        // El arma se aparta para dejar sitio al machete
-        _soporteArma.localPosition += new Vector3(-0.08f, -0.16f, 0.02f);
-        _soporteArma.localRotation *= Quaternion.Euler(18f - tajo.y * 8f, -tajo.x * 10f, 10f);
     }
 
     void Shoot()

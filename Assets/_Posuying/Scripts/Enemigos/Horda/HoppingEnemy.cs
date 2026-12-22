@@ -58,6 +58,15 @@ public class HoppingEnemy : EnemyBehaviour
         FaceMovement();
     }
 
+    // Este se mueve a mano, y puede que el empujon lo pille en el aire
+    protected override void MoverEmpujado(Vector3 paso)
+    {
+        _velocity = new Vector3(0f, Mathf.Min(0f, _velocity.y) + _gravity * Time.deltaTime, 0f);
+        if (controller.isGrounded) _velocity.y = -2f;
+        controller.Move(paso + _velocity * Time.deltaTime);
+        agent.nextPosition = transform.position;
+    }
+
     // A los demas enemigos los orienta el NavMeshAgent hacia su velocidad. Este
     // tiene el agente a velocidad cero y se mueve a mano, asi que el agente no
     // tiene nada con lo que orientarlo: sin esto se quedaria mirando siempre

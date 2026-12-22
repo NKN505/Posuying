@@ -143,6 +143,8 @@ public abstract class EnemyBehaviour : Character
 
         if (_damageTimer > 0f) _damageTimer -= Time.deltaTime;
 
+        if (SeguirAturdido()) return;
+
         UpdateNearestPlayer();
         if (player == null) return;
 
@@ -377,7 +379,7 @@ public abstract class EnemyBehaviour : Character
 
         // Un cadaver no hace dano, y quien no hace dano (el Alertador) tampoco
         // debe lanzar la animacion de golpe
-        if (IsDead || damageAmount <= 0f) return;
+        if (IsDead || damageAmount <= 0f || Aturdido) return;
 
         // Tampoco se remata a quien ya esta en el suelo
         var downedTarget = other.GetComponent<PlayerDownedState>();
@@ -416,6 +418,83 @@ public abstract class EnemyBehaviour : Character
     {
         if (_locomocion == null || string.IsNullOrEmpty(estadoGolpe)) return;
         _locomocion.PlayOneShot(estadoGolpe, duracionGolpe);
+    }
+
+    // ---------- Empujon ----------
+    // El jugador aparta de un empujon a los que tiene encima: salen hacia atras y se
+    // quedan un momento aturdidos, sin andar ni pegar. Lo mueve el servidor; el
+    // tambaleo lo pone cada maquina.
+
+    /// <summary>Los grandes no se mueven de un empujon: a esos se les corta siempre.</summary>
+    public virtual bool SePuedeEmpujar { get { return true; } }
+    /// <summary>Vale en todas las maquinas.</summary>
+    public bool Aturdido { get { return Time.time < _aturdidoHasta; } }
+
+    private float _aturdidoHasta;
+    private Vector3 _empuje;                 // velocidad que le queda del empujon (servidor)
+    private bool _parado, _estabaParado;
+    private const float FrenoEmpuje = 7f;
+
+    /// <summary>'distancia' en metros, lo que sale hacia atras; 'segundos', lo que tarda en volver a la carga.</summary>
+    public void RequestEmpujon(Vector3 direccion, float distancia, float segundos)
+    {
+        if (IsServer) Empujar(direccion, distancia, segundos);
+        else EmpujonRpc(direccion, distancia, segundos);
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void EmpujonRpc(Vector3 direccion, float distancia, float segundos) { Empujar(direccion, distancia, segundos); }
+
+    private void Empujar(Vector3 direccion, float distancia, float segundos)
+    {
+        if (IsDead || !SePuedeEmpujar) return;
+        direccion.y = 0f;
+        direccion = direccion.normalized;
+        distancia = Mathf.Clamp(distancia, 0f, 3f);
+        segundos = Mathf.Clamp(segundos, 0f, 2f);
+        _empuje = direccion * distancia * FrenoEmpuje;
+        AturdirRpc(direccion, segundos);
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void AturdirRpc(Vector3 direccion, float segundos)
+    {
+        _aturdidoHasta = Time.time + segundos;
+        if (_locomocion != null) _locomocion.PlayOneShot(_locomocion.idleState, segundos);
+        Tambaleo.Dar(this, direccion, segundos);
+    }
+
+    // Solo servidor. True mientras no deba pensar.
+    private bool SeguirAturdido()
+    {
+        bool enMalla = agent != null && agent.enabled && agent.isOnNavMesh;
+        if (!Aturdido)
+        {
+            if (_parado && enMalla) agent.isStopped = _estabaParado;
+            _parado = false;
+            return false;
+        }
+        if (!_parado)
+        {
+            _parado = true;
+            _estabaParado = enMalla && agent.isStopped;
+            var arma = GetComponent<EnemyRangedAttack>();
+            if (arma != null) arma.Cancelar();
+        }
+        if (enMalla)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+        }
+        MoverEmpujado(_empuje * Time.deltaTime);
+        _empuje *= Mathf.Exp(-FrenoEmpuje * Time.deltaTime);
+        return true;
+    }
+
+    // Move respeta el NavMesh: no atraviesa paredes ni se cae del mapa
+    protected virtual void MoverEmpujado(Vector3 paso)
+    {
+        if (agent != null && agent.enabled && agent.isOnNavMesh) agent.Move(paso);
     }
 
     // ---------- Desmembramiento ----------

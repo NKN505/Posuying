@@ -64,6 +64,8 @@ public class NemesisEnemy : EnemyBehaviour
     private Vector3 _posicionAnterior;
     private float _velocidadObservada;
 
+    public override bool SePuedeEmpujar { get { return false; } }
+
     protected override void Awake()
     {
         base.Awake();

@@ -118,6 +118,8 @@ public class StalkerEnemy : EnemyBehaviour
     // congelarse.
     private EnemyLocomotionAnimator _loco;
 
+    public override bool SePuedeEmpujar { get { return false; } }
+
     protected override void Awake()
     {
         base.Awake();
