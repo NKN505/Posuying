@@ -42,8 +42,7 @@ public class Pertenencias : NetworkBehaviour
         var objetos = new List<Vector2Int>();
         if (inventario != null)
         {
-            objetos = inventario.ExportSlots();
-            inventario.Vaciar();
+            objetos = inventario.SacarAlCaer();
         }
 
         _mochilaPendiente = null;
@@ -60,10 +59,10 @@ public class Pertenencias : NetworkBehaviour
     }
 
     [ServerRpc]
-    private void InformarMunicionServerRpc(float balas)
+    private void InformarMunicionServerRpc(float balas, float cartuchos)
     {
         if (_mochilaPendiente != null && _mochilaPendiente.IsSpawned)
-            _mochilaPendiente.AnadirMunicion(balas);   // si queda vacia, desaparece sola
+            _mochilaPendiente.AnadirMunicion(balas, cartuchos);   // si queda vacia, desaparece sola
         _mochilaPendiente = null;
     }
 
@@ -80,19 +79,36 @@ public class Pertenencias : NetworkBehaviour
     {
         if (!IsOwner) return;
 
-        float total = 0f;
+        float balas = 0f, cartuchos = 0f;
         foreach (var arma in GetComponentsInChildren<Weapon>(true))
         {
             // La que nunca ha sacado no la lleva: su municion no existe
-            bool suya = arma.ObjetoInventario == null || arma.Estrenada;
-            if (suya) total += (arma.GetCurrentAmmo() + arma.GetReserveAmmo()) * arma.BalasPorUnidad;
+            bool suya = arma.SeConserva || arma.Estrenada;
+            float lleva = suya ? arma.GetCurrentAmmo() + arma.GetReserveAmmo() : 0f;
+            if (arma.Municion == TipoMunicion.Cartuchos) cartuchos += lleva;
+            else balas += lleva;
 
-            // Un arma del inventario se queda en la mochila: la proxima vendra cargada
-            if (reaparece || arma.ObjetoInventario != null) Llenar(arma);
+            // La que se queda en la mochila vendra cargada la proxima vez
+            if (reaparece || !arma.SeConserva) Llenar(arma);
             else Recargar(arma, 0f, 0f);
         }
 
-        InformarMunicionServerRpc(total);
+        InformarMunicionServerRpc(balas, cartuchos);
+        ElegirLaQueQueda();
+    }
+
+    // Vuelve con el arma que conserva en la mano, no con el hueco que se ha quedado vacio
+    private void ElegirLaQueQueda()
+    {
+        var inventario = GetComponent<Inventory>();
+        if (inventario == null) return;
+        for (int i = 0; i < inventario.hotbarSize; i++)
+        {
+            var item = inventario.GetItemAt(i);
+            if (item == null || item.type != ItemType.Weapon || !item.seConservaAlCaer) continue;
+            inventario.SelectSlot(i);
+            return;
+        }
     }
 
     [ClientRpc]
@@ -100,23 +116,25 @@ public class Pertenencias : NetworkBehaviour
     {
         if (!IsOwner) return;
         foreach (var arma in GetComponentsInChildren<Weapon>(true)) Llenar(arma);
+        var inventario = GetComponent<Inventory>();
+        if (inventario != null) inventario.SelectSlot(0);
     }
 
-    // Municion recogida del suelo: va al arma que llevas en la mano. Se cuenta en
-    // balas de pistola; un cartucho de escopeta vale varias.
+    // Municion recogida del suelo: va al arma de su tipo, la lleves en la mano o no
     [ClientRpc]
-    public void RecibirMunicionClientRpc(float balas, bool avisar = false)
+    public void RecibirMunicionClientRpc(TipoMunicion tipo, float unidades, bool avisar = false)
     {
         if (!IsOwner) return;
 
-        Weapon arma = GetComponentInChildren<Weapon>(false);
-        if (arma == null) arma = GetComponentInChildren<Weapon>(true);
+        Weapon arma = null;
+        foreach (var a in GetComponentsInChildren<Weapon>(true)) if (a.Municion == tipo) arma = a;
         if (arma == null) return;
 
-        float unidades = Mathf.Max(1f, Mathf.Round(balas / arma.BalasPorUnidad));
+        unidades = Mathf.Max(1f, Mathf.Round(unidades));
         float tope = Mathf.Round(reservaMaxima / arma.BalasPorUnidad);
         Recargar(arma, arma.GetCurrentAmmo(), Mathf.Min(tope, arma.GetReserveAmmo() + unidades));
-        if (avisar) Notifications.Show("+" + unidades + (arma.BalasPorUnidad > 1f ? " cartuchos" : " balas"));
+        arma.Estrenada = true;     // lo recogido ya es suyo: si cae, va a la mochila
+        if (avisar) Notifications.Show("+" + unidades + (tipo == TipoMunicion.Cartuchos ? " cartuchos de escopeta" : " balas de pistola"));
     }
 
     [ClientRpc]

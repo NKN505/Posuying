@@ -10,6 +10,8 @@ public class ItemPickup : NetworkBehaviour
 {
     public ItemData item;
     public int amount = 1;
+    [Tooltip("Escopeta: cartuchos que da a quien ya lleva una. 0 = se coge siempre")]
+    public int cartuchosSiYaLaTiene = 0;
 
     private readonly NetworkVariable<bool> taken = new NetworkVariable<bool>(
         false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -72,13 +74,23 @@ public class ItemPickup : NetworkBehaviour
         Inventory inv = jugador.GetComponent<Inventory>();
         if (inv == null || item == null) return;
 
+        // Todos salen con la escopeta: a quien ya la lleva, la del mapa le da cartuchos
+        if (cartuchosSiYaLaTiene > 0 && inv.HasItem(item))
+        {
+            var suyas = jugador.GetComponent<Pertenencias>();
+            if (suyas == null) return;
+            taken.Value = true;
+            suyas.RecibirMunicionClientRpc(TipoMunicion.Cartuchos, cartuchosSiYaLaTiene, true);
+            return;
+        }
+
         int leftover = inv.AddItem(item, amount);
 
         if (leftover > 0)
         {
             // No le cabia: el objeto se queda en el suelo
             amount = leftover;
-            inv.AvisarLleno(item.itemName);
+            inv.AvisarNoCoge(item);
             return;
         }
 

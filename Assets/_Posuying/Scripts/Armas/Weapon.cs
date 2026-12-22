@@ -15,6 +15,8 @@ public enum WeaponGrip
     Melee     = 3,   // cuchillo
 }
 
+public enum TipoMunicion { Balas, Cartuchos }
+
 public abstract class Weapon : MonoBehaviour{
 
     // ---------------------------
@@ -29,7 +31,7 @@ public abstract class Weapon : MonoBehaviour{
 
     [Header("Inventario")]
     [Tooltip("Objeto del inventario que es esta arma: se saca al elegir su hueco del " +
-             "cinturon (ver CambioArma). Vacio = se lleva siempre, es la de por defecto.")]
+             "cinturon (ver CambioArma). Sin el, no hay forma de sacarla.")]
     [SerializeField] private ItemData objetoInventario;
 
     public ItemData ObjetoInventario => objetoInventario;
@@ -37,11 +39,17 @@ public abstract class Weapon : MonoBehaviour{
     /// <summary>Cuantas balas del suelo vale cada una de esta arma (un cartucho, varias).</summary>
     public virtual float BalasPorUnidad => 1.0f;
 
+    /// <summary>Que municion gasta: la del suelo solo sirve para las armas de su tipo.</summary>
+    public virtual TipoMunicion Municion => TipoMunicion.Balas;
+
     /// <summary>Golpe de camara al disparar (1 = pistola).</summary>
     public virtual float FuerzaRetroceso => 1.0f;
 
     /// <summary>La ha tenido en la mano desde que empezo o reaparecio.</summary>
     public bool Estrenada { get; set; }
+
+    /// <summary>Al caer se la queda en vez de ir a la mochila.</summary>
+    public bool SeConserva => objetoInventario != null && objetoInventario.seConservaAlCaer;
 
     /// <summary>Recien sacada: no dispara hasta que las manos la suben.</summary>
     public virtual void Sacar(float segundos)

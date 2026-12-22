@@ -241,7 +241,7 @@ public class HUD : MonoBehaviour
             _arma = player.GetComponentInChildren<Weapon>(false);
             _cargadorVisto = _reservaVista = _capacidadVista = -1;
             _recargaDesde = -1f;
-            if (_arma != null) _armaNombre.text = EstiloMenu.Espaciado(_arma is Escopeta ? "ESCOPETA" : "PISTOLA");
+            if (_arma != null) _armaNombre.text = EstiloMenu.Espaciado(_arma.ObjetoInventario != null ? _arma.ObjetoInventario.itemName.ToUpper() : "");
         }
 
         bool ver = _arma != null && enPie;

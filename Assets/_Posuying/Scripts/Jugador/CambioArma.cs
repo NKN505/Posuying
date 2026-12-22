@@ -2,10 +2,10 @@ using UnityEngine;
 
 // Que arma lleva el jugador en la mano.
 //
-// La pistola se lleva siempre. Las demas son objetos del inventario: al elegir su
-// hueco del cinturon (1 a 4, la rueda o la cruceta) se saca esa arma, y con
-// cualquier otro hueco vuelve la pistola. Asi no hace falta ningun boton nuevo, y
-// si se suelta la escopeta o se pierde al caer, se queda con la pistola.
+// Todas las armas de fuego son objetos del inventario, sin excepciones: al elegir su
+// hueco del cinturon (1 a 4, la rueda o la cruceta) se saca esa arma. Con cualquier
+// otro hueco (vacio, un botiquin...) se lleva el machete en la mano derecha, que no
+// ocupa sitio ni se pierde. Con un arma en la mano, el golpe rapido va con la izquierda.
 //
 // Cada arma dice que objeto es (Weapon.ObjetoInventario). Solo decide el dueno:
 // en las copias de otros jugadores las armas de primera persona estan apagadas.
@@ -24,6 +24,8 @@ public class CambioArma : MonoBehaviour
     private Transform _soporte;
     private Weapon _enMano;
     private bool[] _tenia;
+    private bool _mirado, _machete;
+    private Camera _camara;
 
     void Awake()
     {
@@ -32,6 +34,7 @@ public class CambioArma : MonoBehaviour
         _armas = GetComponentsInChildren<Weapon>(true);
         _tenia = new bool[_armas.Length];
         _soporte = transform.Find("Main Camera/Weapon Holder");
+        _camara = GetComponentInChildren<Camera>(true);
 
         // Encenderlas un momento, con las manos aun en su sitio: el arma mide ahi
         // donde esta la cadera, y si se midiera a media animacion apuntaria torcida.
@@ -51,19 +54,28 @@ public class CambioArma : MonoBehaviour
         ElegirLaNueva();
 
         ItemData elegido = _inventario.GetItemAt(_inventario.SelectedIndex);
-        Weapon quiero = null, porDefecto = null;
-        foreach (var arma in _armas)
+        Weapon quiero = null;
+        if (elegido != null)
+            foreach (var arma in _armas)
+                if (arma.ObjetoInventario == elegido) quiero = arma;
+
+        if (_machete != (quiero == null))
         {
-            if (arma.ObjetoInventario == null) porDefecto = arma;
-            else if (arma.ObjetoInventario == elegido) quiero = arma;
+            _machete = quiero == null;
+            ManoMachete.Empunar(_camara, _machete);
         }
-        if (quiero == null) quiero = porDefecto;
-        if (quiero == null) return;
 
         // Todas las demas, apagadas (PlayerVisual enciende la pistola al cambiar de dueno)
         foreach (var arma in _armas)
             if (arma != quiero && arma.gameObject.activeSelf) arma.gameObject.SetActive(false);
         if (quiero == _enMano) return;
+
+        if (quiero == null)
+        {
+            if (_enMano != null) ManosQuietas(_enMano.GetArmsAnimator());
+            _enMano = null;
+            return;
+        }
 
         quiero.gameObject.SetActive(true);
         quiero.Sacar(segundosSacar);
@@ -77,6 +89,11 @@ public class CambioArma : MonoBehaviour
     // Al coger un arma del suelo pasa a la mano, si ha caido en el cinturon
     private void ElegirLaNueva()
     {
+        if (_inventario.SlotCount == 0) return;
+        // Lo que trae de salida no es nuevo: se empieza con lo del primer hueco
+        bool primera = !_mirado;
+        _mirado = true;
+
         for (int i = 0; i < _armas.Length; i++)
         {
             if (_armas[i].ObjetoInventario == null) continue;
@@ -85,7 +102,7 @@ public class CambioArma : MonoBehaviour
                 if (_inventario.GetItemAt(h) == _armas[i].ObjetoInventario) hueco = h;
 
             bool tiene = hueco >= 0;
-            if (tiene && !_tenia[i] && _inventario.IsHotbarSlot(hueco)) _inventario.SelectSlot(hueco);
+            if (tiene && !_tenia[i] && !primera && _inventario.IsHotbarSlot(hueco)) _inventario.SelectSlot(hueco);
             _tenia[i] = tiene;
         }
     }
