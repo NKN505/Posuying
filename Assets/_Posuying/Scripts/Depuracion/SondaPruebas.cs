@@ -10,9 +10,12 @@ using UnityEngine;
 //   -autohost            crea una partida local (127.0.0.1) nada mas arrancar
 //   -autocliente         se une a esa partida local
 //   -sala                con -autohost: no saltarse la sala de espera
-//   -autolisto           con -autocliente: marcar LISTO al entrar en la sala
+//   -autolisto           el invitado (local u online) marca LISTO al entrar en la sala
 //   -salira <segundos>   con -autocliente: salir de la partida (por las buenas) y cerrar el juego
 //   -codigo <CODIGO>     se une a una partida ONLINE por su codigo (por Relay, como un jugador normal)
+//   -online <fichero>    crea una partida ONLINE privada y escribe su codigo en el fichero
+//   -empezar             el anfitrion empieza solo cuando ya hay dos jugadores
+//   -region <region>     con -online: servidor de Relay que se usa (p. ej. us-central1)
 //   -sonda <fichero>     escribe dos veces por segundo lo que ESTA maquina ve de
 //                        los demas jugadores: animacion, manos, pasos y disparos
 //
@@ -26,9 +29,9 @@ public class SondaPruebas : MonoBehaviour
 
     private string _fichero;
     private bool _autoHost, _autoCliente, _arrancado;
-    private string _codigo;
+    private string _codigo, _online;
     private float _siguiente;
-    private float _proximoListo;
+    private float _proximoListo, _empiezaEn;
     private float _saleEn = -1f, _conectadoDesde = -1f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -43,7 +46,12 @@ public class SondaPruebas : MonoBehaviour
         int k = System.Array.IndexOf(args, "-codigo");
         string codigo = k >= 0 && k + 1 < args.Length ? args[k + 1] : null;
 
-        if (!host && !cliente && fichero == null && codigo == null) return;   // partida normal: nada
+        int o = System.Array.IndexOf(args, "-online");
+        string online = o >= 0 && o + 1 < args.Length ? args[o + 1] : null;
+        int g = System.Array.IndexOf(args, "-region");
+        if (g >= 0 && g + 1 < args.Length) OnlineSession.RegionForzada = args[g + 1];
+
+        if (!host && !cliente && fichero == null && codigo == null && online == null) return;   // partida normal: nada
 
         var go = new GameObject("SondaPruebas");
         DontDestroyOnLoad(go);
@@ -52,6 +60,7 @@ public class SondaPruebas : MonoBehaviour
         sonda._autoCliente = cliente;
         sonda._fichero = fichero;
         sonda._codigo = codigo;
+        sonda._online = online;
         Application.runInBackground = true;
         int j = System.Array.IndexOf(args, "-salira");
         if (j >= 0 && j + 1 < args.Length) float.TryParse(args[j + 1], out sonda._saleEn);
@@ -71,6 +80,21 @@ public class SondaPruebas : MonoBehaviour
             if (sesion != null) sesion.JoinOnlineGame(_codigo);
         }
 
+        if (_online != null && Time.unscaledTime > 3f)
+        {
+            var sesion = FindFirstObjectByType<OnlineSession>();
+            if (!_arrancado && sesion != null)
+            {
+                _arrancado = true;
+                sesion.CreateOnlineGame(new OnlineSession.GameConfig { name = "Prueba", isPrivate = true });
+            }
+            else if (sesion != null && !string.IsNullOrEmpty(sesion.JoinCode))
+            {
+                File.WriteAllText(_online, sesion.JoinCode);
+                _online = null;
+            }
+        }
+
         if (!_arrancado && Time.unscaledTime > 3f && (_autoHost || _autoCliente))
         {
             _arrancado = true;
@@ -84,6 +108,13 @@ public class SondaPruebas : MonoBehaviour
             System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sala") < 0)
             SalaEspera.Instance.EmpezarAhora();
 
+        if (nm.IsServer && NetworkPlayer.AllPlayers.Count >= 2 && SalaEspera.Instance != null && !SalaEspera.EnJuego &&
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-empezar") >= 0)
+        {
+            _empiezaEn += Time.unscaledDeltaTime;
+            if (_empiezaEn > 5f) { _empiezaEn = 0f; SalaEspera.Instance.EmpezarAhora(); }
+        }
+
         // Salida limpia tras un rato conectado, para probar que luego puede entrar otro
         if (_saleEn > 0f && nm.IsConnectedClient)
         {
@@ -91,7 +122,7 @@ public class SondaPruebas : MonoBehaviour
             if (Time.unscaledTime - _conectadoDesde > _saleEn) { _saleEn = -1f; nm.Shutdown(); Invoke(nameof(Cerrar), 1.5f); }
         }
 
-        if (_autoCliente && SalaEspera.Instance != null && SalaEspera.Instance.IsSpawned && !SalaEspera.EnJuego &&
+        if (!nm.IsServer && SalaEspera.Instance != null && SalaEspera.Instance.IsSpawned && !SalaEspera.EnJuego &&
             NetworkPlayer.LocalPlayer != null && !SalaEspera.Instance.LocalListo && Time.unscaledTime > _proximoListo &&
             System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-autolisto") >= 0)
         {

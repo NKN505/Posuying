@@ -177,6 +177,14 @@ public static class Multiplataforma
         var d = Buscar(nombre);
         if (!Instalado(d)) return nombre + ": falta el modulo. Instalalo en Unity Hub > Installs > Add modules.";
 
+        // OJO: cambiar de plataforma ANTES de compilar. Si se compila para web o movil con el
+        // editor puesto en Windows, URP descarta shaders mirando los ajustes de Windows y Unity
+        // los filtra con los de la otra plataforma: el del posprocesado (UberPost) se queda sin
+        // ninguna variante y el juego sale con la pantalla lisa.
+        if (EditorUserBuildSettings.activeBuildTarget != d.objetivo &&
+            !EditorUserBuildSettings.SwitchActiveBuildTarget(d.grupo, d.objetivo))
+            return nombre + ": Unity no ha podido cambiar a esa plataforma.";
+
         PrepararAjustes();
         // <carpeta del proyecto>/Builds/<plataforma>, p. ej. D:\Windows\ProyectosUnity\Posuying\Builds\Android
         string proyecto = Directory.GetParent(Application.dataPath).FullName;

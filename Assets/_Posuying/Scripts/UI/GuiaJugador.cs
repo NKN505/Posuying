@@ -53,6 +53,9 @@ public class GuiaJugador : MonoBehaviour
             new[] { "Disparar", N(Accion.Disparar), "Apuntar", N(Accion.Apuntar), "Recargar", N(Accion.Recargar) },
             new[] { "Machete (no gasta balas)", N(Accion.Golpe) + " o un hueco vacío", "Linterna", N(Accion.Linterna) },
             new[] { "Inventario", N(Accion.Inventario), "Usar objeto", N(Accion.Usar), "Soltarlo", N(Accion.Soltar) },
+            !Plataforma.HayChatDeVoz
+                  ? (mando ? new[] { "Marcar para el equipo", N(Accion.Marcar) }
+                           : new[] { "Marcar para el equipo", N(Accion.Marcar), "Chat", N(Accion.Chat) }) :
             mando ? new[] { "Marcar para el equipo", N(Accion.Marcar), "Hablar (mantener)", N(Accion.Voz) }
                   : new[] { "Marcar para el equipo", N(Accion.Marcar), "Hablar (mantener)", N(Accion.Voz), "Chat", N(Accion.Chat) },
             mando ? new[] { "Levantar a un compañero (mantener)", N(Accion.Interactuar) }
