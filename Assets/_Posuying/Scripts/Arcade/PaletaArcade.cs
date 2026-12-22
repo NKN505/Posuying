@@ -25,6 +25,9 @@ public class PaletaArcade : ScriptableObject
     [Header("Llaves")]
     public GameObject[] llaves;
 
+    [Header("Alijo")]
+    public GameObject alijo;
+
     private static PaletaArcade _cargada;
     public static PaletaArcade Cargar()
     {

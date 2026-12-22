@@ -40,6 +40,7 @@ public static class GenerarArcade
         CrearPlantas(paleta);
         paleta.llaves = new[] { "Casco", "Espada", "Escudo", "Armadura" }
             .Select(n => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Posuying/Puertas/Llaves/Llave_" + n + ".fbx")).Where(g => g != null).ToArray();
+        paleta.alijo = CrearAlijo();
         paleta.bloques = Recetas();
         EditorUtility.SetDirty(paleta);
         AssetDatabase.SaveAssets();
@@ -456,6 +457,15 @@ public static class GenerarArcade
             return this;
         }
 
+        /// <summary>n objetos en linea desde (x, z), a cada paso (dx, dz); 'pisos' los apila.</summary>
+        public Obra Fila(string ruta, int n, float x, float z, float dx, float dz, float giro = 0f, int pisos = 1, float altoPiso = 0.4f)
+        {
+            for (int k = 0; k < n; k++)
+                for (int p = 0; p < pisos; p++)
+                    Pon(ruta, x + dx * k, z + dz * k, giro + _azar.Entre(-4f, 4f), p * altoPiso);
+            return this;
+        }
+
         public Obra Marca(string nombre, float x, float z)
         {
             var g = new GameObject(nombre);
@@ -635,12 +645,32 @@ public static class GenerarArcade
     // ---------- Las recetas ----------
     // Pesos (urbano, pueblo, militar): cuanto sale cada bloque en el nivel 1, 2 y 3.
 
-    private const string P = "Props/", V = "Vehiculos/", A = "Props/Interiores/Almacen/", M = "Props/Interiores/Militar/", E = "Props/Epoca/", T = "Props/Interiores/Publico/";
+    private const string P = "Props/", V = "Vehiculos/", A = "Props/Interiores/Almacen/", M = "Props/Interiores/Militar/", E = "Props/Epoca/", T = "Props/Interiores/Publico/", H = "Props/Interiores/Hospital/";
 
     private static readonly string[] Trastos = { A + "Cajas_Madera_Pila", A + "Palet", P + "Bidon", A + "Escombros_Monton", P + "Rueda_Camion", A + "Ladrillos_Pila", A + "Barril_Madera", P + "Cubo" };
     private static readonly string[] Pueblo = { P + "Onggi", P + "Onggi", P + "Saco_Arpillera", P + "Cesta_Mimbre", A + "Lena_Pila", P + "Jige", P + "Cajon_Fruta", P + "Cubo", E + "Pala_Trinchera" };
     private static readonly string[] Militar = { M + "Cajas_Municion_Pila", M + "Bidon_200", M + "Bidon_Tumbado", M + "Parapeto_Sacos", P + "Sacos_Terreros", P + "Caja_Suministros", E + "Jerrican", M + "Carrete_Cable" };
     private static readonly string[] Chatarra = { V + "Camion_Militar_Abandonado", V + "Jeep_Willys_Abandonado", V + "Sibal_Abandonado", V + "Moto_Sidecar_Abandonada", V + "Triciclo_Reparto_Abandonado" };
+
+    // Las cajas que se ven en el alijo (lo que se coge lo pone el servidor alrededor)
+    private static GameObject CrearAlijo()
+    {
+        var raiz = new GameObject("Alijo");
+        void Poner(string ruta, float x, float y, float z, float giro)
+        {
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Arte + ruta + ".fbx"), raiz.transform);
+            g.transform.localPosition = new Vector3(x, y, z);
+            g.transform.localRotation = Quaternion.Euler(0f, giro, 0f) * g.transform.localRotation;
+            foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterials = r.sharedMaterials.Select(Material).ToArray();
+        }
+        Poner(M + "Cajas_Municion_Pila", 0f, 0f, 0.12f, 12f);
+        Poner(P + "Caja_Suministros", 0f, 0f, -0.3f, -8f);
+        var c = raiz.AddComponent<BoxCollider>();
+        c.center = new Vector3(0f, 0.3f, -0.05f); c.size = new Vector3(0.65f, 0.6f, 0.85f);
+        var guardado = PrefabUtility.SaveAsPrefabAsset(raiz, Prefabs + "Alijo.prefab");
+        Object.DestroyImmediate(raiz);
+        return guardado;
+    }
 
     private static BloqueArcade[] Recetas()
     {
@@ -662,7 +692,31 @@ public static class GenerarArcade
         Listo(new Obra("Campamento", true, new Vector3(0f, 0f, 3f), Suelo.Tierra, 0.1f).Edificio("Tropa", -30f, 0f).Edificio("Comedor", -13f, 0f).Edificio("Montaje", 9f, 0f).Farola(-3f, -14f).Farola(21f, 12f)
             .Pon(V + "Camion_Militar", 28f, -7f, 80f).Pon(V + "Jeep_Willys", 28f, 6f, 15f).Arrima(16, Militar).Esparce(6, Militar));
 
+        // Una columna que no llego: dos filas de vehiculos atravesados en la carretera
+        Listo(new Obra("Convoy", true, new Vector3(1.5f, 1.2f, 2f), Suelo.Asfalto, 0.12f)
+            .Pon(V + "Jeep_Willys_Abandonado", -31f, 1f, 12f).Pon(V + "Camion_Militar_Abandonado", -22f, -1f, -8f).Pon(V + "Camion_Militar", -11f, 1.5f, 22f)
+            .Pon(V + "Sibal_Abandonado", -2f, -4f, 75f).Pon(V + "Camion_Militar_Abandonado", 7f, 0.5f, -14f).Pon(V + "Moto_Sidecar_Abandonada", 14f, 5f, 130f)
+            .Pon(V + "Camion_Militar_Abandonado", 21f, -1f, 6f).Pon(V + "Jeep_Willys", 31f, 3f, 200f).Pon(V + "Triciclo_Reparto_Abandonado", 0f, 7f, 160f)
+            .Fila(P + "Sacos_Terreros", 4, -30f, 9f, 1.7f, 0.1f, 0f, 2, 0.45f).Fila(P + "Sacos_Terreros", 4, 20f, -9f, 1.7f, -0.1f, 0f, 2, 0.45f)
+            .Farola(-17f, 11f, 180f).Farola(16f, 11f, 180f).Farola(0f, -12f)
+            .Arrima(12, Militar).Arrima(8, P + "Maleta", A + "Maletas_Pila", A + "Maleta_Vieja", P + "Rueda_Camion").Esparce(6, P + "Maleta", A + "Trapos_Suelo", A + "Cajas_Madera_Pila"));
+
         // --- Urbanos ---
+        Listo(new Obra("ControlPolicial", false, new Vector3(2.5f, 0.6f, 0.8f), Suelo.Asfalto, 0.08f).Edificio("Garita", 10f, 8f)
+            .Pon(V + "Sibal", -5f, 1f, 35f).Pon(V + "Sibal_Abandonado", 1f, -2f, 145f).Pon(V + "Moto_Sidecar", 6f, 1f, 70f)
+            .Fila(P + "Sacos_Terreros", 4, -13f, 0f, 1.7f, 0f, 0f, 2, 0.45f).Fila(P + "Sacos_Terreros", 3, 8.5f, -1f, 1.7f, 0f, 0f, 2, 0.45f)
+            .Pon(P + "Letrero", -9f, -4f, 170f).Fila(P + "Bidon", 4, -3f, 6f, 1.6f, 0.4f).Farola(-3f, 10f, 180f).Farola(4f, -9f)
+            .Arrima(8, Trastos).Esparce(3, P + "Maleta", P + "Bicicleta", A + "Papeles_Suelo"));
+        Listo(new Obra("EnObras", false, new Vector3(2.5f, 1f, 0.5f), Suelo.Tierra, 0.08f).Edificio("Barracon", 2f, 3f, 1)
+            .Fila(A + "Ladrillos_Pila", 5, -13f, -9f, 0.8f, 0f).Fila(A + "Ladrillos_Pila", 5, -13f, -8f, 0.8f, 0f).Fila(A + "Saco_Cemento", 4, -8f, -9f, 1.1f, 0f)
+            .Pon(A + "Escalera_Tijera", -6f, -5f, 40f).Pon(P + "Carretilla", 3f, -10f, 110f).Pon(A + "Banco_Trabajo", 8f, -10f, 5f).Pon(V + "Triciclo_Reparto", 12f, -8f, 60f)
+            .Farola(-2f, -12f).Arrima(12, A + "Escombros_Monton", A + "Ladrillos_Pila", A + "Palet", P + "Cubo", A + "Barril_Madera", A + "Tablones_Clavados").Esparce(5, A + "Escombros_Monton", A + "Palet", A + "Cascotes"));
+        Listo(new Obra("PatioCarga", false, new Vector3(2.5f, 0.4f, 1.2f), Suelo.Asfalto, 0.05f).Edificio("Nave", 2f, 8f)
+            .Pon(V + "Camion_Militar", -10f, -2f, 95f)
+            .Fila(A + "Cajas_Madera_Pila", 5, -4f, -5f, 0.75f, 0f, 0f, 2, 0.8f).Fila(A + "Cajas_Madera_Pila", 5, 3f, -5f, 0.75f, 0f, 0f, 2, 0.8f).Fila(A + "Cajas_Madera_Pila", 4, 10f, -5f, 0.75f, 0f, 0f, 2, 0.8f)
+            .Fila(P + "Bidon", 5, -4f, -11f, 0.75f, 0f).Fila(A + "Barril_Madera", 6, 4f, -11f, 0.65f, 0f).Fila(A + "Palet", 1, 11f, -11f, 0f, 0f, 10f, 5, 0.13f)
+            .Farola(0f, -8f).Arrima(10, Trastos).Esparce(4, A + "Palet", A + "Carretilla_Taller"));
+
         Listo(new Obra("Gasolinera", false, new Vector3(3f, 0.8f, 0.4f), Suelo.Asfalto, 0.05f).Edificio("Gasolinera", 0f, 2f)
             .Pon(V + "Sibal", 11f, -10f, 100f).Farola(-12f, -12f).Arrima(8, Trastos));
         Listo(new Obra("RuinaLadrillo", false, new Vector3(2f, 1f, 1f), Suelo.Tierra, 0.25f).Edificio("RuinaB", 0f, 0f)
@@ -676,6 +730,19 @@ public static class GenerarArcade
             .Arrima(14, Trastos).Esparce(8, P + "Rueda_Camion", P + "Rueda_Carro", P + "Bidon"));
 
         // --- De pueblo ---
+        Listo(new Obra("Tinajas", false, new Vector3(0.5f, 3f, 0.2f), Suelo.Tierra, 0.25f).Edificio("Hanok", 0f, 9f)
+            .Fila(P + "Onggi", 6, -6f, -3f, 1.1f, 0f).Fila(P + "Onggi", 6, -6f, -4.2f, 1.1f, 0f).Fila(T + "Tinaja_Tienda", 6, -6f, -5.4f, 1.1f, 0f).Fila(P + "Onggi", 4, 4f, -4f, 0f, -1.1f).Fila(P + "Onggi", 4, 5.2f, -4f, 0f, -1.1f)
+            .Pon(P + "Bomba_Agua", -10f, -2f, 30f).Pon(P + "Soban", 9f, -2f, 20f).Pon(P + "Estera", 10f, -4f, 70f).Farola(-1f, -9f)
+            .Arrima(10, Pueblo).Esparce(3, P + "Cesta_Mimbre", P + "Palangana", P + "Jige"));
+        Listo(new Obra("Lenera", false, new Vector3(0.8f, 2.5f, 0.8f), Suelo.Hierba, 0.6f)
+            .Fila(A + "Lena_Pila", 7, -8f, 5f, 0.8f, 0f, 0f, 3, 0.38f).Fila(A + "Lena_Pila", 7, 2f, 5f, 0.8f, 0f, 0f, 3, 0.38f).Fila(A + "Lena_Pila", 6, -9f, -4f, 0f, 0.8f, 90f, 2, 0.38f).Fila(A + "Lena_Pila", 6, 9f, -5f, 0f, 0.8f, 90f, 3, 0.38f)
+            .Pon(P + "Carro_Mano", 0f, 0f, 25f).Pon(A + "Banco_Trabajo", -3f, -6f, 15f).Pon(P + "Jige", 4f, -2f, 200f).Farola(2f, -8f)
+            .Esparce(6, A + "Lena_Pila", A + "Barril_Madera", P + "Cubo"));
+        Listo(new Obra("MercadilloArrasado", false, new Vector3(1.6f, 2.2f, 0.5f), Suelo.Tierra, 0.15f)
+            .Pon(P + "Puesto_Mercadillo", -9f, 5f, 25f).Pon(P + "Puesto_Mercadillo", -2f, 8f, -40f).Pon(P + "Puesto_Mercadillo", 6f, 4f, 70f).Pon(P + "Puesto_Mercadillo", -6f, -4f, 130f).Pon(P + "Puesto_Mercadillo", 9f, -6f, 200f)
+            .Pon(V + "Triciclo_Reparto_Abandonado", 1f, -1f, 50f).Pon(V + "Sibal_Abandonado", -1f, -10f, 100f)
+            .Farola(3f, 11f, 180f).Arrima(14, A + "Mesa_Volcada", A + "Cubo_Volcado", T + "Cajas_Fruta_Pila", A + "Escombros_Monton", T + "Caja_Fruta", P + "Rueda_Carro")
+            .Esparce(14, A + "Mesa_Volcada", A + "Silla_Rota", A + "Trapos_Suelo", T + "Cesta_Genero", A + "Cristales_Rotos", P + "Maleta"));
         Listo(new Obra("Casona", false, new Vector3(0.3f, 3f, 0f), Suelo.Hierba, 0.4f).Edificio("Casona", 0f, 0f).Farola(14f, 2f, 90f)
             .Arrima(10, Pueblo));
         Listo(new Obra("Hanok", false, new Vector3(0.2f, 3f, 0.2f), Suelo.Tierra, 0.3f).Edificio("Hanok", 0f, 8f).Edificio("Hanok", 0f, -9f, 2).Farola(-13.5f, 0f)
@@ -700,6 +767,24 @@ public static class GenerarArcade
             .Pon(V + "Jeep_Willys_Abandonado", 10f, 5f, 30f).Arrima(12, Militar));
         Listo(new Obra("Garita", false, new Vector3(1f, 0.3f, 1.5f), Suelo.Tierra, 0.35f).Edificio("Garita", -4f, 3f).Farola(6f, -5f)
             .Esparce(1, Chatarra).Arrima(8, Militar));
+
+        // Trincheras: tres lineas de sacos con pasos que no coinciden
+        Listo(new Obra("Trincheras", false, new Vector3(0.4f, 0.8f, 2.5f), Suelo.Tierra, 0.15f)
+            .Fila(P + "Sacos_Terreros", 6, -13f, 8f, 1.6f, 0.15f, 0f, 3, 0.42f).Fila(P + "Sacos_Terreros", 5, 3f, 8f, 1.6f, -0.2f, 0f, 3, 0.42f)
+            .Fila(P + "Sacos_Terreros", 4, -10f, 0f, 1.6f, -0.15f, 0f, 3, 0.42f).Fila(P + "Sacos_Terreros", 6, -0.5f, 0f, 1.6f, 0.15f, 0f, 3, 0.42f)
+            .Fila(P + "Sacos_Terreros", 7, -13f, -8f, 1.6f, 0.1f, 0f, 3, 0.42f).Fila(P + "Sacos_Terreros", 3, 5f, -8f, 1.6f, 0f, 0f, 3, 0.42f)
+            .Pon(M + "Mesa_Mapas", -5f, 4f, 10f).Pon(M + "Radio_Campana", -3f, 4.2f, 170f).Farola(1f, 4f).Farola(-8f, -4f)
+            .Arrima(14, Militar).Esparce(4, M + "Caja_Municion_Abierta", E + "Pala_Trinchera", M + "Cajas_Municion_Pila"));
+        Listo(new Obra("Polvorin", false, new Vector3(0.6f, 0f, 2.5f), Suelo.Tierra, 0.08f).Edificio("Garita", 10f, 9f)
+            .Fila(M + "Cajas_Municion_Pila", 6, -9f, 4f, 0.75f, 0f, 0f, 2, 0.6f).Fila(M + "Cajas_Municion_Pila", 6, -9f, 0f, 0.75f, 0f, 0f, 2, 0.6f).Fila(M + "Cajas_Municion_Pila", 6, -9f, -4f, 0.75f, 0f, 0f, 2, 0.6f)
+            .Fila(M + "Bidon_200", 5, 1f, 4f, 0.75f, 0f).Fila(M + "Bidon_200", 5, 1f, 3.2f, 0.75f, 0f).Fila(P + "Caja_Suministros", 5, 1f, -1f, 0.8f, 0f, 0f, 2, 0.4f)
+            .Fila(P + "Sacos_Terreros", 8, -11f, -9f, 1.6f, 0f, 0f, 2, 0.45f).Fila(P + "Sacos_Terreros", 6, -13f, -6f, 0f, 1.6f, 90f, 2, 0.45f)
+            .Pon(V + "Camion_Militar", 9f, -3f, 85f).Farola(-1f, 8f, 180f).Farola(4f, -6f).Arrima(8, Militar));
+        Listo(new Obra("Hospital", false, new Vector3(0.6f, 0.6f, 2.5f), Suelo.Tierra, 0.12f).Edificio("Dormitorio", -7f, 5f)
+            .Fila(H + "Cama_Hospital", 4, 3f, 7f, 2.4f, 0f, 0f).Fila(H + "Biombo_Hospital", 3, 4.2f, 3.5f, 2.6f, 0f, 0f)
+            .Pon(H + "Camilla_Ruedas", 2f, -2f, 35f).Pon(H + "Camilla_Ruedas", 7f, -3f, 100f).Pon(H + "Carro_Curas", 4.5f, -0.5f, 10f).Pon(H + "Pie_Suero", 5.2f, 5.5f).Pon(H + "Pie_Suero", 10f, 5.5f).Pon(H + "Silla_Ruedas", -1f, -6f, 210f)
+            .Pon(H + "Mesa_Instrumental", 1.5f, 4f).Pon(V + "Jeep_Willys", -8f, -9f, 80f).Farola(0f, 11f, 180f).Farola(6f, -8f)
+            .Arrima(10, M + "Cajas_Raciones", P + "Caja_Suministros", H + "Cubo_Pedal", M + "Manta_Enrollada", H + "Bombona_Oxigeno").Esparce(4, A + "Trapos_Suelo", M + "Bidon_Tumbado"));
 
         // --- Campo ---
         Listo(new Obra("Claro", false, new Vector3(1.2f, 2f, 1.5f), Suelo.Hierba, 1f).Esparce(3, A + "Lena_Pila", P + "Rueda_Carro", P + "Maleta"));

@@ -42,6 +42,8 @@ public class FinDelJuego : NetworkBehaviour
     // Solo servidor. Llamarlo mas de una vez no hace nada.
     public void CompletarJuego()
     {
+        // En Arcade no hay video: el final es su pantalla de resultados
+        if (ModoArcade.Activo) { ModoArcade.Instance.Ganar(); return; }
         if (!IsServer || _terminado) return;
         _terminado = true;
         // Antes de sacar a nadie: el resumen tiene que llegar con la red aun viva

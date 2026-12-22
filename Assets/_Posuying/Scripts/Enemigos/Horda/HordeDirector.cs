@@ -127,9 +127,10 @@ public class HordeDirector : MonoBehaviour
         if (NetworkPlayer.AllPlayers.Count == 0) return;
 
         // En la sala de espera todavia no hay partida
-        if (!SalaEspera.EnJuego || ModoArcade.Preparando) return;
+        if (!SalaEspera.EnJuego || ModoArcade.Preparando || MatchManager.Victoria) return;
 
         PruneDead();
+        DespertarVigilantes();
         AjustarDificultad();
         RevisarRezagados();
         AlCambiarDeTercio();
@@ -208,11 +209,62 @@ public class HordeDirector : MonoBehaviour
         foreach (var e in _alive)
         {
             if (e == null || e.alwaysAggro) continue;
-            if (e.GetHealth() < e.GetMaxHealth() - 0.01f ||
-                NoiseSystem.TryHear(e.transform.position, OidoDeSuelto, out _) ||
-                JugadorCerca(e.transform.position, e.detectionRadius))
-                e.alwaysAggro = true;
+            if (SeEntera(e)) e.alwaysAggro = true;
         }
+    }
+
+    private static bool SeEntera(EnemyBehaviour e) =>
+        e.GetHealth() < e.GetMaxHealth() - 0.01f ||
+        NoiseSystem.TryHear(e.transform.position, OidoDeSuelto, out _) ||
+        JugadorCerca(e.transform.position, e.detectionRadius);
+
+    // ---------- Vigilantes (el alijo del Arcade) ----------
+    // Rondan su sitio aparte de la horda: ni cuentan para ella ni se retiran por estar
+    // lejos. En cuanto uno se entera, van todos, y ya son de la horda.
+
+    private readonly List<EnemyBehaviour> _vigilantes = new List<EnemyBehaviour>();
+    private readonly List<Vector3> _puestos = new List<Vector3>();
+    private const float RondaVigilante = 5f;
+
+    /// <summary>Un enemigo normal que se queda por 'pos' hasta que se entera de que estais. Solo servidor.</summary>
+    public void PonerVigilante(Vector3 pos)
+    {
+        if (commonPrefabs == null || commonPrefabs.Length == 0) return;
+        var e = Crear(commonPrefabs[Random.Range(0, commonPrefabs.Length)], pos, false);
+        if (e == null) return;
+        e.patrolRadius = 4f;   // ronda corta: no se aleja de su puesto
+        _alive.Remove(e);
+        _vigilantes.Add(e);
+        _puestos.Add(pos);
+    }
+
+    private void DespertarVigilantes()
+    {
+        bool alarma = false;
+        for (int i = _vigilantes.Count - 1; i >= 0; i--)
+        {
+            var e = _vigilantes[i];
+            // Matar a uno tambien alerta a los demas
+            if (e == null || e.IsDead) { _vigilantes.RemoveAt(i); _puestos.RemoveAt(i); alarma = true; continue; }
+            if (SeEntera(e)) { alarma = true; continue; }
+            // Que la ronda no se los lleve lejos
+            if (DistanciaPlanaSqr(e.transform.position, _puestos[i]) > RondaVigilante * RondaVigilante)
+            {
+                var agente = e.GetComponent<NavMeshAgent>();
+                if (agente != null && agente.enabled && agente.isOnNavMesh &&
+                    DistanciaPlanaSqr(agente.destination, _puestos[i]) > 4f) agente.SetDestination(_puestos[i]);
+            }
+        }
+        if (!alarma) return;
+        foreach (var e in _vigilantes) { e.alwaysAggro = true; _alive.Add(e); }
+        OlvidarVigilantes();
+    }
+
+    /// <summary>El mapa se quita: sus vigilantes ya no cuentan.</summary>
+    public void OlvidarVigilantes()
+    {
+        _vigilantes.Clear();
+        _puestos.Clear();
     }
 
     private static bool JugadorCerca(Vector3 pos, float radio)
@@ -446,6 +498,11 @@ public class HordeDirector : MonoBehaviour
         EnemyBehaviour prefab = PickPrefab();
         if (prefab == null) return false;
 
+        return Crear(prefab, pos, aPorElEquipo) != null;
+    }
+
+    private EnemyBehaviour Crear(EnemyBehaviour prefab, Vector3 pos, bool aPorElEquipo)
+    {
         pos.y += spawnYOffset; // evita que el modelo aparezca enterrado
 
         EnemyBehaviour enemy = Instantiate(prefab, pos, Quaternion.identity);
@@ -464,7 +521,7 @@ public class HordeDirector : MonoBehaviour
         {
             Debug.LogError("El prefab " + prefab.name + " no tiene NetworkObject: no puede aparecer en red.");
             Destroy(enemy.gameObject);
-            return false;
+            return null;
         }
         netObj.Spawn();
 
@@ -473,7 +530,7 @@ public class HordeDirector : MonoBehaviour
             enemy.SetMaxHealth(enemyHealth);
 
         _alive.Add(enemy);
-        return true;
+        return enemy;
     }
 
     private PlayerController PickRandomPlayer()

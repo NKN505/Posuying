@@ -24,6 +24,13 @@ public class MatchManager : NetworkBehaviour
     public int Lives => netLives.Value;
     public bool MatchOver => netMatchOver.Value;
 
+    // Como ha acabado: solo cuenta con MatchOver. En Historia la victoria va a la
+    // escena del final; en Arcade se queda en la partida, para poder jugar otra vez.
+    private readonly NetworkVariable<bool> netVictoria = new NetworkVariable<bool>();
+
+    /// <summary>La partida ha terminado bien y se estan viendo los resultados.</summary>
+    public static bool Victoria => Instance != null && Instance.IsSpawned && Instance.netMatchOver.Value && Instance.netVictoria.Value;
+
     // En que momento del ritmo de hordas esta la partida (lo decide HordeDirector en
     // el servidor). Viaja para que el aviso y la musica lleguen a todos a la vez.
     private readonly NetworkVariable<FaseHorda> netFaseHorda = new NetworkVariable<FaseHorda>(
@@ -165,6 +172,15 @@ public class MatchManager : NetworkBehaviour
         if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Publicar(false, "La bomba ha explotado");
     }
 
+    /// <summary>Han ganado, sin salir de la partida (Arcade). Solo servidor.</summary>
+    public void DeclararVictoria(string motivo)
+    {
+        if (!IsServer || netMatchOver.Value) return;
+        netVictoria.Value = true;
+        netMatchOver.Value = true;
+        if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Publicar(true, motivo);
+    }
+
     [ClientRpc]
     private void AnnounceDefeatClientRpc()
     {
@@ -183,6 +199,7 @@ public class MatchManager : NetworkBehaviour
         netLives.Value = isCoop ? coopLives : soloLives;
         _startedAsCoop = isCoop;
         netMatchOver.Value = false;
+        netVictoria.Value = false;
 
         // Se vuelve a empezar desde el 1er tercio. ANTES de reaparecer a nadie:
         // el cliente elige su punto con este valor, y si le llegara despues

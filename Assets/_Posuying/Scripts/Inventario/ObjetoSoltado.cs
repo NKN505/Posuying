@@ -193,6 +193,7 @@ public class ObjetoSoltado : NetworkBehaviour
     {
         tipo = (int)tipo, posicion = transform.position, cantidad = cantidad, unidades = unidades,
         municion = _municionMochila, cartuchos = _cartuchosMochila, visible = netObjetoVisible.Value, nombre = _nombreDueno ?? "",
+        fijo = segundosDeVida <= 0f,
         objetos = new List<Vector2Int>(_objetos)
     };
 
@@ -201,6 +202,7 @@ public class ObjetoSoltado : NetworkBehaviour
         if (!IsServer) return;
         cantidad = s.cantidad;
         unidades = s.unidades;
+        if (s.fijo) segundosDeVida = 0f;
         _dueno = ulong.MaxValue;       // los numeros de cliente ya son otros
         _nombreDueno = s.nombre;
         _municionMochila = s.municion;
