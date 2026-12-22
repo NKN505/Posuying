@@ -181,6 +181,10 @@ public static class Controles
     public static bool Pulsado(Accion a)
     {
         Cargar();
+        // El boton que acaba de cerrar una ventana era para ella: la A de "Seguir jugando"
+        // no puede ser tambien un salto, ni la B que cierra la mochila agacharte
+        if (_ventanaEn == Time.frameCount && !UIState.BlocksGameplay) return false;
+
         KeyCode t = _teclas[(int)a];
         return (Vale(t) && Input.GetKeyDown(t)) || BotonPulsado(_botones[(int)a]) || ControlesTactiles.Pulsado(a);
     }
@@ -243,9 +247,13 @@ public static class Controles
 
     // ---------- Que esta usando el jugador ----------
 
-    /// <summary>Lo llama una vez por frame el vigilante de abajo.</summary>
+    private static int _ventanaEn = -1;      // ultimo frame que empezo con una ventana abierta
+
+    /// <summary>Lo llama una vez por frame el vigilante de abajo, antes que nadie.</summary>
     internal static void Actualizar()
     {
+        if (UIState.BlocksGameplay) _ventanaEn = Time.frameCount;
+
         Gamepad m = Gamepad.current;
         if (m != null)
         {
@@ -332,11 +340,16 @@ public static class Controles
     {
         Cargar();
         if (ControlesTactiles.Activos) return "el botón en pantalla";
-        return UsandoMando ? NombreBoton(_botones[(int)a]) : NombreTecla(_teclas[(int)a]);
+        if (!UsandoMando) return NombreTecla(_teclas[(int)a]);
+        // De fabrica soltar no tiene boton propio: se hace desde la mochila
+        if (a == Accion.Soltar && _botones[(int)a] == BotonMando.Ninguno)
+            return NombreBoton(_botones[(int)Accion.Inventario]) + " y luego " + NombreBoton(BotonMando.Norte);
+        return NombreBoton(_botones[(int)a]);
     }
 }
 
 // Mira cada frame si el jugador esta con el mando o con el teclado. Se crea solo.
+[DefaultExecutionOrder(-2000)]   // antes que los menus: tiene que ver si el frame empieza con una ventana abierta
 public class VigilanteControles : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

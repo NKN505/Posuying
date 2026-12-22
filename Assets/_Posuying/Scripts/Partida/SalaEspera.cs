@@ -430,6 +430,13 @@ public class SalaEspera : NetworkBehaviour
 
         bool aceptar = teclas && (Input.GetKeyDown(teclaAceptar) || Input.GetKeyDown(KeyCode.Keypad8));
         bool rechazar = teclas && (Input.GetKeyDown(teclaRechazar) || Input.GetKeyDown(KeyCode.Keypad9));
+
+        // Con el mando no quedan botones libres jugando: se contesta desde el menu de pausa
+        if (teclas && NetworkUI.MenuOpen)
+        {
+            aceptar |= Controles.BotonPulsado(BotonMando.Norte);
+            rechazar |= Controles.BotonPulsado(BotonMando.Oeste);
+        }
         if (aceptar || tocaAceptar) Resolver(primera, true);
         else if (caducada || rechazar || tocaRechazar) Resolver(primera, false);
     }
@@ -987,10 +994,14 @@ public class SalaEspera : NetworkBehaviour
             return;
         }
 
+        bool mando = Controles.UsandoMando;
+        string si = mando ? Controles.NombreBoton(BotonMando.Norte) : NombreTecla(teclaAceptar);
+        string no = mando ? Controles.NombreBoton(BotonMando.Oeste) : NombreTecla(teclaRechazar);
+        string antesDe = mando && !NetworkUI.MenuOpen ? Controles.NombreBoton(BotonMando.Start) + " y luego:  " : "";
         GUI.Label(new Rect(caja.x + 18f * escala, caja.y, caja.width - 24f * escala, caja.height),
             "<b>" + s.nombre + "</b> quiere entrar en la partida" + mas + "\n" +
-            "<color=#7CFF8A><b>" + NombreTecla(teclaAceptar) + "</b> aceptar</color>     " +
-            "<color=#ff8a7a><b>" + NombreTecla(teclaRechazar) + "</b> rechazar</color>     " +
+            antesDe + "<color=#7CFF8A><b>" + si + "</b> aceptar</color>     " +
+            "<color=#ff8a7a><b>" + no + "</b> rechazar</color>     " +
             "<color=#9da3ad>(" + quedan + " s)</color>", estilo);
     }
 

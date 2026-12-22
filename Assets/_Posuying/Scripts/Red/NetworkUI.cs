@@ -58,7 +58,8 @@ public class NetworkUI : MonoBehaviour
             // Escape cierra antes el chat o cancela la eleccion de una tecla: ahi no es "abrir el menu"
             // (en el mando la pausa es el boton Start/Options, fijo)
             // En movil: el boton de pausa en pantalla o el boton "atras" del sistema (llega como Escape)
-            bool pausa = Input.GetKeyDown(menuKey) || Controles.BotonPulsado(BotonMando.Start) || ControlesTactiles.PausaPulsada;
+            bool pausa = Input.GetKeyDown(menuKey) || Controles.BotonPulsado(BotonMando.Start) || ControlesTactiles.PausaPulsada ||
+                         (_menuOpen && Controles.BotonPulsado(BotonMando.Este));   // B: atras
             // Con el inventario abierto, Escape cierra el inventario (lo hace InventoryPanel)
             if (pausa && !UIState.ChatOpen && !MainMenuUI.CapturingKey && !InventoryPanel.CapturaEscape)
             {

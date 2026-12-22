@@ -130,7 +130,11 @@ public class InventoryPanel : MonoBehaviour
         else if (item.type == ItemType.Weapon)
         {
             if (inventory.IsHotbarSlot(i)) inventory.SelectSlot(i);
-            else inventory.Mover(i, inventory.SelectedIndex, inventory.GetSlot(i).count);
+            else
+            {
+                inventory.Mover(i, inventory.SelectedIndex, inventory.GetSlot(i).count);
+                _foco = inventory.SelectedIndex;   // la seleccion se va con el arma
+            }
         }
         else inventory.Traspasar(i);
         Clic();
@@ -248,6 +252,7 @@ public class InventoryPanel : MonoBehaviour
         if (_origen >= 0 && Controles.BotonPulsado(BotonMando.Este)) { Cancelar(); return; }
         if (Controles.BotonPulsado(BotonMando.Sur))
         {
+            _conMando = true;       // lo cogido se dibuja en su hueco, no donde este el raton
             if (_origen >= 0) Dejar(_foco); else Coger(_foco, false);
         }
 
