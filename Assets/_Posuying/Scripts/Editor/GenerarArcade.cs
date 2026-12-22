@@ -161,7 +161,7 @@ public static class GenerarArcade
         ("Hueco", "Oscuro"), ("Ladrillo", "Ladrillo"), ("Teja", "Teja"), ("Caballete", "Teja"), ("Paja", "Paja"),
         ("Chapa", "Chapa"), ("Cubierta", "Chapa"), ("Marquesina", "Chapa"), ("Oxido", "Metal"),
         ("Lona", "Lona"), ("Saco", "Lona"), ("Manta", "Lona"), ("Puesto", "MaderaClara"), ("Genero", "Tela"), ("Tela", "Tela"), ("Papel", "Tela"),
-        ("Tabla", "MaderaClara"), ("Alero", "Madera"), ("Madera", "Madera"), ("Mueble", "Madera"), ("Mobiliario", "Madera"), ("Caja", "Oliva"), ("Carpinteria", "Madera"),
+        ("Tabla", "MaderaClara"), ("Tablero", "MaderaClara"), ("Alero", "Madera"), ("Madera", "Madera"), ("Mueble", "Madera"), ("Mobiliario", "Madera"), ("Caja", "Oliva"), ("Carpinteria", "Madera"),
         ("Oliva", "Oliva"), ("Rotulo", "Pintura"), ("Pintura", "Pintura"), ("Surtidor", "Pintura"), ("Gaso_Props", "Oliva"),
         ("Escombro", "Hormigon"), ("Piedra", "Piedra"), ("Zocalo", "Piedra"), ("Remate", "Piedra"),
         ("Asfalto", "Asfalto"), ("Prop_Barro", "Barro"), ("Tierra", "Tierra"),

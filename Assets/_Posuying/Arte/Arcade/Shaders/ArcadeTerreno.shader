@@ -18,6 +18,9 @@ Shader "Posuying/Arcade Terreno"
         _TinteRoca ("Tinte roca", Color) = (1,1,1,1)
         _Realce ("Claridad (es un juego de noche)", Range(0.5,4)) = 2.4
         _Escala ("Repeticiones por metro", Float) = 0.3
+        [Toggle(_CON_MASCARA)] _ConMascara ("Zonas por imagen (Historia) y no por vertice", Float) = 0
+        [NoScaleOffset] _Mascara ("Zonas: R asfalto, G tierra, B hierba, A barro", 2D) = "black" {}
+        _MascaraZona ("Esquina x, z y 1/tamano x, z", Vector) = (0,0,1,1)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Caras ocultas", Float) = 2
     }
     SubShader
@@ -29,7 +32,9 @@ Shader "Posuying/Arcade Terreno"
         TEXTURE2D(_Asfalto); TEXTURE2D(_Tierra); TEXTURE2D(_Hierba); TEXTURE2D(_Roca);
         TEXTURE2D(_AsfaltoN); TEXTURE2D(_TierraN); TEXTURE2D(_HierbaN); TEXTURE2D(_RocaN);
         SAMPLER(sampler_Asfalto); SAMPLER(sampler_AsfaltoN);
+        TEXTURE2D(_Mascara); SAMPLER(sampler_Mascara);
         CBUFFER_START(UnityPerMaterial)
+            float4 _MascaraZona;
             half4 _TinteAsfalto, _TinteTierra, _TinteHierba, _TinteRoca;
             float _Escala, _Cull, _Realce;
         CBUFFER_END
@@ -52,6 +57,7 @@ Shader "Posuying/Arcade Terreno"
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile _ _FORWARD_PLUS
             #pragma multi_compile_fog
+            #pragma shader_feature_local_fragment _CON_MASCARA
 
             #define CAPA(mapa, relieve, tinte, peso) \
                 UNITY_BRANCH if (peso > 0.01) \
@@ -68,7 +74,12 @@ Shader "Posuying/Arcade Terreno"
 
                 // Bordes irregulares entre suelos, con el dibujo de la propia tierra
                 half borde = SAMPLE_TEXTURE2D(_Tierra, sampler_Asfalto, uv * 0.37).r - 0.25;
-                half3 w = saturate(i.color.rgb + (i.color.rgb > 0.02) * borde * 0.8);
+                #if defined(_CON_MASCARA)
+                    half4 zona = SAMPLE_TEXTURE2D(_Mascara, sampler_Mascara, (i.posicionWS.xz - _MascaraZona.xy) * _MascaraZona.zw);
+                #else
+                    half4 zona = half4(i.color.rgb, 0);
+                #endif
+                half3 w = saturate(zona.rgb + (zona.rgb > 0.02) * borde * 0.8);
                 w = w * w; w *= w;
                 w /= max(w.r + w.g + w.b, 1e-4);
 
@@ -78,7 +89,11 @@ Shader "Posuying/Arcade Terreno"
                 CAPA(_Hierba, _HierbaN, _TinteHierba, w.b)
                 half3 normal = normalize(half3(n.x + ts.x, n.y, n.z + ts.y));
 
-                half roca = smoothstep(0.86, 0.72, n.y);
+                #if defined(_CON_MASCARA)
+                    half roca = smoothstep(0.78, 0.62, n.y);   // las rampas de Historia son empinadas
+                #else
+                    half roca = smoothstep(0.86, 0.72, n.y);
+                #endif
                 UNITY_BRANCH if (roca > 0.01)
                 {
                     half3 cr, nr;
@@ -90,7 +105,9 @@ Shader "Posuying/Arcade Terreno"
 
                 half mancha = SAMPLE_TEXTURE2D(_Hierba, sampler_Asfalto, uv * 0.09).g;
                 color = min(color * (0.7 + mancha * 0.8) * _Realce, 0.7);
-                return Iluminar(i, color, normal, lerp(0.08, 0.32, w.r * (1 - roca)), 0);
+                half barro = zona.a * w.g * (1 - roca);
+                color *= 1 - 0.4 * barro;
+                return Iluminar(i, color, normal, lerp(0.08, 0.32, max(w.r * (1 - roca), barro)), 0);
             }
             ENDHLSL
         }
