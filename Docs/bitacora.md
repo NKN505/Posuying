@@ -13,6 +13,14 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 **Pendiente:** lo que queda por hacer o probar.
 ```
 
+## 2026-12-22 · Un zombi más en la horda
+
+**Nuevo:** el zombi de la chaqueta (`EnemigoComun`) sale con los comunes, en Historia y en Arcade. Estaba hecho, pero nadie lo usaba.
+
+**Corregido antes de meterlo:** corría a 20 en vez de a 5, habría flotado unos 90 cm y tenía las pieles de otro modelo. Ahora lleva la misma configuración que `EnemigoNormal`.
+
+**Corregido:** la bruma se veía floja en PC. Al dejar de pintarla dos veces (ver la entrada de rendimiento) perdió cuerpo. `densidadVolumen` pasa de 0,5 a 1 y recupera el aspecto de antes, sin volver a pagar la doble pasada. La web no cambia: allí solo hay niebla normal.
+
 ## 2026-12-22 · Versiones web y Android, y conexión por internet
 
 **Nuevo**
