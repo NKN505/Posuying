@@ -1566,7 +1566,19 @@ public partial class MainMenuUI : MonoBehaviour
     // ---------- Eleccion de un control ----------
 
     /// <summary>True mientras se espera la tecla o el boton nuevo: Escape cancela en vez de cerrar el menu.</summary>
-    public static bool CapturingKey { get; private set; }
+    // Sigue valiendo el frame en que acaba: el boton que se acaba de asignar (o el
+    // Escape que cancela) no tiene que cerrar ademas las opciones
+    public static bool CapturingKey
+    {
+        get => _capturandoTecla || _finCaptura == Time.frameCount;
+        private set
+        {
+            if (_capturandoTecla && !value) _finCaptura = Time.frameCount;
+            _capturandoTecla = value;
+        }
+    }
+    private static bool _capturandoTecla;
+    private static int _finCaptura = -1;
 
     private Accion _capturando;
     private bool _capturaDeMando;
@@ -1697,18 +1709,25 @@ public partial class MainMenuUI : MonoBehaviour
 
         if (elegido == null || !elegido.activeInHierarchy || !elegido.transform.IsChildOf(_root))
         {
-            // Se vuelve al ultimo si sigue ahi; si no, al primer boton visible
+            // Se vuelve al ultimo si sigue ahi; si la pagina se ha repintado (al cambiar
+            // una opcion), al que ocupa su sitio; y si no, al primer boton visible
             if (_ultimoElegido != null && _ultimoElegido.activeInHierarchy) elegido = _ultimoElegido;
-            else
+            else elegido = ElMismoDeAntes();
+            if (elegido == null)
             {
-                elegido = null;
                 foreach (var b in _root.GetComponentsInChildren<Button>(false))
                     if (b.IsInteractable()) { elegido = b.gameObject; break; }
             }
             es.SetSelectedGameObject(elegido);
         }
+        bool yaEstaba = _ultimoElegido == elegido;
         _ultimoElegido = elegido;
         if (elegido == null) return;
+        _nombreElegido = elegido.name;
+        _sitioElegido = _root.InverseTransformPoint(elegido.transform.position);
+        _pestanaElegida = _tab;
+        OrdenarFlechas(elegido.GetComponent<Selectable>());
+        if (yaEstaba) SalirDeEscribir(elegido);   // el frame en que se llega no: esa pulsacion ya se ha usado
 
         // Subrayado amarillo bajo el boton elegido
         if (_marcaMando == null)
@@ -1725,6 +1744,93 @@ public partial class MainMenuUI : MonoBehaviour
         _marcaMando.pivot = new Vector2(0.5f, 1f);
         _marcaMando.anchoredPosition = Vector2.zero;
         _marcaMando.sizeDelta = new Vector2(0f, 2f);
+    }
+
+    private string _nombreElegido;
+    private Vector2 _sitioElegido;
+    private Tab _pestanaElegida;
+    private Selectable[] _elegibles = new Selectable[64];
+
+    private int BuscarElegibles()
+    {
+        if (_elegibles.Length < Selectable.allSelectableCount) _elegibles = new Selectable[Selectable.allSelectableCount * 2];
+        return Selectable.AllSelectablesNoAlloc(_elegibles);
+    }
+
+    private static bool SeElige(Selectable s) =>
+        s != null && s.IsInteractable() && s.isActiveAndEnabled && s.navigation.mode != Navigation.Mode.None;
+
+    // El mas cercano que se llame igual; o, en la misma pagina, el que este en el mismo
+    // sitio (el boton de un control cambia de nombre al asignarle otro)
+    private GameObject ElMismoDeAntes()
+    {
+        if (string.IsNullOrEmpty(_nombreElegido)) return null;
+        GameObject mejor = null, enSuSitio = null;
+        float menor = float.MaxValue;
+        int n = BuscarElegibles();
+        for (int i = 0; i < n; i++)
+        {
+            Selectable s = _elegibles[i];
+            if (!SeElige(s) || !s.transform.IsChildOf(_root)) continue;
+            float d = ((Vector2)_root.InverseTransformPoint(s.transform.position) - _sitioElegido).magnitude;
+            if (d < 8f && _tab == _pestanaElegida) enSuSitio = s.gameObject;
+            if (s.name == _nombreElegido && d < menor) { menor = d; mejor = s.gameObject; }
+        }
+        return enSuSitio != null ? enSuSitio : mejor;
+    }
+
+    // Un cuadro de texto elegido se queda con las flechas para el cursor: con el mando
+    // no habia forma de salir de el. Basta con dejar de escribir: con el boton aun
+    // pulsado, el propio sistema de menus pasa al siguiente.
+    private static void SalirDeEscribir(GameObject elegido)
+    {
+        var cuadro = elegido.GetComponent<InputField>();
+        var mando = UnityEngine.InputSystem.Gamepad.current;
+        if (cuadro == null || !cuadro.isFocused || mando == null) return;
+
+        if (mando.dpad.up.wasPressedThisFrame || mando.dpad.down.wasPressedThisFrame ||
+            mando.dpad.left.wasPressedThisFrame || mando.dpad.right.wasPressedThisFrame ||
+            mando.leftStick.up.wasPressedThisFrame || mando.leftStick.down.wasPressedThisFrame ||
+            mando.leftStick.left.wasPressedThisFrame || mando.leftStick.right.wasPressedThisFrame)
+            cuadro.DeactivateInputField();
+    }
+
+    // Dentro del panel se va fila a fila. Lo automatico de Unity busca "en linea recta", y
+    // al bajar desde las pestanas se saltaba todas las opciones hasta el boton de abajo.
+    private void OrdenarFlechas(Selectable actual)
+    {
+        if (actual == null || _panel == null || !actual.transform.IsChildOf(_panel) || actual.navigation.mode == Navigation.Mode.None) return;
+
+        const float mismaFila = 6f;
+        Vector2 p = _root.InverseTransformPoint(actual.transform.position);
+        Selectable arriba = null, abajo = null, izquierda = null, derecha = null;
+        float cArriba = float.MaxValue, cAbajo = float.MaxValue, cIzquierda = float.MaxValue, cDerecha = float.MaxValue;
+        int n = BuscarElegibles();
+        for (int i = 0; i < n; i++)
+        {
+            Selectable s = _elegibles[i];
+            if (s == actual || !SeElige(s) || !s.transform.IsChildOf(_panel)) continue;
+            Vector2 d = (Vector2)_root.InverseTransformPoint(s.transform.position) - p;
+            if (Mathf.Abs(d.y) <= mismaFila)
+            {
+                if (d.x > 0f && d.x < cDerecha) { cDerecha = d.x; derecha = s; }
+                else if (d.x < 0f && -d.x < cIzquierda) { cIzquierda = -d.x; izquierda = s; }
+                continue;
+            }
+            // Manda la fila mas cercana; dentro de ella, el que este mas en vertical
+            float coste = Mathf.Round(Mathf.Abs(d.y) / mismaFila) * 10000f + Mathf.Abs(d.x);
+            if (d.y > 0f) { if (coste < cArriba) { cArriba = coste; arriba = s; } }
+            else if (coste < cAbajo) { cAbajo = coste; abajo = s; }
+        }
+
+        actual.navigation = new Navigation
+        {
+            mode = Navigation.Mode.Explicit,
+            selectOnUp = arriba != null ? arriba : actual.FindSelectable(Vector3.up),
+            selectOnDown = abajo != null ? abajo : actual.FindSelectable(Vector3.down),
+            selectOnLeft = izquierda != null ? izquierda : actual.FindSelectable(Vector3.left),
+            selectOnRight = derecha != null ? derecha : actual.FindSelectable(Vector3.right)
+        };
     }
 
     // ---------- Filas reutilizables ----------
