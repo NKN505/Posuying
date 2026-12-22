@@ -35,6 +35,9 @@ Variantes VertLuz(Atributos v)
     return o;
 }
 
+// Lo que refleja el agua del suelo (lo pone Mojar)
+static half3 _Reflejo = 0;
+
 // Iluminacion normal de URP con el color, la normal y el brillo que calcule cada shader
 half4 Iluminar(Variantes i, half3 color, half3 normalWS, half brillo, half metal)
 {
@@ -59,6 +62,7 @@ half4 Iluminar(Variantes i, half3 color, half3 normalWS, half brillo, half metal
     s.smoothness = brillo;
     s.occlusion = 1;
     s.alpha = 1;
+    s.emission = _Reflejo;
     s.normalTS = half3(0, 0, 1);
 
     half4 c = UniversalFragmentPBR(d, s);
@@ -102,6 +106,65 @@ void Triplanar(TEXTURE2D_PARAM(mapa, sm), TEXTURE2D_PARAM(normales, sn), float3 
         suma += p.z * half3(n.x + t.x, n.y + t.y, n.z);
     }
     normalWS = normalize(suma);
+}
+
+// ---- Aspecto provisional: noche humeda (AspectoVisual.cs) ----
+// Con los valores globales a cero no hace nada.
+
+TEXTURE2D(_AspectoLluvia);   // altura de lo primero que toca la lluvia
+TEXTURE2D(_AspectoRuido);    // R manchas anchas, G detalle; repartidos por igual de 0 a 1
+float4 _AspectoZona;         // esquina x, z y 1/tamano x, z
+half4 _AspectoA;             // humedad, umbral de charcos, suciedad, chorretones
+half4 _AspectoB;             // x: 1 = detalle completo (PC)
+
+float AlturaLluvia(float2 xz)
+{
+    float2 uv = (xz - _AspectoZona.xy) * _AspectoZona.zw;
+    // Fuera de lo medido no hay edificios: todo a cielo abierto
+    if (any(uv < 0) || any(uv > 1)) return -200;
+    return SAMPLE_TEXTURE2D_LOD(_AspectoLluvia, sampler_LinearClamp, uv, 0).r;
+}
+
+// absorbe: 1 = apenas brilla al mojarse (hierba). encharca: cuanto se encharca en llano
+void Mojar(float3 pos, half3 nGeo, half absorbe, half encharca, inout half3 color, inout half3 normal, inout half brillo)
+{
+    UNITY_BRANCH if (_AspectoA.x + _AspectoA.z + _AspectoA.w <= 0) return;
+
+    half arriba = saturate(nGeo.y);
+    half cielo = smoothstep(-1.2, -0.25, pos.y - AlturaLluvia(pos.xz + nGeo.xz * 0.6));
+    half2 ruido = SAMPLE_TEXTURE2D(_AspectoRuido, sampler_LinearRepeat, pos.xz * 0.045).rg;
+
+    // Paredes: pie sucio y chorretones
+    UNITY_BRANCH if (abs(nGeo.y) < 0.5)
+    {
+        float alto = pos.y - AlturaLluvia(pos.xz + normalize(nGeo.xz) * 1.3);
+        half pie = saturate(1 - alto / (0.5 + 1.3 * ruido.g)) * step(-0.4, alto);
+        color *= lerp(1, half3(0.42, 0.38, 0.33), pie * _AspectoA.z);
+        UNITY_BRANCH if (_AspectoB.x > 0 && cielo > 0.01)
+        {
+            float largo = abs(nGeo.x) > abs(nGeo.z) ? pos.z : pos.x;
+            half c = SAMPLE_TEXTURE2D(_AspectoRuido, sampler_LinearRepeat, float2(largo * 0.3, pos.y * 0.018)).g;
+            // Nacen arriba del muro y se pierden al bajar, unos antes que otros
+            float bajo = AlturaLluvia(pos.xz - normalize(nGeo.xz) * 0.4) - pos.y;
+            half cae = 1 - saturate(bajo / (0.8 + 3.5 * c));
+            color *= 1 - 0.4 * smoothstep(0.35, 1, c) * cae * lerp(0.4, 1, ruido.r) * cielo * _AspectoA.w;
+        }
+    }
+
+    half mojado = cielo * _AspectoA.x * lerp(0.35, 1, arriba) * lerp(0.6, 1, ruido.g);
+    color *= 1 - 0.25 * mojado;
+    brillo = lerp(brillo, max(brillo, lerp(0.62, 0.3, absorbe)), mojado);
+
+    half charco = cielo * encharca * smoothstep(0.96, 0.99, nGeo.y) * smoothstep(_AspectoA.y - 0.03, _AspectoA.y + 0.05, ruido.r) * step(0.001, _AspectoA.x);
+    color *= 1 - 0.45 * charco;
+    normal = normalize(lerp(normal, half3(0, 1, 0), charco * 0.95));
+    brillo = lerp(brillo, 0.9, charco);
+
+    // El cielo que se refleja es la bruma. Como en el agua de verdad, casi nada
+    // mirando a los pies y mucho a lo lejos
+    half rasante = 1 - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(pos)));
+    half agua = max(charco, 0.18 * mojado * arriba * (1 - absorbe));
+    _Reflejo = unity_FogColor.rgb * (agua * 2.4 * (0.04 + 0.96 * pow(rasante, 4)));
 }
 
 // ---- Pases de sombra y profundidad ----

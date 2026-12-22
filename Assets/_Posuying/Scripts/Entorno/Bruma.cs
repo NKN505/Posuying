@@ -159,7 +159,8 @@ public class Bruma : MonoBehaviour
         _platoSuelo = suelo;
     }
 
-    private static bool EnPlato => Time.frameCount - _platoFotograma <= 1;
+    /// <summary>Se esta viendo el plato de la sala de espera.</summary>
+    public static bool EnPlato => Time.frameCount - _platoFotograma <= 1;
 
     private Color ColorActual => EnPlato ? _platoColor : _ajustes.color;
 

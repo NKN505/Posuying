@@ -76,7 +76,10 @@ Shader "Posuying/Arcade Superficie"
                 half mancha = dot(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, g).rgb, half3(0.33, 0.34, 0.33));
                 color *= lerp(1, 0.55 + mancha * 0.9, _Manchas) * _BaseColor.rgb;
                 color = min(color * _Realce, 0.8);
-                return Iluminar(i, color, normal, _Brillo, _Metal);
+                half brillo = _Brillo;
+                // Las puertas se mueven y tienen dos caras: se quedan secas
+                UNITY_BRANCH if (_Local < 0.5) Mojar(i.posicionWS, nGeo, 0, 0.8, color, normal, brillo);
+                return Iluminar(i, color, normal, brillo, _Metal);
             }
             ENDHLSL
         }
