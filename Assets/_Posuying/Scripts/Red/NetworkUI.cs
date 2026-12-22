@@ -78,7 +78,9 @@ public class NetworkUI : MonoBehaviour
         UIState.NetMenuOpen = _menuOpen;
 
         // Con los dedos no hay cursor que encerrar (y en el navegador bloquearlo pide permiso al usuario)
-        bool freeCursor = UIState.BlocksGameplay || Plataforma.Tactil;
+        // En la pantalla de derrota hacen falta los botones
+        bool derrota = connected && SalaEspera.EnJuego && MatchManager.Instance != null && MatchManager.Instance.MatchOver;
+        bool freeCursor = UIState.BlocksGameplay || Plataforma.Tactil || derrota;
         Cursor.lockState = freeCursor ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = freeCursor;
     }

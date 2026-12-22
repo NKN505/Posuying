@@ -13,6 +13,7 @@ public class GuiaJugador : MonoBehaviour
 {
     // Fija en el codigo: la escena aun guarda la F1 de antes
     [System.NonSerialized] public KeyCode teclaAyuda = KeyCode.H;
+    [System.NonSerialized] public bool listaFija;      // para verla en las pruebas sin teclado
     [Tooltip("Segundos que se queda cada consejo al empezar la partida")]
     public float segundosPorConsejo = 5f;
 
@@ -65,13 +66,13 @@ public class GuiaJugador : MonoBehaviour
         int n = Controles.Cuantas;
         var lista = new string[n + 3, 2];
         lista[0, 0] = "Moverse"; lista[0, 1] = mando ? "Stick izquierdo" : "W A S D";
-        lista[1, 0] = "Mirar"; lista[1, 1] = mando ? "Stick derecho" : "Raton";
+        lista[1, 0] = "Mirar"; lista[1, 1] = mando ? "Stick derecho" : "Ratón";
         for (int i = 0; i < n; i++)
         {
             lista[i + 2, 0] = Controles.Etiqueta((Accion)i);
             lista[i + 2, 1] = N((Accion)i);
         }
-        lista[n + 2, 0] = "Menu de pausa"; lista[n + 2, 1] = mando ? Controles.NombreBoton(BotonMando.Start) : "Escape";
+        lista[n + 2, 0] = "Menú de pausa"; lista[n + 2, 1] = mando ? Controles.NombreBoton(BotonMando.Start) : "Escape";
         return lista;
     }
 
@@ -93,7 +94,7 @@ public class GuiaJugador : MonoBehaviour
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(escala, escala, 1f));
         float ancho = 1080f * ((float)Screen.width / Screen.height);
 
-        if (Input.GetKey(teclaAyuda) && !UIState.ChatOpen) DibujarLista(ancho);
+        if ((listaFija || Input.GetKey(teclaAyuda)) && !UIState.ChatOpen) DibujarLista(ancho);
         else if (GameSettings.ShowTips && !UIState.BlocksGameplay) DibujarConsejo(ancho);
 
         GUI.matrix = antesM;

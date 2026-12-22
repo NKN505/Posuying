@@ -121,7 +121,7 @@ public class ModoEspectador : MonoBehaviour
             _camara.transform.LookAt(t.position + Vector3.up * alturaMirada);
         }
         _camara.gameObject.SetActive(true);
-        Notifications.Show("Estás fuera de combate: sigues a tus compañeros (clic para cambiar)");
+        Notifications.Show("Estás fuera de combate: sigues a tus compañeros");
     }
 
     private void Terminar()
@@ -166,7 +166,8 @@ public class ModoEspectador : MonoBehaviour
         EstiloHud.Etiqueta(new Rect(0f, 886f, ancho, 20f), EstiloMenu.Espaciado("OBSERVANDO"),
                            EstiloHud.Gui(14, TextAnchor.MiddleCenter), EstiloMenu.AcentoTexto);
         EstiloHud.Etiqueta(new Rect(0f, 908f, ancho, 40f), (nombre != null ? nombre.Name : "Compañero") +
-                           (_objetivos.Count > 1 ? "   <color=#A9A59F><size=17>clic para cambiar</size></color>" : ""),
+                           (_objetivos.Count > 1 ? "   <color=#A9A59F><size=17>" +
+                            (Controles.UsandoMando ? Controles.NombreBoton(BotonMando.R1) : "clic") + " para cambiar</size></color>" : ""),
                            EstiloHud.Gui(28, TextAnchor.MiddleCenter), EstiloHud.Texto);
         GUI.matrix = antes;
     }

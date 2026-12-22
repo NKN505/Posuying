@@ -128,7 +128,7 @@ public class MatchManager : NetworkBehaviour
     {
         Notifications.Show(remaining > 0
             ? "Quedan " + remaining + " vida(s) de equipo"
-            : "Ultima vida gastada: no quedan mas");
+            : "Última vida gastada: no quedan más");
     }
 
     // Se llama cada vez que alguien queda eliminado

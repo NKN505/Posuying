@@ -103,6 +103,7 @@ public class InventoryPanel : MonoBehaviour
         if (abrir && _canvas == null) Construir();
 
         Cancelar();
+        _soltandoHueco = -1;
         _abierto = abrir;
         UIState.InventoryOpen = abrir;
         _canvas.gameObject.SetActive(abrir);
@@ -245,9 +246,12 @@ public class InventoryPanel : MonoBehaviour
         {
             if (TeclaDe(Accion.Usar) || Controles.BotonPulsado(BotonMando.Oeste)) AccionPrincipal(_foco);
             else if (TeclaDe(Accion.Soltar) || Controles.BotonPulsado(BotonMando.Norte)) inventory.Soltar(_foco, 1);
+            else if (Controles.BotonPulsado(BotonMando.L1)) Dividir(_foco);
+            else if (Controles.BotonPulsado(BotonMando.R1)) { inventory.Traspasar(_foco); Clic(); }
         }
 
         if (!Controles.MandoConectado) return;
+        MantenerSoltar();
         if (Controles.BotonPulsado(BotonMando.R3)) inventory.Ordenar();
         if (_origen >= 0 && Controles.BotonPulsado(BotonMando.Este)) { Cancelar(); return; }
         if (Controles.BotonPulsado(BotonMando.Sur))
@@ -261,6 +265,29 @@ public class InventoryPanel : MonoBehaviour
         _conMando = true;
         _foco = Vecino(_foco, paso);
         Refrescar();
+    }
+
+    // Mantener el boton de soltar tira lo que quede del monton
+    private const float MantenerParaTodo = 0.45f;
+    private float _soltandoDesde;
+    private int _soltandoHueco = -1, _soltandoItem;
+
+    private void MantenerSoltar()
+    {
+        if (Controles.BotonPulsado(BotonMando.Norte) && _origen < 0 && !Vacio(_foco))
+        {
+            _soltandoDesde = Time.unscaledTime;
+            _soltandoHueco = _foco;
+            _soltandoItem = inventory.GetSlot(_foco).itemId;
+            return;
+        }
+        if (_soltandoHueco < 0) return;
+        Inventory.SlotData s = inventory.GetSlot(_soltandoHueco);
+        bool sigue = Controles.BotonMantenido(BotonMando.Norte) && _origen < 0 && _foco == _soltandoHueco &&
+                     !s.IsEmpty && s.itemId == _soltandoItem;
+        if (sigue && Time.unscaledTime - _soltandoDesde < MantenerParaTodo) return;
+        if (sigue) inventory.Soltar(_soltandoHueco, s.count);
+        _soltandoHueco = -1;
     }
 
     private static bool TeclaDe(Accion a) => Controles.Tecla(a) != KeyCode.None && Input.GetKeyDown(Controles.Tecla(a));
@@ -500,7 +527,9 @@ public class InventoryPanel : MonoBehaviour
         else if (Controles.UsandoMando)
             _ayuda.text = (_origen >= 0 ? Controles.NombreBoton(BotonMando.Sur) + ": dejar   ·   " + Controles.NombreBoton(BotonMando.Este) + ": cancelar"
                 : Controles.NombreBoton(BotonMando.Sur) + ": coger   ·   " + Controles.NombreBoton(BotonMando.Oeste) + ": usar   ·   " +
-                  Controles.NombreBoton(BotonMando.Norte) + ": soltar   ·   " + Controles.NombreBoton(BotonMando.R3) + ": ordenar   ·   " +
+                  Controles.NombreBoton(BotonMando.Norte) + ": soltar (mantener: todo)   ·   " +
+                  Controles.NombreBoton(BotonMando.L1) + ": dividir   ·   " + Controles.NombreBoton(BotonMando.R1) + ": cambiar de sitio   ·   " +
+                  Controles.NombreBoton(BotonMando.R3) + ": ordenar   ·   " +
                   Controles.NombreBoton(BotonMando.Este) + ": cerrar");
         else
             _ayuda.text = "Arrastra para mover (botón derecho: la mitad)   ·   Doble clic: usar   ·   Mayús + clic: cambiar de sitio   ·   " +
