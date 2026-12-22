@@ -16,6 +16,9 @@ public class ItemData : ScriptableObject
     [Tooltip("Cuantas unidades caben en un mismo hueco")]
     public int maxStack = 1;
 
+    [Tooltip("Al caer se lo queda en vez de ir a la mochila: asi nadie reaparece sin arma de fuego")]
+    public bool seConservaAlCaer = false;
+
     [Header("En el suelo")]
     [Tooltip("Modelo que se ve cuando un jugador suelta este objeto. Vacio = se ve como una mochila.")]
     public GameObject modeloSuelo;

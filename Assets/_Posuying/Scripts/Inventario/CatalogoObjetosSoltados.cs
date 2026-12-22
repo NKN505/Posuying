@@ -8,12 +8,14 @@ using UnityEngine;
 //
 // Asi los enemigos y los jugadores no tienen que llevar cada uno sus referencias:
 // se cambia el aspecto de la municion aqui y vale para todos.
-// Los tres prefabs tienen que estar en la lista de Network Prefabs.
+// Todos los prefabs tienen que estar en la lista de Network Prefabs.
 public class CatalogoObjetosSoltados : MonoBehaviour
 {
     public static CatalogoObjetosSoltados Instance { get; private set; }
 
     public ObjetoSoltado municion;
+    [Tooltip("Municion de escopeta")]
+    public ObjetoSoltado cartuchos;
     public ObjetoSoltado botiquin;
     public ObjetoSoltado mochila;
 
@@ -87,7 +89,7 @@ public class CatalogoObjetosSoltados : MonoBehaviour
 
     /// <summary>El prefab de cada tipo de objeto del suelo.</summary>
     public ObjetoSoltado Prefab(TipoSoltado tipo) =>
-        tipo == TipoSoltado.Municion ? municion : tipo == TipoSoltado.Botiquin ? botiquin : mochila;
+        tipo == TipoSoltado.Municion ? municion : tipo == TipoSoltado.Cartuchos ? cartuchos : tipo == TipoSoltado.Botiquin ? botiquin : mochila;
 
     // Crea el objeto en red, apoyado en el suelo bajo 'posicion'. Solo servidor.
     public ObjetoSoltado Soltar(ObjetoSoltado prefab, Vector3 posicion)

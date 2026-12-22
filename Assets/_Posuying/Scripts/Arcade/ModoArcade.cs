@@ -288,6 +288,9 @@ public class ModoArcade : NetworkBehaviour
             if (p == null) continue;
             var estado = p.GetComponent<PlayerDownedState>();
             if (estado != null && !estado.CanAct) estado.ResetForNewMatch();
+            // Su mochila se ha ido con el mapa: que no se quede sin armas
+            var inventario = p.GetComponent<Inventory>();
+            if (inventario != null) inventario.DarEquipoInicial();
         }
     }
 

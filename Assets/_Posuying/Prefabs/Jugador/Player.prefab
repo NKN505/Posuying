@@ -1626,7 +1626,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   grip: 1
-  objetoInventario: {fileID: 0}
+  objetoInventario: {fileID: 11400000, guid: a603844c276d28048a2a9e2050b6640e, type: 2}
   weaponHolder: {fileID: 7366486578103245004}
   hipPosition: {fileID: 7101111555815957243}
   aimPosition: {fileID: 3114804804596206893}
@@ -2041,7 +2041,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 3610567159
+  GlobalObjectIdHash: 1881604731
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -2157,9 +2157,11 @@ MonoBehaviour:
   meleeCooldown: 0.5
   meleeRadius: 0.45
   meleeStamina: 12
-  shootDamage: 30
-  shootRange: 50
-  shootCooldown: 0.3
+  distanciaEmpujon: 0.75
+  alcanceEmpujon: 1.2
+  fuerzaEmpujon: 1.3
+  aturdimiento: 1.1
+  danoEmpujon: 5
   playerCamera: {fileID: 0}
 --- !u!114 &6553213936045704332
 MonoBehaviour:
@@ -2177,6 +2179,9 @@ MonoBehaviour:
   database: {fileID: 11400000, guid: 162debf0a9b023d489be4888842e61bc, type: 2}
   hotbarSize: 4
   backpackSize: 24
+  equipoInicial:
+  - {fileID: 11400000, guid: a603844c276d28048a2a9e2050b6640e, type: 2}
+  - {fileID: 11400000, guid: 7735cf28fc2ebff40b42c8884eb8c1ed, type: 2}
 --- !u!114 &2537126146830909993
 MonoBehaviour:
   m_ObjectHideFlags: 0

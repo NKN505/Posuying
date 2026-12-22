@@ -42,6 +42,10 @@ public class Inventory : NetworkBehaviour
     [Tooltip("Huecos de la mochila (se ven al abrir el inventario con TAB)")]
     public int backpackSize = 24;
 
+    [Header("Equipo de salida")]
+    [Tooltip("Lo que se lleva al empezar cada partida, en los primeros huecos del cinturon y en este orden")]
+    public ItemData[] equipoInicial;
+
     // Las teclas de usar y soltar estan en Opciones > Controles (GameSettings)
 
     // Contenido: solo lo escribe el servidor
@@ -71,8 +75,10 @@ public class Inventory : NetworkBehaviour
         if (IsServer)
         {
             // El servidor crea los huecos vacios una sola vez
+            bool nuevo = netSlots.Count == 0;
             for (int i = netSlots.Count; i < TotalSlots; i++)
                 netSlots.Add(SlotData.Empty);
+            if (nuevo) DarEquipoInicial();
         }
 
         netSlots.OnListChanged += OnSlotsChanged;
@@ -345,6 +351,15 @@ public class Inventory : NetworkBehaviour
         Avisar("Inventario lleno: no puedes coger " + que);
     }
 
+    /// <summary>Servidor: por que se queda en el suelo lo que tiene a los pies.</summary>
+    public void AvisarNoCoge(ItemData item)
+    {
+        if (!YaLaLleva(item)) { AvisarLleno(item.itemName); return; }
+        if (!IsServer || Time.time < _avisoLlenoHasta) return;
+        _avisoLlenoHasta = Time.time + 5f;
+        Avisar("Ya llevas una: " + item.itemName);
+    }
+
     private string NombreJugador()
     {
         var nombre = GetComponent<PlayerName>();
@@ -388,8 +403,13 @@ public class Inventory : NetworkBehaviour
         int id = database.GetId(item);
         if (id < 0) return amount;
 
+        // De cada arma se lleva una: la segunda no serviria de nada y se la quitaria a otro
+        if (YaLaLleva(item)) return amount;
         return Repartir(id, amount, 0, netSlots.Count);   // el cinturon va antes en la lista
     }
+
+    /// <summary>Es un arma y ya tiene una igual.</summary>
+    public bool YaLaLleva(ItemData item) => item != null && item.type == ItemType.Weapon && HasItem(item);
 
     // Mete unidades en los huecos [ini, fin): primero completa pilas del mismo
     // objeto y luego ocupa vacios. Devuelve las que no han cabido.
@@ -479,6 +499,38 @@ public class Inventory : NetworkBehaviour
         if (IsServer) ImportSlots(new List<Vector2Int>());
     }
 
+    /// <summary>Al caer: saca lo que va a la mochila y deja en su hueco lo que se conserva. Solo servidor.</summary>
+    public List<Vector2Int> SacarAlCaer()
+    {
+        var fuera = new List<Vector2Int>();
+        if (!IsServer) return fuera;
+        for (int i = 0; i < netSlots.Count; i++)
+        {
+            if (netSlots[i].IsEmpty || SeConserva(netSlots[i].itemId)) continue;
+            fuera.Add(new Vector2Int(netSlots[i].itemId, netSlots[i].count));
+            netSlots[i] = SlotData.Empty;
+        }
+        return fuera;
+    }
+
+    private bool SeConserva(int itemId)
+    {
+        ItemData item = database != null ? database.GetItem(itemId) : null;
+        return item != null && item.seConservaAlCaer;
+    }
+
+    /// <summary>Lo que se lleva de salida, si no lo tiene ya. Solo servidor.</summary>
+    public void DarEquipoInicial()
+    {
+        if (!IsServer || database == null || equipoInicial == null) return;
+        foreach (var item in equipoInicial)
+        {
+            int id = item != null ? database.GetId(item) : -1;
+            if (id < 0 || HasItem(item)) continue;
+            Repartir(id, 1, 0, netSlots.Count);
+        }
+    }
+
     // Quien se va de la partida deja aqui lo que llevaba: puede ser la llave que necesitan los demas
     private void DejarAlIrse()
     {
@@ -487,6 +539,8 @@ public class Inventory : NetworkBehaviour
         if (!SalaEspera.EnJuego || (MatchManager.Instance != null && MatchManager.Instance.MatchOver)) return;
 
         var catalogo = CatalogoObjetosSoltados.Instance;
-        if (catalogo != null) catalogo.SoltarMochilaDe(OwnerClientId, NombreJugador(), transform.position, ExportSlots());
+        var deja = ExportSlots();
+        deja.RemoveAll(o => SeConserva(o.x));      // la pistola la tienen todos
+        if (catalogo != null) catalogo.SoltarMochilaDe(OwnerClientId, NombreJugador(), transform.position, deja);
     }
 }

@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-public enum TipoSoltado { Municion, Botiquin, Mochila }
+// Los nuevos, al final: el numero se guarda en los prefabs y en el cambio de anfitrion
+public enum TipoSoltado { Municion, Botiquin, Mochila, Cartuchos }
 
 // Algo que ha quedado tirado en el suelo y se recoge pasando por encima:
-//   - Municion: balas de reserva para el arma que llevas en la mano.
+//   - Municion y Cartuchos: reserva para la pistola o para la escopeta, lleves la
+//     que lleves en la mano.
 //   - Botiquin: vida. Si la tienes al maximo se queda en el suelo para otro.
 //   - Mochila: lo que llevaba un jugador al caer (inventario y municion).
 //
@@ -44,7 +46,7 @@ public class ObjetoSoltado : NetworkBehaviour
 
     // ---- Solo servidor: contenido de una mochila ----
     private readonly List<Vector2Int> _objetos = new List<Vector2Int>();   // (id, cantidad)
-    private float _municionMochila;
+    private float _municionMochila, _cartuchosMochila;
     private ulong _dueno;
     private float _duenoPuedeCogerDesde;
     private string _nombreDueno = "";
@@ -161,10 +163,11 @@ public class ObjetoSoltado : NetworkBehaviour
         _duenoPuedeCogerDesde = Time.time + segundos;
     }
 
-    public void AnadirMunicion(float balas)
+    public void AnadirMunicion(float balas, float cartuchos)
     {
         if (!IsServer) return;
         _municionMochila += Mathf.Max(0f, balas);
+        _cartuchosMochila += Mathf.Max(0f, cartuchos);
         if (EstaVacia) Retirar();
     }
 
@@ -189,7 +192,7 @@ public class ObjetoSoltado : NetworkBehaviour
     public WorldState.SueloState Guardar() => new WorldState.SueloState
     {
         tipo = (int)tipo, posicion = transform.position, cantidad = cantidad, unidades = unidades,
-        municion = _municionMochila, visible = netObjetoVisible.Value, nombre = _nombreDueno ?? "",
+        municion = _municionMochila, cartuchos = _cartuchosMochila, visible = netObjetoVisible.Value, nombre = _nombreDueno ?? "",
         objetos = new List<Vector2Int>(_objetos)
     };
 
@@ -201,12 +204,13 @@ public class ObjetoSoltado : NetworkBehaviour
         _dueno = ulong.MaxValue;       // los numeros de cliente ya son otros
         _nombreDueno = s.nombre;
         _municionMochila = s.municion;
+        _cartuchosMochila = s.cartuchos;
         _objetos.Clear();
         _objetos.AddRange(s.objetos);
         netObjetoVisible.Value = s.visible;
     }
 
-    private bool EstaVacia => _objetos.Count == 0 && _municionMochila <= 0f;
+    private bool EstaVacia => _objetos.Count == 0 && _municionMochila <= 0f && _cartuchosMochila <= 0f;
 
     // ---------- Recogida (servidor) ----------
 
@@ -232,8 +236,10 @@ public class ObjetoSoltado : NetworkBehaviour
         switch (tipo)
         {
             case TipoSoltado.Municion:
+            case TipoSoltado.Cartuchos:
                 if (pertenencias == null) return;
-                pertenencias.RecibirMunicionClientRpc(cantidad, true);   // el dueno dice cuantas: depende del arma
+                pertenencias.RecibirMunicionClientRpc(
+                    tipo == TipoSoltado.Cartuchos ? TipoMunicion.Cartuchos : TipoMunicion.Balas, cantidad, true);
                 Retirar();
                 break;
 
@@ -275,7 +281,7 @@ public class ObjetoSoltado : NetworkBehaviour
     {
         var inventario = jugador.GetComponent<Inventory>();
         int objetosCogidos = 0;
-        string noCabe = null;
+        ItemData noCabe = null;
 
         if (inventario != null && inventario.database != null)
         {
@@ -290,21 +296,23 @@ public class ObjetoSoltado : NetworkBehaviour
                 else
                 {
                     _objetos[i] = new Vector2Int(_objetos[i].x, sobran);   // lo que no cabe se queda
-                    noCabe = item.itemName;
+                    noCabe = item;
                 }
             }
         }
 
-        if (noCabe != null) inventario.AvisarLleno(noCabe);
+        if (noCabe != null) inventario.AvisarNoCoge(noCabe);
 
         float balas = _municionMochila;
-        if (balas > 0f && pertenencias != null)
+        float cartuchos = _cartuchosMochila;
+        if (pertenencias != null)
         {
-            pertenencias.RecibirMunicionClientRpc(balas);
-            _municionMochila = 0f;
+            if (balas > 0f) pertenencias.RecibirMunicionClientRpc(TipoMunicion.Balas, balas);
+            if (cartuchos > 0f) pertenencias.RecibirMunicionClientRpc(TipoMunicion.Cartuchos, cartuchos);
+            _municionMochila = _cartuchosMochila = 0f;
         }
 
-        if (pertenencias != null && (objetosCogidos > 0 || balas > 0f))
+        if (pertenencias != null && (objetosCogidos > 0 || balas > 0f || cartuchos > 0f))
         {
             if (netObjetoVisible.Value >= 0 && inventario != null && inventario.database != null &&
                 inventario.database.GetItem(netObjetoVisible.Value) != null)
@@ -316,7 +324,8 @@ public class ObjetoSoltado : NetworkBehaviour
             {
                 string de = jugador.OwnerClientId == _dueno ? "tu mochila" : "la mochila de " + _nombreDueno;
                 pertenencias.AvisarClientRpc("Recoges " + de + ": " + objetosCogidos + " objeto(s), " +
-                                             Mathf.RoundToInt(balas) + " balas");
+                                             Mathf.RoundToInt(balas) + " balas" +
+                                             (cartuchos > 0f ? ", " + Mathf.RoundToInt(cartuchos) + " cartuchos" : ""));
             }
         }
 

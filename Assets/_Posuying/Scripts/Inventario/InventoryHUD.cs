@@ -130,7 +130,7 @@ public class InventoryHUD : MonoBehaviour
     {
         int sel = inventory != null ? inventory.SelectedIndex : -1;
         ItemData item = sel >= 0 ? inventory.GetItemAt(sel) : null;
-        string nombre = item != null ? item.itemName : "";
+        string nombre = item != null ? item.itemName : sel >= 0 ? "Machete" : "";      // hueco vacio: el machete
         if (sel != _elegidoVisto || nombre != _nombreVisto)
         {
             _elegidoVisto = sel;
