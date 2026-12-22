@@ -62,7 +62,10 @@ Shader "Posuying/Arcade Terreno"
             #define CAPA(mapa, relieve, tinte, peso) \
                 UNITY_BRANCH if (peso > 0.01) \
                 { \
-                    color += peso * tinte.rgb * SAMPLE_TEXTURE2D_GRAD(mapa, sampler_Asfalto, uv, dx, dy).rgb; \
+                    half3 muestra = SAMPLE_TEXTURE2D_GRAD(mapa, sampler_Asfalto, uv, dx, dy).rgb; \
+                    UNITY_BRANCH if (lejos > 0.01) \
+                        muestra = lerp(muestra, SAMPLE_TEXTURE2D_GRAD(mapa, sampler_Asfalto, uv2, dx.yx * 0.23, dy.yx * 0.23).rgb, lejos); \
+                    color += peso * tinte.rgb * muestra; \
                     ts += peso * UnpackNormal(SAMPLE_TEXTURE2D_GRAD(relieve, sampler_AsfaltoN, uv, dx, dy)); \
                 }
 
@@ -71,6 +74,9 @@ Shader "Posuying/Arcade Terreno"
                 half3 n = normalize(i.normalWS);
                 float2 uv = i.posicionWS.xz * _Escala;
                 float2 dx = ddx(uv), dy = ddy(uv);
+                // De lejos, la textura mas grande: no se nota que se repite
+                float2 uv2 = uv.yx * 0.23;
+                half lejos = 0.65 * _AspectoB.x * step(0.001, _AspectoA.x) * smoothstep(8, 30, distance(i.posicionWS, _WorldSpaceCameraPos));
 
                 // Bordes irregulares entre suelos, con el dibujo de la propia tierra
                 half borde = SAMPLE_TEXTURE2D(_Tierra, sampler_Asfalto, uv * 0.37).r - 0.25;
@@ -107,7 +113,9 @@ Shader "Posuying/Arcade Terreno"
                 color = min(color * (0.7 + mancha * 0.8) * _Realce, 0.7);
                 half barro = zona.a * w.g * (1 - roca);
                 color *= 1 - 0.4 * barro;
-                return Iluminar(i, color, normal, lerp(0.08, 0.32, max(w.r * (1 - roca), barro)), 0);
+                half brillo = lerp(0.08, 0.32, max(w.r * (1 - roca), barro));
+                Mojar(i.posicionWS, n, w.b * (1 - roca), max(w.r, max(barro, w.g * 0.5)) * (1 - roca), color, normal, brillo);
+                return Iluminar(i, color, normal, brillo, 0);
             }
             ENDHLSL
         }
