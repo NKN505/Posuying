@@ -25,9 +25,678 @@
 									<ChildrenList>
 										<MusicTransition Name="Transition" ID="{ADBCB7C3-A867-4DC1-832D-1F240F58007F}">
 											<PropertyList>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 												<Property Name="ExitSourceAt" Type="int16" Value="2"/>
 											</PropertyList>
-											<TransitionInfo/>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{EBAFBE4B-FD69-45BF-8DC4-65D72AD4EB2E}">
+														<PropertyList>
+															<Property Name="FadeCurve" Type="int16" Value="7"/>
+															<Property Name="FadeOffset" Type="Real64" Value="6"/>
+															<Property Name="FadeTime" Type="Real64" Value="6"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{529E087E-D7F5-4F5C-A164-5C2D20568EBD}">
+														<PropertyList>
+															<Property Name="FadeCurve" Type="int16" Value="1"/>
+															<Property Name="FadeTime" Type="Real64" Value="5"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{0C969BE8-73E5-4AAB-A417-7D9F139623D2}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Interior" ID="{91B6E658-F53A-4CFF-8666-ACB59D3DB662}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Calle" ID="{683EA545-B05D-4807-9ACC-23CC22ADE830}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{EF58F599-5C55-4329-9988-6DD4C32422F7}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{ABA3CD71-8188-4160-A192-D9795F77C5DF}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{7A71B3AB-5ED7-4222-AD08-7F7940A9B252}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Especial" ID="{660C2D8E-28E1-4152-92CD-15129821B57A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Calle" ID="{683EA545-B05D-4807-9ACC-23CC22ADE830}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{4DB801C2-7568-4315-97ED-252361B545C0}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{A746889A-23B6-45E3-885D-CAB704066BF8}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{BF620627-BB75-4302-AE62-B2E0442FB5CB}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Calle" ID="{683EA545-B05D-4807-9ACC-23CC22ADE830}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Interior" ID="{91B6E658-F53A-4CFF-8666-ACB59D3DB662}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{8D690995-ECE1-4835-8890-3DCBAFCB710A}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{5A147E7B-2983-430B-9B82-A5984FDF2B87}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{7BD4A181-4041-41C0-9CE9-FB38E21D8EFD}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Especial" ID="{660C2D8E-28E1-4152-92CD-15129821B57A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Interior" ID="{91B6E658-F53A-4CFF-8666-ACB59D3DB662}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{D77F92FA-338A-413E-9A39-15D3F0FCC613}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{58BCCBF5-E8F7-401C-8C7B-08576693264E}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{D73905BB-2DA4-4F66-A9CC-1E1571E2B5BF}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Calle" ID="{683EA545-B05D-4807-9ACC-23CC22ADE830}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Especial" ID="{660C2D8E-28E1-4152-92CD-15129821B57A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{6259CB88-DB70-445B-BB66-463B0A99217C}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{271678A5-1972-4B4A-A8A3-0CC5B9B4F2D7}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{786425FE-1548-4C3D-948E-183122B42274}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Interior" ID="{91B6E658-F53A-4CFF-8666-ACB59D3DB662}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Urbano_Especial" ID="{660C2D8E-28E1-4152-92CD-15129821B57A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{5A6DCDF2-D594-4EC7-97CC-74E0C3FAE9BD}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{A711B033-4EC3-4877-A43F-691C356FACB5}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{BDD82E55-CD7D-48AB-AAFA-5C58AB147777}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Interior" ID="{630236F3-D5DD-4F1A-A8AE-53EAC52E79E9}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Calle" ID="{49B830E6-243D-4D98-B5CD-4E325A3F5729}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{0304DFFE-FBC2-462B-A6A4-7243EDFA5EEB}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{92C3E192-65C6-4A93-B53B-FA9A5CA6783A}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{D5D44D6D-E561-458F-BFAA-E8F87BFD659F}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Especial" ID="{EC45F35E-4D58-462F-A6DF-1C9131545786}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Calle" ID="{49B830E6-243D-4D98-B5CD-4E325A3F5729}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{64EF2177-043C-4F28-B4E3-E30845ACC4D9}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{F893A1E2-7FA1-4796-BC64-0F1B1AA20497}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{62CBBBC7-4230-4FC2-BAFE-DDB1E6C11ECF}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Calle" ID="{49B830E6-243D-4D98-B5CD-4E325A3F5729}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Interior" ID="{630236F3-D5DD-4F1A-A8AE-53EAC52E79E9}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{3521F93A-DE40-414D-A17E-D7353F22A14D}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{DBF95730-C444-46FE-9528-63C9A098B38D}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{A82757C5-8C2F-41CD-92BD-145E05E4B15E}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Especial" ID="{EC45F35E-4D58-462F-A6DF-1C9131545786}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Interior" ID="{630236F3-D5DD-4F1A-A8AE-53EAC52E79E9}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{9612E0E5-59D8-44A4-872D-E092B5220DCF}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{EAD248DC-4156-4EFE-9FAD-0C31EDB33C01}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{1321FD32-6B61-4316-8673-AB5991920468}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Calle" ID="{49B830E6-243D-4D98-B5CD-4E325A3F5729}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Especial" ID="{EC45F35E-4D58-462F-A6DF-1C9131545786}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{CD81FD05-6F92-48B5-B2B9-DB769987BBDD}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{F9C85144-6872-4200-9F12-C4B32ACF90A9}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{A6A0797D-171C-444E-AF3F-7F6541E4CC6E}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Interior" ID="{630236F3-D5DD-4F1A-A8AE-53EAC52E79E9}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Pueblo_Especial" ID="{EC45F35E-4D58-462F-A6DF-1C9131545786}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{CA92182C-FA10-46EB-9258-F52B5480841D}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{F7FBFEE3-BE26-46FB-9AEE-16453DD488FA}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{7A421A10-28F4-4C77-B18B-E000CA82A202}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Interior" ID="{FBA2B6B1-4080-4FF6-90B3-5074EC87C99F}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Calle" ID="{D3DDD38C-A8B1-4F20-9B94-04A343872716}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{AFE6B12D-1544-4F82-8E75-84E8FB687410}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{5350DAA2-2079-40C0-96E2-563353D6E6BA}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{6DB27FAB-9B5E-4FA9-97B7-900CC7C5E206}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Especial" ID="{71C3E14F-912A-4C64-86F5-894DFB88DEDA}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Calle" ID="{D3DDD38C-A8B1-4F20-9B94-04A343872716}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{3EF5146E-7EBD-48AE-AA71-7ADE5B36A89C}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{3BD3B091-2A04-409F-92F1-FE587F789703}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{3DD2FB3A-6BEA-48A4-B1D6-339795E19734}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Calle" ID="{D3DDD38C-A8B1-4F20-9B94-04A343872716}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Interior" ID="{FBA2B6B1-4080-4FF6-90B3-5074EC87C99F}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{C3E61A7D-15EE-4520-80EE-626E67190E36}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{50052EF4-A374-405C-A062-43836BD901A3}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{DC348724-5637-407C-9E66-1945D4FA23C6}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Especial" ID="{71C3E14F-912A-4C64-86F5-894DFB88DEDA}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Interior" ID="{FBA2B6B1-4080-4FF6-90B3-5074EC87C99F}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{30B7CCD8-D02D-47B1-BAC9-170F07CC6005}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{7CF2D899-F294-4E64-9C9C-F0DC86CB2FAB}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{4C00B05A-007D-4467-AF05-B3BDE75F688D}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Calle" ID="{D3DDD38C-A8B1-4F20-9B94-04A343872716}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Especial" ID="{71C3E14F-912A-4C64-86F5-894DFB88DEDA}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{29846EFD-9371-4AC2-97E1-106B022FA383}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{8BECF39E-F7ED-4F23-997F-FB3F880720A6}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
+										</MusicTransition>
+										<MusicTransition Name="Transition" ID="{DB51995E-7153-407B-8BEC-4B6410602FC2}">
+											<PropertyList>
+												<Property Name="DestinationContextType" Type="int16" Value="2"/>
+												<Property Name="DestinationJumpPositionPreset" Type="int16" Value="1"/>
+												<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+												<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+												<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+												<Property Name="SourceContextType" Type="int16" Value="2"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Interior" ID="{FBA2B6B1-4080-4FF6-90B3-5074EC87C99F}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+												<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+													<ObjectRef Name="MSC_Militar_Especial" ID="{71C3E14F-912A-4C64-86F5-894DFB88DEDA}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+												</Reference>
+											</ReferenceList>
+											<TransitionInfo>
+												<SourceFadeOut>
+													<MusicFade Name="Source Fade-out" ID="{6392A7F2-696F-42AC-A1C5-564C00ADB127}">
+														<PropertyList>
+															<Property Name="FadeOffset" Type="Real64" Value="3"/>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+															<Property Name="FadeType" Type="int16" Value="1"/>
+														</PropertyList>
+													</MusicFade>
+												</SourceFadeOut>
+												<DestinationFadeIn>
+													<MusicFade Name="Destination Fade-in" ID="{7E96FEB4-4139-443D-A6C6-2ACFFC623E14}">
+														<PropertyList>
+															<Property Name="FadeTime" Type="Real64" Value="3"/>
+														</PropertyList>
+													</MusicFade>
+												</DestinationFadeIn>
+											</TransitionInfo>
 										</MusicTransition>
 									</ChildrenList>
 									<TransitionInfo/>
@@ -53,9 +722,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{965AB611-27DD-4FFD-9ECC-356F45A012B8}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{731D2DA6-B938-411A-9569-AB028EA13F1E}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{80065B60-A4D6-4153-8581-05DAE302F385}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{C51D3F58-CF89-40FF-A332-506627226297}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Exploracion" ID="{37B1F70E-F749-4D2E-9837-D458191691BE}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{FA663A8D-DDDD-47B3-9F72-6ECEC5B60CB7}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{36F0C175-A6EB-4777-91C2-EB8C3337D284}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{C1FBA664-FD11-4535-A633-8D80198D544B}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Alerta" ID="{03FD08B8-7C40-4456-91A9-8876EDAD684C}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{0E8B1ED4-A30E-443D-911D-31E9F9775451}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{C2429297-B1EF-42EA-B685-0A4D565EE4B5}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{6C0483FF-BBD5-4DBB-97D7-5264D14802CC}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Combate" ID="{20AB939E-E0CE-4540-8A72-C27D1355A774}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{84272171-4BB3-443F-A934-9A9E26EB638E}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{70B1F154-3C5B-4508-86CE-B3B8D04C7797}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{67381EC3-740E-44A9-96CE-D3BE690A4546}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Peligro" ID="{324849E0-0781-4045-AFAF-4AFBA0D22C1F}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{9CC20C85-0017-41A3-8CE5-259BB7FE6DBD}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{1FD26CE1-96A1-4707-A55D-CAAB06FCA887}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{770CCCD0-022C-45CA-B176-DD2D555AA463}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Alerta" ID="{03FD08B8-7C40-4456-91A9-8876EDAD684C}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Combate" ID="{20AB939E-E0CE-4540-8A72-C27D1355A774}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{B8957861-F105-4596-B8B8-403DE3F87B46}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{1531527C-1218-4276-B30E-CE24384F0A67}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{53C306F1-AEEA-4E2D-988B-06B4A5DF5A21}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Combate" ID="{20AB939E-E0CE-4540-8A72-C27D1355A774}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Calle_Peligro" ID="{324849E0-0781-4045-AFAF-4AFBA0D22C1F}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{E0F082E6-06C9-445E-A57B-129147DFFF66}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{4E9CF33F-722B-4334-8D20-3814C6FD8BD5}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -65,6 +965,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Urbano_Calle_Exploracion" ID="{37B1F70E-F749-4D2E-9837-D458191691BE}" ShortID="13956508">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-1.7</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -183,6 +1090,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Calle_Alerta" ID="{03FD08B8-7C40-4456-91A9-8876EDAD684C}" ShortID="830642938">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>0.2</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -301,6 +1215,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Calle_Combate" ID="{20AB939E-E0CE-4540-8A72-C27D1355A774}" ShortID="242867418">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-2.8</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -419,6 +1340,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Calle_Peligro" ID="{324849E0-0781-4045-AFAF-4AFBA0D22C1F}" ShortID="458875238">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-0.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -640,9 +1568,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{1C96DEBD-FAD0-42B2-9156-84A335542118}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{405D73B1-8443-43A2-AFC8-53C333DBECDE}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{B918B585-7128-4871-A50C-D002ED43B5D3}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{248D5FA6-7598-4FF1-A337-4680165C6450}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Exploracion" ID="{D7F0A6AD-4D0D-4537-93FB-B285E3744A21}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{8ADAD99E-1EA8-456C-AF79-F71BF1DB4320}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{B2751A85-5FB2-4A85-A29A-278D99367BA2}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{89F06E07-362D-48BE-BF01-8F6EE25DDDC2}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Alerta" ID="{5C014AB5-3B2E-43D1-8007-49974C21EB46}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{278642D7-110A-45DE-ABBF-B666740E0B28}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{7949B976-B065-4097-AC9D-949115283129}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{4A1D4C7E-A246-4225-BA28-5B432334E371}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Combate" ID="{9A75A3D4-3CC4-479A-8B25-94B91F284F12}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{8DA48595-BCA0-4F1C-B093-11BEF98872ED}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{DC242B21-31C4-4C2B-9B58-1E67D17472F5}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{6543B4D9-100B-4269-977A-210928C08BB9}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Peligro" ID="{953291F0-EA25-4896-A71F-ABF957CB101B}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{443AE1F6-5F30-4AFE-AFC5-70C52BB6981E}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{A0460D69-E8B8-4207-99C0-134EB38DAC2F}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{59E850B4-6276-4E7A-9C40-EE33D61533E9}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Alerta" ID="{5C014AB5-3B2E-43D1-8007-49974C21EB46}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Combate" ID="{9A75A3D4-3CC4-479A-8B25-94B91F284F12}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{7BF8E3BA-2101-417D-B15B-6295AE55A2A1}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{0F5CFFE6-6408-41B8-9DDF-4204D5EE805E}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{F1728659-2D11-4DE7-87B4-A87B17819739}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Combate" ID="{9A75A3D4-3CC4-479A-8B25-94B91F284F12}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Interior_Peligro" ID="{953291F0-EA25-4896-A71F-ABF957CB101B}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{E1A09C6B-D376-400B-B3F8-758E3B3FF5C3}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{9E24D4DC-7D0C-4DB0-8CD8-C7A4848465BA}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -652,6 +1811,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Urbano_Interior_Exploracion" ID="{D7F0A6AD-4D0D-4537-93FB-B285E3744A21}" ShortID="391623061">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-1.7</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -777,6 +1943,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Interior_Alerta" ID="{5C014AB5-3B2E-43D1-8007-49974C21EB46}" ShortID="130780246">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>0.2</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -902,6 +2075,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Interior_Combate" ID="{9A75A3D4-3CC4-479A-8B25-94B91F284F12}" ShortID="313979154">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-2.8</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -1027,6 +2207,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Interior_Peligro" ID="{953291F0-EA25-4896-A71F-ABF957CB101B}" ShortID="498247199">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-0.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -1255,9 +2442,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{8B850057-A0E2-4F77-BCDD-1FBEA40FD322}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{95F190AD-A396-4E03-A56C-AC4B62A8F003}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{69D8956B-2730-4F11-B549-ADC54EAD771D}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{1E2D7C00-4FE8-40F4-85CD-B8D6FA7707BF}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Exploracion" ID="{ECB39F06-5138-40D0-A659-2AD0A961CDD0}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{E1DC3CAD-0835-4E9D-9F02-A7D8EEFF3CC0}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{FDD679B4-8BAA-4611-BA2A-B29785192018}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{834C2A5E-3305-4887-A3BC-AD5886DB6855}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Alerta" ID="{1880F2EE-73A2-4EF2-B174-746B76E0891E}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{526AFB22-F9AC-4B60-9769-771F304AACA9}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{D50F96F0-CD83-4FB2-968E-E56331B371A1}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{C55A6BB3-2B0A-4A0C-B88A-23C20CC7D5F6}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Combate" ID="{67D4E628-DCCC-46CB-B3EA-051E7FF5E847}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{D4E0D553-324E-49E1-A814-4C2FB6036F4D}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{8DD11525-668E-47DC-BCD6-9F2F676E8F83}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{52F13696-25D3-4E07-9054-A88B8C57F5A0}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Peligro" ID="{68686FDA-9E16-478F-9967-952083D347EF}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{3A81016A-9DC8-43D5-B618-388F08171352}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{4730669C-AE72-4284-9F9E-B75943503060}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{5A9DBC7E-0633-4C1F-B9BD-A200E085F30A}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Alerta" ID="{1880F2EE-73A2-4EF2-B174-746B76E0891E}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Combate" ID="{67D4E628-DCCC-46CB-B3EA-051E7FF5E847}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{18B52FA4-7B10-4903-AC30-3E29983B580F}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{2CAC3F56-54C8-4684-88FE-6B15C9244640}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{BD8D66C4-5A79-4E02-8691-FFD544D97D16}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Combate" ID="{67D4E628-DCCC-46CB-B3EA-051E7FF5E847}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Urbano_Especial_Peligro" ID="{68686FDA-9E16-478F-9967-952083D347EF}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{E81FAE90-5D07-4CD5-A8DD-74D8E60259F8}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{3897BDBF-F251-4B1C-A7F0-4DEBA9FC71FC}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -1267,6 +2685,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Urbano_Especial_Exploracion" ID="{ECB39F06-5138-40D0-A659-2AD0A961CDD0}" ShortID="699468674">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-1.7</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -1392,6 +2817,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Especial_Alerta" ID="{1880F2EE-73A2-4EF2-B174-746B76E0891E}" ShortID="112513521">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>0.2</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -1517,6 +2949,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Especial_Combate" ID="{67D4E628-DCCC-46CB-B3EA-051E7FF5E847}" ShortID="676472996">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-2.8</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -1642,6 +3081,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Urbano_Especial_Peligro" ID="{68686FDA-9E16-478F-9967-952083D347EF}" ShortID="1060694328">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-0.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -1870,9 +3316,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{C02C2B4A-F788-4B8E-B230-10CC461E70BE}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{2B3E203B-B6F3-482C-84BE-A886C1730B18}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{69D7F045-4CA9-493F-AFEE-EEF577711D36}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{1877D1CF-2A18-4052-BBE4-32EC9E5E1DA2}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Exploracion" ID="{330E4A13-342E-46E4-BC89-F799A25E168B}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{B84636D5-11E6-49B8-95B1-95B1F8E82250}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{33A51AF6-EA67-472F-BD47-AD80802D6C28}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{3AF1C497-7747-42D0-9578-E9F300FBD84B}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Alerta" ID="{178AF390-ABE3-42EE-B7D5-158B34E2BB11}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{DA6E42E0-B119-43A6-AC26-8631EE6722E0}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{1B74AFF0-906B-4F11-9AC0-F3D42E0C99BA}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{DD7CBE37-47FC-490E-91DF-BC0124937048}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Combate" ID="{D143238D-F027-44BB-8EAE-07A036E1BBAB}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{0E53AC18-C220-49B1-8645-A0378C20F3F0}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{BDAF451B-B406-49A8-9C9E-460E41D4364E}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{BCEC814B-75BC-479F-BFD6-1991DBC41972}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Peligro" ID="{EB01C0A8-6FE9-4BF5-845F-743893439A1B}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{1071DA14-05D8-4CEB-A378-772C2299B0EA}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{83E2A471-980B-4BC7-873E-68E1934E4A7F}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{8EC48A89-5FA7-4DEE-8E2C-BFEA991A2605}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Alerta" ID="{178AF390-ABE3-42EE-B7D5-158B34E2BB11}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Combate" ID="{D143238D-F027-44BB-8EAE-07A036E1BBAB}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{ED71786F-7F7F-44E0-BBBB-26ED78DB7113}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{4446963A-FD0A-40A0-B789-263A18F981C2}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{24F772B0-A420-4531-BAC8-D0FF72A27BA7}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Combate" ID="{D143238D-F027-44BB-8EAE-07A036E1BBAB}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Calle_Peligro" ID="{EB01C0A8-6FE9-4BF5-845F-743893439A1B}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{05F1D4FC-676D-4EBA-836E-4298A3FCB7C8}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{298728F6-F756-42D3-A19D-A56ADAEC523E}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -1882,6 +3559,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Pueblo_Calle_Exploracion" ID="{330E4A13-342E-46E4-BC89-F799A25E168B}" ShortID="15048169">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>1.2</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -2000,6 +3684,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Calle_Alerta" ID="{178AF390-ABE3-42EE-B7D5-158B34E2BB11}" ShortID="518358036">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>4.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -2118,6 +3809,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Calle_Combate" ID="{D143238D-F027-44BB-8EAE-07A036E1BBAB}" ShortID="86661366">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -2236,6 +3934,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Calle_Peligro" ID="{EB01C0A8-6FE9-4BF5-845F-743893439A1B}" ShortID="673632029">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-2.5</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -2457,9 +4162,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{CEDCAA23-06B3-4E8E-A318-52870FEBEFAD}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{09E99AAB-C37E-4C29-9693-73A5B8677DB3}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{F964C7A0-8950-44BE-A3A4-EC1C9ABA69A3}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{F84D8EF3-2C08-423F-B0CD-A8A245B13B02}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Exploracion" ID="{EAE54426-E1DF-421D-8D52-9216D54DFE4C}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{006728F0-2479-4A20-AC67-3689B0A29754}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{D0978DD5-48AF-4E43-A5DC-8253D130B4AC}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{B83C7F96-7D5F-45D2-9640-E94F567B37B0}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Alerta" ID="{5BFDEF92-9560-410C-B6F8-E136E158A5E2}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{9F7A0FDB-7BD9-4BF8-946D-FD26BE6EC2AA}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{8FA7EC81-602A-44EA-A230-C2C0C6F9E298}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{125DC04A-8390-4FDD-9E01-CC64E98FC42A}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Combate" ID="{B0497D53-605D-4258-9832-836A5473BE46}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{FFE8EA6C-92B4-443E-894D-15F74DD9456F}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{641AD9F6-3215-49A8-9CF8-A6326EA00773}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{0BEB0111-B237-423A-99B2-0D983715D163}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Peligro" ID="{A227455C-C435-425C-AB14-35B5C5797956}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{26E967B2-1DAE-4167-876C-6F4A15F1421B}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{677C5CAD-06F9-40B5-BB88-C38242812718}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{1A8F4C92-02E0-4F4A-9CDE-A97BC8BC6786}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Alerta" ID="{5BFDEF92-9560-410C-B6F8-E136E158A5E2}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Combate" ID="{B0497D53-605D-4258-9832-836A5473BE46}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{901060DE-4B9A-4732-81ED-3917AD9D0236}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{86D9EA8D-80CF-4638-8109-DDAB82CCF304}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{C80A9561-28D7-4AFD-9963-196FC0A85E76}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Combate" ID="{B0497D53-605D-4258-9832-836A5473BE46}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Interior_Peligro" ID="{A227455C-C435-425C-AB14-35B5C5797956}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{02FFE166-E2E5-47B0-BDAF-58501C265A9A}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{4247D516-40C3-414A-82BD-5B0F2C53A7AE}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -2469,6 +4405,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Pueblo_Interior_Exploracion" ID="{EAE54426-E1DF-421D-8D52-9216D54DFE4C}" ShortID="46352894">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>1.2</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -2594,6 +4537,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Interior_Alerta" ID="{5BFDEF92-9560-410C-B6F8-E136E158A5E2}" ShortID="835995288">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>4.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -2719,6 +4669,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Interior_Combate" ID="{B0497D53-605D-4258-9832-836A5473BE46}" ShortID="472205025">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -2844,6 +4801,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Interior_Peligro" ID="{A227455C-C435-425C-AB14-35B5C5797956}" ShortID="19533586">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-2.5</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -3072,9 +5036,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{DA9B9AA4-1709-47E4-968E-D25920906494}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{35E5A8E1-FB4E-4495-8702-5E16A91F68A1}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{5DE26C88-A1A4-41D0-B6D7-C643BCADA574}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{3FFD76AB-2F19-43C5-98D3-7D1F829C3212}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Exploracion" ID="{1FC0AF9E-C31D-4623-8C52-C5163FFC2930}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{A67EC0E9-A8A5-4CCC-92C1-8A979641FC52}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{AE4BAED6-67A7-4530-A1AF-561A7328745D}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{9E0CC43C-8F36-4E40-99A9-595F69D66B2D}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Alerta" ID="{8BC8C602-E580-415E-98B0-826472782E3A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{3ED48928-CF37-44D7-84A9-10D99F51A018}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{42B5FC67-AEA5-4493-855A-62768C550AD5}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{82014D77-2E50-434D-B41B-A01B57C681B8}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Combate" ID="{DFC303E1-AE82-4101-8491-AF8A5043E009}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{34FC3FA1-5FED-48B0-85E2-19E5FDC7F776}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{F937E039-9FB4-4425-AE0E-D37A91E9A5D2}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{4EE59FD5-056E-4CF1-A26F-4EF28E74753B}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Peligro" ID="{EECE0762-C9E8-4DD9-AE68-AC814A10B13B}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{F7099D8D-44B0-4941-9A0C-0233BA5FFDB7}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{3EC6ADD4-D5CC-49A6-96D1-35360B2A1070}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{871D6CC9-65EF-4C98-9F58-A1B4C9F301CE}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Alerta" ID="{8BC8C602-E580-415E-98B0-826472782E3A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Combate" ID="{DFC303E1-AE82-4101-8491-AF8A5043E009}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{B19CE62E-0FC8-4933-B72A-63694A523F70}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{65324CC5-CE91-4F24-A557-5F2D8B4CC46B}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{D640BBAF-4B28-4A06-AAED-352FC5D1E331}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Combate" ID="{DFC303E1-AE82-4101-8491-AF8A5043E009}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Pueblo_Especial_Peligro" ID="{EECE0762-C9E8-4DD9-AE68-AC814A10B13B}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{D7C0230F-344A-451A-853F-4728581B2893}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{754368B0-2C02-4685-8658-B0B144FBB6FD}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -3084,6 +5279,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Pueblo_Especial_Exploracion" ID="{1FC0AF9E-C31D-4623-8C52-C5163FFC2930}" ShortID="823610687">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>1.2</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -3209,6 +5411,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Especial_Alerta" ID="{8BC8C602-E580-415E-98B0-826472782E3A}" ShortID="1054264173">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>4.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -3334,6 +5543,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Especial_Combate" ID="{DFC303E1-AE82-4101-8491-AF8A5043E009}" ShortID="167475729">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -3459,6 +5675,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Pueblo_Especial_Peligro" ID="{EECE0762-C9E8-4DD9-AE68-AC814A10B13B}" ShortID="846781927">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-2.5</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -3687,9 +5910,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{CCC8D39F-2BA9-44FD-8172-7E0880A28D7B}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{BE93D199-4D7C-42A7-B3E1-77E4F1853483}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{D09E6AA0-6D04-4798-9929-077FDD7B9823}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{D64CE06B-5FD3-421C-98F3-8BACB1CA8DE3}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Exploracion" ID="{02B92F85-E343-4CF1-B4F4-AAB4E7CB5D66}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{0AAD1DAD-9002-42D9-9D67-4D7390E1007A}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{524AC926-C78D-43B0-A73F-EF20DD535217}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{885F5FCD-8F18-4BE1-BF51-50996D2E3743}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Alerta" ID="{3C863525-28E5-4505-B17D-95DC6A01160A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{A20EEBCD-F36D-4AD6-BC18-F0945E97C1DA}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{2B84379E-CF74-4344-B50B-79A5E8401B0D}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{A433DDA9-B47B-468E-A43A-65DC281C1D98}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Combate" ID="{E69D959F-0AD3-4746-BDAA-9EE266E0E144}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{1CFFC518-ABDA-45BD-97D3-6ED8626A1DDE}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{24885DC0-0151-44E0-A0F9-382C5F25FD19}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{46A21FD9-9203-4562-B654-388B7AB32E35}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Peligro" ID="{E4D98926-F7DD-4265-9E87-096C349E37C2}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{ECA38316-28A0-4BC4-BDEA-02183E32E6AC}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{6666636A-6D4C-4E08-B24C-ADF0068DA8AD}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{9F513215-49A6-4DC6-B0FF-BE66D297985E}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Alerta" ID="{3C863525-28E5-4505-B17D-95DC6A01160A}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Combate" ID="{E69D959F-0AD3-4746-BDAA-9EE266E0E144}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{A2C90DDA-D868-4B67-A830-046D56F934DB}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{E700B5BF-0D4B-43F4-AEBA-7A7A0B313E3C}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{70FA4DD0-BC2D-40F6-84BD-9E04C9229F7E}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Combate" ID="{E69D959F-0AD3-4746-BDAA-9EE266E0E144}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Calle_Peligro" ID="{E4D98926-F7DD-4265-9E87-096C349E37C2}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{91E30123-B55D-4523-B715-BDE5DC4BC405}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{6A963AA6-6B16-41F9-956C-8D41D9E928AC}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -3699,6 +6153,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Militar_Calle_Exploracion" ID="{02B92F85-E343-4CF1-B4F4-AAB4E7CB5D66}" ShortID="583926517">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-6.1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -3817,6 +6278,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Calle_Alerta" ID="{3C863525-28E5-4505-B17D-95DC6A01160A}" ShortID="679183870">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>2.9</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -3935,6 +6403,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Calle_Combate" ID="{E69D959F-0AD3-4746-BDAA-9EE266E0E144}" ShortID="1005050219">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>2.1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -4053,6 +6528,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Calle_Peligro" ID="{E4D98926-F7DD-4265-9E87-096C349E37C2}" ShortID="332403286">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-0.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -4274,9 +6756,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{0B328DA4-37CE-4479-BA61-4F44096B4B56}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{35B063D1-4B76-419F-994A-E04DFDA6F36D}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{878D302F-8EE6-4EEF-BC07-3CC23D1B64E3}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{321781E3-BB8F-4C12-81F0-6DA0ABDEE245}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Exploracion" ID="{3FD64634-AD7F-4BCC-95AD-DEE3727181B7}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{7729BF11-9638-4A56-A5E2-B8F3660E5850}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{FB709763-D525-4017-B703-B9B645F96B42}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{467A78AD-53D2-45AC-AA81-3F218B451434}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Alerta" ID="{D3F5853C-72AD-4BFA-9137-BF741597A929}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{E28595D8-BF4F-4447-9C22-EC8896E06641}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{BE6AB174-5FE2-4DB8-9E21-5D7BB094A49C}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{4A721D97-9763-4F43-BEF6-C4EE15789BAF}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Combate" ID="{52D5C7A3-0359-4F96-A6D0-87701A92EE7C}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{EC342E69-ED46-4E33-9373-C8F7DA2C50AC}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{95460C87-9A0F-4056-A8D0-62F072B62F52}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{85A63F26-E928-4558-B3DD-9DA6EF264092}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Peligro" ID="{DFCBFB8C-F2AE-4F9D-801B-DDACE039B184}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{A9D4D228-DE48-42DB-B043-0512F534B8FC}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{8E7A801A-822E-4FBE-818B-1243437E332D}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{4CD196DC-D206-47DE-BC6F-8333A07A1132}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Alerta" ID="{D3F5853C-72AD-4BFA-9137-BF741597A929}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Combate" ID="{52D5C7A3-0359-4F96-A6D0-87701A92EE7C}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{928546A3-1D42-4EDF-BCFD-88ED5D34FE31}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{77223302-E3EF-4ECD-BD76-77AA5773D775}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{9328ED5C-135C-4573-AEA1-D968E2BF365B}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Combate" ID="{52D5C7A3-0359-4F96-A6D0-87701A92EE7C}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Interior_Peligro" ID="{DFCBFB8C-F2AE-4F9D-801B-DDACE039B184}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{536D77FC-4D56-4200-89FF-383A30D6E8EA}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{43F8D386-1E83-4B87-A25C-BDBDA55B382F}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -4286,6 +6999,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Militar_Interior_Exploracion" ID="{3FD64634-AD7F-4BCC-95AD-DEE3727181B7}" ShortID="764989834">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-6.1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -4411,6 +7131,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Interior_Alerta" ID="{D3F5853C-72AD-4BFA-9137-BF741597A929}" ShortID="82812513">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>2.9</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -4536,6 +7263,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Interior_Combate" ID="{52D5C7A3-0359-4F96-A6D0-87701A92EE7C}" ShortID="139823949">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>2.1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -4661,6 +7395,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Interior_Peligro" ID="{DFCBFB8C-F2AE-4F9D-801B-DDACE039B184}" ShortID="477954091">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-0.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -4889,9 +7630,240 @@
 											<ChildrenList>
 												<MusicTransition Name="Transition" ID="{83ED4971-2230-4CE3-92A1-509E3A67302D}">
 													<PropertyList>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
 														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
 													</PropertyList>
-													<TransitionInfo/>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{9A1BB235-C945-431C-9694-022C6D15B489}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="3"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{1E7CFD24-6F85-43C6-AF53-2432BA6FBDD3}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{9EFDEEE4-B1F7-4C48-887F-0506FAFF2C8D}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Exploracion" ID="{D9FA1902-2BBB-4AB0-8D69-2F727F662187}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{E7A7C946-D91D-4536-A78D-DF5FAA59273D}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="6"/>
+																	<Property Name="FadeTime" Type="Real64" Value="6"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{6B45E831-16C5-45B3-AEDA-E927E9C2EA45}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{74FE9F0D-1A13-4B3A-9EB0-78A1E222228A}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Alerta" ID="{4AB04684-CEC1-4079-9C69-7E21EF464B38}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{09319C74-0303-41E0-9FE7-04BBF736C7F3}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{86EDBAA5-0764-4D65-BE75-86327CCCE077}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{5453EF1F-235C-4007-B769-1C85D5BBFEB0}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Combate" ID="{BD3C37C1-912B-4A7B-8211-C234258D8212}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{CFF9B220-2758-4C8C-B5FE-B39F43E88620}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{7E9BAE88-1897-44EF-A6EE-16CA26C02308}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{5012CCEE-C587-4DF5-AC0B-BE975112CB99}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="3"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Peligro" ID="{5547912D-FD54-4613-8367-B88EE2C5EF95}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{D9A22FB9-EA8B-4A80-B403-22277E44DFB7}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="2"/>
+																	<Property Name="FadeTime" Type="Real64" Value="2"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{AAAB5A59-CE19-48C1-BD40-AABC5360DDF5}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{D3AC7C5E-635E-465B-AD38-CF2575F80639}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Alerta" ID="{4AB04684-CEC1-4079-9C69-7E21EF464B38}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Combate" ID="{BD3C37C1-912B-4A7B-8211-C234258D8212}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{66963CAC-EDA7-4578-9C1D-FDD3FB8A6D13}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="5"/>
+																	<Property Name="FadeTime" Type="Real64" Value="5"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{A7791897-72CF-4DEF-8A82-BC2B7ECCCD4F}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
+												</MusicTransition>
+												<MusicTransition Name="Transition" ID="{71036758-FF9A-40C1-8E17-6A1E924F1D6C}">
+													<PropertyList>
+														<Property Name="DestinationContextType" Type="int16" Value="2"/>
+														<Property Name="DestinationJumpPositionPreset" Type="int16" Value="4"/>
+														<Property Name="EnableDestinationFadeIn" Type="bool" Value="True"/>
+														<Property Name="EnableSourceFadeOut" Type="bool" Value="True"/>
+														<Property Name="ExitSourceAt" Type="int16" Value="2"/>
+														<Property Name="SourceContextType" Type="int16" Value="2"/>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="DestinationContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Combate" ID="{BD3C37C1-912B-4A7B-8211-C234258D8212}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+														<Reference Name="SourceContextObject" CompanyID="4095" PluginID="65535" PluginType="15">
+															<ObjectRef Name="PL_Militar_Especial_Peligro" ID="{5547912D-FD54-4613-8367-B88EE2C5EF95}" WorkUnitID="{7F8DCF71-040C-40B6-B04A-17B05CA6850C}"/>
+														</Reference>
+													</ReferenceList>
+													<TransitionInfo>
+														<SourceFadeOut>
+															<MusicFade Name="Source Fade-out" ID="{A6CFDB5D-E64C-46C1-978F-FB447B34A10A}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="7"/>
+																	<Property Name="FadeOffset" Type="Real64" Value="4"/>
+																	<Property Name="FadeTime" Type="Real64" Value="4"/>
+																	<Property Name="FadeType" Type="int16" Value="1"/>
+																</PropertyList>
+															</MusicFade>
+														</SourceFadeOut>
+														<DestinationFadeIn>
+															<MusicFade Name="Destination Fade-in" ID="{9E84EE50-9EE7-4936-9BFA-D73B5F946259}">
+																<PropertyList>
+																	<Property Name="FadeCurve" Type="int16" Value="1"/>
+																	<Property Name="FadeTime" Type="Real64" Value="3"/>
+																</PropertyList>
+															</MusicFade>
+														</DestinationFadeIn>
+													</TransitionInfo>
 												</MusicTransition>
 											</ChildrenList>
 											<TransitionInfo/>
@@ -4901,6 +7873,13 @@
 							</ReferenceList>
 							<ChildrenList>
 								<MusicPlaylistContainer Name="PL_Militar_Especial_Exploracion" ID="{D9FA1902-2BBB-4AB0-8D69-2F727F662187}" ShortID="982144364">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-6.1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -5026,6 +8005,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Especial_Alerta" ID="{4AB04684-CEC1-4079-9C69-7E21EF464B38}" ShortID="132421693">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>2.9</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -5151,6 +8137,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Especial_Combate" ID="{BD3C37C1-912B-4A7B-8211-C234258D8212}" ShortID="723504388">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>2.1</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>
@@ -5276,6 +8269,13 @@
 									</ChildrenList>
 								</MusicPlaylistContainer>
 								<MusicPlaylistContainer Name="PL_Militar_Especial_Peligro" ID="{5547912D-FD54-4613-8367-B88EE2C5EF95}" ShortID="13839289">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-0.3</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
 									<ReferenceList>
 										<Reference Name="Conversion">
 											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{27A5FBD9-262C-4BEE-A6A4-4E43DB5DEA7B}"/>

@@ -28,3 +28,29 @@ distinto en cada pista y se pone el `Lowpass` a 0.
 | Militar | Alerta | Sabotage (tense loop) | Tsorthan Grove | https://opengameart.org/content/sabotage |
 | Militar | Combate | Machines (loop) | Tsorthan Grove | https://opengameart.org/content/machines |
 | Militar | Peligro | Danger Escape | Fupi | https://opengameart.org/content/danger-escape |
+
+Cuatro pistas están retocadas con `FuentesArte/Audio/igualar_musica.py`, porque
+tenían pasajes casi mudos que sonaban a corte al entrar: Urbano Peligro y Pueblo
+Exploración (subidos los pasajes flojos), Militar Peligro y Pueblo Combate
+(quitado el fundido final a silencio). El volumen de cada `PL_...` está ajustado
+para que cada sección suene un poco más fuerte que la anterior.
+
+## Transiciones
+
+Wwise mira las reglas de abajo arriba, así que van de lo general a lo concreto.
+
+| Cambio | Cuándo | Sale / entra | Empieza por |
+|---|---|---|---|
+| A Combate o Peligro | siguiente pulso | 2 s / 1 s | el principio |
+| A Alerta | siguiente compás | 4 s / 3 s | donde se quedó |
+| Peligro → Combate | siguiente compás | 4 s / 3 s | donde se quedó |
+| Combate → Alerta | siguiente compás | 5 s / 4 s | donde se quedó |
+| A Exploración | siguiente compás | 6 s / 5 s | donde se quedó |
+| Calle ↔ Interior ↔ Especial | siguiente pulso | 3 s / 3 s | el mismo punto |
+| Cambio de tercio | siguiente compás | 6 s / 5 s | el principio |
+
+**Con las composiciones definitivas:** si las 4 secciones de una canción tienen el
+mismo tempo y la misma duración, conviene poner *Destination Sync To* en
+*Same Time as Playing Segment* también entre secciones: la canción sigue por
+donde iba y solo cambia la intensidad. El tempo del contenedor (100 BPM) tiene
+que ser el real para que "pulso" y "compás" coincidan con la música.

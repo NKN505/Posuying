@@ -8,12 +8,13 @@ using UnityEngine.SceneManagement;
 // En Wwise es un Music Switch Container que elige con tres States:
 //   Musica_Identidad, Musica_Lugar   -> que composicion
 //   Musica_Estado                    -> que seccion de esa composicion
-// Las transiciones (a compas, con fundido) las hace Wwise. Aqui solo se decide
+// Las transiciones (a compas, con fundido) las hace Wwise (ver MUSICA_PROVISIONAL.md). Aqui solo se decide
 // el estado de ESTE jugador y se le dice a Wwise cuando cambia.
 //
 // Es LOCAL: cada maquina escucha su propia situacion; nada viaja por la red.
-// Sube de golpe y baja escalon a escalon (Peligro -> Combate -> Alerta ->
-// Exploracion), con esperas, para que no rebote entre secciones.
+// Subir: un ataque o una herida pasan a Combate al momento; un enemigo que solo se
+// acerca pasa antes por Alerta (anticipacion). Bajar: siempre escalon a escalon
+// (Peligro -> Combate -> Alerta -> Exploracion) y cada seccion suena un minimo.
 //
 // Se crea sola al arrancar; ajustes en Resources/Musica/AjustesMusica.
 public class MusicaAdaptativa : MonoBehaviour
@@ -35,6 +36,10 @@ public class MusicaAdaptativa : MonoBehaviour
 
     // Lo que dicen los sentidos, y desde cuando
     private float _ultimoCombate = -999f, _ultimaAlerta = -999f, _ultimoPeligro = -999f;
+    private float _ultimoAtaque = -999f;      // dano o ataque de verdad, no solo cercania
+    private float _cercaDesde = -1f;          // desde cuando hay un enemigo encima (-1 = no hay)
+    private float _siguienteBarrido;
+    private float _estadoDesde;               // cuando empezo la seccion que suena
     private float _vidaAnterior = -1f;
     private PlayerController _jugador;
 
@@ -42,6 +47,8 @@ public class MusicaAdaptativa : MonoBehaviour
     private string _lugarCandidato = "";
     private float _lugarCandidatoDesde;
     private float _siguienteMirada;
+    private string _identidadCandidata = "";
+    private float _identidadCandidataDesde;
     private string _identidadVista = "", _lugarVisto = "";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -86,6 +93,7 @@ public class MusicaAdaptativa : MonoBehaviour
         {
             // Primero los estados: asi arranca ya en la seccion y cancion buenas
             _estado = deseado;
+            _estadoDesde = Time.time;
             Fijar(_a.grupoEstado, _estado.ToString());
             Fijar(_a.grupoIdentidad, _identidad);
             Fijar(_a.grupoLugar, _lugar);
@@ -100,6 +108,7 @@ public class MusicaAdaptativa : MonoBehaviour
         if (deseado != _estado)
         {
             _estado = deseado;
+            _estadoDesde = Time.time;
             Fijar(_a.grupoEstado, _estado.ToString());
         }
     }
@@ -114,6 +123,8 @@ public class MusicaAdaptativa : MonoBehaviour
     private void Parar()
     {
         _sonando = false;
+        _estado = Estado.Exploracion;   // la siguiente partida empieza de cero
+        _cercaDesde = -1f;
         AkUnitySoundEngine.ExecuteActionOnEvent(_a.eventoPlay, AkActionOnEventType.AkActionOnEventType_Stop,
             gameObject, _a.fundidoStopMs, AkCurveInterpolation.AkCurveInterpolation_Sine);
         if (!string.IsNullOrEmpty(_a.eventoStop)) AkUnitySoundEngine.PostEvent(_a.eventoStop, gameObject);
@@ -158,26 +169,43 @@ public class MusicaAdaptativa : MonoBehaviour
         // Peligro: poca vida o en el suelo
         float max = Mathf.Max(1f, jugador.GetMaxHealth());
         float vida = jugador.GetHealth();
+        // Para salir hace falta algo mas de vida que para entrar: en el limite no rebota
+        float umbral = _estado == Estado.Peligro ? _a.umbralVida + _a.margenVida : _a.umbralVida;
         var abatido = jugador.GetComponent<PlayerDownedState>();
-        if ((abatido != null && abatido.IsDowned) || vida / max < _a.umbralVida) _ultimoPeligro = ahora;
+        if ((abatido != null && abatido.IsDowned) || vida / max < umbral) _ultimoPeligro = ahora;
 
-        // Combate: me han hecho dano, he disparado o golpeado, o tengo uno encima
-        if (_vidaAnterior >= 0f && vida < _vidaAnterior - 0.01f) _ultimoCombate = ahora;
+        // Combate: me han hecho dano, o he disparado o golpeado
+        if (_vidaAnterior >= 0f && vida < _vidaAnterior - 0.01f) _ultimoAtaque = _ultimoCombate = ahora;
         _vidaAnterior = vida;
-        if (ahora - PlayerNoise.UltimoAtaqueLocal < _a.memoriaCombate) _ultimoCombate = ahora;
+        if (ahora - PlayerNoise.UltimoAtaqueLocal < _a.memoriaCombate) _ultimoAtaque = _ultimoCombate = ahora;
 
+        if (ahora < _siguienteBarrido) return;
+        _siguienteBarrido = ahora + Barrido;
+
+        // Enemigos: a la vista y cerca = combate; a la vista, o cerca tras una pared = alerta
         Vector3 ojos = jugador.transform.position + Vector3.up * 1.6f;
         float combate2 = _a.radioCombate * _a.radioCombate, alerta2 = _a.radioAlerta * _a.radioAlerta;
+        bool encima = false, alerta = false;
         var enemigos = EnemyBehaviour.All;
         for (int i = 0; i < enemigos.Count; i++)
         {
             var e = enemigos[i];
             if (e == null || !e.IsSpawned || e.IsDead) continue;
-            Vector3 d = e.transform.position - jugador.transform.position;
-            float d2 = d.sqrMagnitude;
-            if (d2 < combate2) { _ultimoCombate = ahora; _ultimaAlerta = ahora; break; }
-            if (d2 < alerta2 && ahora - _ultimaAlerta > 0.5f && ALaVista(ojos, e))
-                _ultimaAlerta = ahora;
+            float d2 = (e.transform.position - jugador.transform.position).sqrMagnitude;
+            bool cerca = d2 < combate2;
+            if (!cerca && (alerta || d2 >= alerta2)) continue;
+            alerta |= cerca;
+            if (!ALaVista(ojos, e)) continue;
+            alerta = true;
+            if (cerca) { encima = true; break; }
+        }
+
+        if (alerta) _ultimaAlerta = ahora;
+        if (!encima) _cercaDesde = -1f;
+        else
+        {
+            if (_cercaDesde < 0f) _cercaDesde = ahora;
+            if (ahora - _cercaDesde >= _a.confirmarCombate) _ultimoCombate = ahora;
         }
     }
 
@@ -198,17 +226,30 @@ public class MusicaAdaptativa : MonoBehaviour
         return true;
     }
 
-    // Sube al momento; baja de uno en uno cuando pasa su tiempo de espera
+    private const float Barrido = 0.25f;      // cada cuanto se miran los enemigos
+    private const float Vigente = 0.4f;       // un aviso mas reciente que esto "esta pasando"
+
     private Estado Decidir()
     {
-        float ahora = Time.time;
+        float ahora = Time.time, enSeccion = ahora - _estadoDesde;
         Estado objetivo =
-            ahora - _ultimoPeligro < 0.1f ? Estado.Peligro :
-            ahora - _ultimoCombate < 0.1f ? Estado.Combate :
-            ahora - _ultimaAlerta < 0.1f ? Estado.Alerta : Estado.Exploracion;
+            ahora - _ultimoPeligro < Vigente ? Estado.Peligro :
+            ahora - _ultimoCombate < Vigente ? Estado.Combate :
+            ahora - _ultimaAlerta < Vigente ? Estado.Alerta : Estado.Exploracion;
 
-        if (objetivo >= _estado) return objetivo;
+        if (objetivo == _estado) return _estado;
 
+        // Subir
+        if (objetivo > _estado)
+        {
+            bool porCercania = objetivo == Estado.Combate && ahora - _ultimoAtaque >= Vigente;
+            if (!porCercania || !_sonando) return objetivo;
+            if (_estado == Estado.Exploracion) return Estado.Alerta;
+            return enSeccion >= _a.minimoAlerta ? Estado.Combate : _estado;
+        }
+
+        // Bajar: un escalon, cuando pasa su espera y la seccion ha sonado lo suyo
+        if (enSeccion < _a.minimoSeccion) return _estado;
         switch (_estado)
         {
             case Estado.Peligro: return ahora - _ultimoPeligro >= _a.salidaPeligro ? Estado.Combate : Estado.Peligro;
@@ -243,10 +284,11 @@ public class MusicaAdaptativa : MonoBehaviour
         if (zona != null && zona.lugar != ZonaMusical.Lugar.SinCambiar) lugar = zona.lugar.ToString();
         else lugar = WwiseRoomAcoustics.GetRoom(pos, jugador.transform) == WwiseRoomSize.Outside ? "Calle" : "Interior";
 
-        // El lugar se confirma un rato; la identidad cambia al momento (cruzar de tercio es claro)
+        // Los dos se confirman un rato: ni una puerta ni la frontera entre tercios hacen rebotar la musica
         if (lugar != _lugarCandidato) { _lugarCandidato = lugar; _lugarCandidatoDesde = Time.time; }
         if (_lugar == "" || Time.time - _lugarCandidatoDesde >= _a.confirmarLugar) _lugar = _lugarCandidato;
-        _identidad = identidad;
+        if (identidad != _identidadCandidata) { _identidadCandidata = identidad; _identidadCandidataDesde = Time.time; }
+        if (_identidad == "" || Time.time - _identidadCandidataDesde >= _a.confirmarIdentidad) _identidad = _identidadCandidata;
 
         if (!_sonando) return;
         if (_identidad != _identidadVista) { Fijar(_a.grupoIdentidad, _identidad); _identidadVista = _identidad; }
