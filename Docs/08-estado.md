@@ -1,4 +1,4 @@
-# Estado a 22 de diciembre de 2026
+# Estado a 23 de diciembre de 2026
 
 ## Provisional
 
@@ -30,6 +30,7 @@
 - Publicar la web nueva en Vercel.
 - La mecánica del poseído (un jugador impostor), sin empezar.
 - Compras en Steam, App Store y tienda propia. La base de cuentas y licencias ya está.
+- **A futuro:** un launcher para la versión de Windows (la principal) donde gestionar licencias, ajustes, cuenta y demás. Sin empezar: falta decidir qué pasa al launcher y qué se queda en el juego.
 
 ## Limpieza pendiente
 
