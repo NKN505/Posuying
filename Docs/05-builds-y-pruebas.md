@@ -68,7 +68,24 @@ Cada copia deja en esa carpeta un `.txt` que acaba en `HECHO fallos=0`, y captur
 | `sala`, `derrota` | Se va en la sala de espera o en la pantalla de derrota |
 | `nueva` | Una sola copia: una partida nueva no hereda nada de la anterior (`-crea -jugadores 1`) |
 
+Con `-twitch` en las dos (casos `arcade` e `historia`), comprueba además que el chat sigue encendido con el mismo canal y los mismos ajustes.
+
 La consola puede mostrar «Upload migration data failed»: es la nube de Unity y no afecta al resultado.
+
+### Twitch
+
+```
+# Partida con un chat inventado: votos, todas las órdenes, nombres y moderación (~2 min)
+Posuying.exe -autohost -sala [-arcade] -pruebatwitch a.txt
+Posuying.exe -autocliente    [-arcade] -pruebatwitch b.txt
+
+# Un canal de verdad, 25 s. Solo cuenta mensajes: no guarda nombres ni textos
+Posuying.exe -pruebachat <canal> c.txt
+```
+
+Con `-segundos 720` comprueba que aguanta: Twitch saluda cada 5 minutos y corta a quien no contesta. Con `-servidor ws://127.0.0.1:8770` se conecta a un servidor propio, para probar cortes.
+
+En la web, con una build de desarrollo: `index.html?pruebachat=<canal>`, y mira la consola del navegador.
 
 ### Rendimiento
 

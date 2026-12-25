@@ -83,6 +83,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | [PruebaArcade.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaArcade.cs) | Prueba automatica del Arcade con dos copias del juego. NO hace nada en una partida normal: solo con el argumento -pruebaarcade , junto a los de SondaPruebas |
 | [PruebaHistoria.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaHistoria.cs) | Prueba automatica de la Historia con dos copias del juego. NO hace nada en una partida normal: solo con el argumento -pruebahistoria , junto a los de SondaPruebas |
 | [PruebaRelevo.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaRelevo.cs) | Prueba automatica del cambio de anfitrion, por internet y con dos o mas copias del juego. NO hace nada en una partida normal: solo con el argumento -pruebarelevo y una carpeta. |
+| [PruebaTwitch.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaTwitch.cs) | Prueba automatica del modo Twitch. NO hace nada en una partida normal: solo con uno de estos argumentos, junto a los de SondaPruebas |
 | [SondaPruebas.cs](../Assets/_Posuying/Scripts/Depuracion/SondaPruebas.cs) | Herramienta de pruebas de red. NO hace nada en una partida normal: solo se activa si el juego se arranca con argumentos en la linea de comandos. |
 
 ## Scripts/Editor
@@ -104,6 +105,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | [MontarEscopeta.cs](../Assets/_Posuying/Scripts/Editor/MontarEscopeta.cs) | Posuying > Armas > Montar escopeta |
 | [MontarGore.cs](../Assets/_Posuying/Scripts/Editor/MontarGore.cs) | Posuying > Gore > Montar recursos |
 | [MontarTeletransporte.cs](../Assets/_Posuying/Scripts/Editor/MontarTeletransporte.cs) | Posuying > Partida > Montar teletransporte (telecomunicaciones > 3er tercio) |
+| [MontarTwitch.cs](../Assets/_Posuying/Scripts/Editor/MontarTwitch.cs) | Posuying > Partida > Montar Twitch |
 | [Multiplataforma.cs](../Assets/_Posuying/Scripts/Editor/Multiplataforma.cs) | Posuying > Multiplataforma |
 | [MusicaImportSettings.cs](../Assets/_Posuying/Scripts/Editor/MusicaImportSettings.cs) | Ajustes de importacion para la musica: cualquier audio que se meta en una carpeta "Musica" se importa en streaming y comprimido. |
 | [NKNAlinearClips.cs](../Assets/_Posuying/Scripts/Editor/NKNAlinearClips.cs) | Alinea los clips humanoides del jugador con el forward de la camara. |
@@ -298,6 +300,16 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | [PlayerNoise.cs](../Assets/_Posuying/Scripts/Sistemas/PlayerNoise.cs) | El ruido que hace un jugador. Va en el prefab del Player. |
 | [TankForbiddenZone.cs](../Assets/_Posuying/Scripts/Sistemas/TankForbiddenZone.cs) | Zona donde el Tanque no cabe: interiores de edificios, pasillos, sótanos. |
 
+## Scripts/Twitch
+
+| Script | Qué hace |
+|---|---|
+| [CableTwitch.cs](../Assets/_Posuying/Scripts/Twitch/CableTwitch.cs) | La conexion (WebSocket) por la que ChatTwitch lee el chat. Solo mueve texto: lo que significa lo sabe ChatTwitch. En PC y movil va en otro hilo; en el navegador, con Plugins/WebGL/ChatTwitch.jslib. Todos los metodos se llaman desde el hilo del juego. |
+| [ChatTwitch.cs](../Assets/_Posuying/Scripts/Twitch/ChatTwitch.cs) | Lee el chat de un canal de Twitch. SOLO LEE: no escribe, no necesita cuenta, clave ni permiso de nadie (entra como invitado anonimo "justinfan", igual que quien mira un directo sin registrarse). Por eso basta con el nombre del canal. |
+| [EventosTwitch.cs](../Assets/_Posuying/Scripts/Twitch/EventosTwitch.cs) | Todo lo que puede hacer el chat, en una tabla: como se llama, con que orden se pide, si ayuda o fastidia y cuanto dura. Lo que hace cada uno esta en ModoTwitch.Aplicar. |
+| [ModoTwitch.cs](../Assets/_Posuying/Scripts/Twitch/ModoTwitch.cs) | El chat de Twitch dentro de la partida: vota lo que pasa, da ordenes y presta su nombre a los zombis. Lo enciende el anfitrion en la sala de espera, con el tono que quiera. |
+| [PanelTwitch.cs](../Assets/_Posuying/Scripts/Twitch/PanelTwitch.cs) | Lo del chat de Twitch en la pantalla de juego, a la derecha: la votacion con sus votos y el tiempo que queda, quien ha ganado, y debajo los efectos que siguen en marcha. |
+
 ## Scripts/UI
 
 | Script | Qué hace |
@@ -315,6 +327,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | [HUD.cs](../Assets/_Posuying/Scripts/UI/HUD.cs) | HUD propio: vida, aguante, municion, arma, reticula y objetivo (ObjetivoHud) que mandan Historia o Arcade. |
 | [MainMenuUI.cs](../Assets/_Posuying/Scripts/UI/MainMenuUI.cs) | Pantalla inicial del juego: crear partida, buscar partidas abiertas, entrar por codigo y opciones. Se construye por codigo sobre el Canvas. |
 | [MainMenuUISala.cs](../Assets/_Posuying/Scripts/UI/MainMenuUISala.cs) | La parte de MainMenuUI que dibuja la sala de espera y la taquilla. |
+| [MainMenuUITwitch.cs](../Assets/_Posuying/Scripts/UI/MainMenuUITwitch.cs) | La parte de MainMenuUI que dibuja la tarjeta y el panel de Twitch en la sala de espera. |
 | [Marcadores.cs](../Assets/_Posuying/Scripts/UI/Marcadores.cs) | Marcadores ("ping"): con una tecla (Q por defecto, se cambia en Opciones > Controles) senalas lo que tienes en el centro de la pantalla y todo el equipo ve la marca, con tu nombre y a que distancia esta, aunque quede fuera de vista. |
 | [MatchHUD.cs](../Assets/_Posuying/Scripts/UI/MatchHUD.cs) | Pantalla de derrota (y de victoria en Arcade): resultados y botones de reiniciar o volver al menu. (Vidas, abatido y reanimacion los pintan TeamHUD y HUD.) |
 | [MenuCamera.cs](../Assets/_Posuying/Scripts/UI/MenuCamera.cs) | Camara de la escena que se usa solo antes de conectarse (menu de Host/Cliente). En cuanto aparece nuestro jugador en red, se apaga para no estorbar a su camara. |

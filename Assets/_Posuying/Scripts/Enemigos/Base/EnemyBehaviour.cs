@@ -462,6 +462,7 @@ public abstract class EnemyBehaviour : Character
                 direccion.y = 0f;
 
                 playerChar.TakeDamage(damageAmount * FactorDano, punto, direccion);
+                if (downedTarget != null && downedTarget.IsDowned) ModoTwitch.HaTumbado(Nombre, downedTarget);
                 _damageTimer = damageCooldown;
 
                 // La animacion tiene que verse en todas las maquinas, no solo en
@@ -561,6 +562,32 @@ public abstract class EnemyBehaviour : Character
         if (agent != null && agent.enabled && agent.isOnNavMesh) agent.Move(paso);
     }
 
+    // ---------- Nombre ----------
+
+    // El de alguien del chat de Twitch, encima de la barra de vida (ver ModoTwitch)
+    private readonly NetworkVariable<Unity.Collections.FixedString32Bytes> _nombre =
+        new NetworkVariable<Unity.Collections.FixedString32Bytes>();
+    private string _nombreLeido = "";
+    private Unity.Collections.FixedString32Bytes _nombreDe;
+
+    /// <summary>Vacio en casi todos. Vale en todas las maquinas.</summary>
+    public string Nombre
+    {
+        get
+        {
+            if (!_nombre.Value.Equals(_nombreDe)) { _nombreDe = _nombre.Value; _nombreLeido = _nombreDe.ToString(); }
+            return _nombreLeido;
+        }
+    }
+
+    /// <summary>Hasta 25 letras. Solo servidor, y con el enemigo ya creado en la red.</summary>
+    public void PonerNombre(string nombre)
+    {
+        if (!IsServer || !IsSpawned) return;
+        nombre = nombre ?? "";
+        _nombre.Value = nombre.Length > 25 ? nombre.Substring(0, 25) : nombre;
+    }
+
     // ---------- Desmembramiento ----------
     // El que golpea elige el miembro que ve bajo la hoja (Desmembrable.ElegirPieza)
     // y lo manda con el dano. El servidor lleva la vida de cada miembro: se corta
@@ -579,7 +606,7 @@ public abstract class EnemyBehaviour : Character
         0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     /// <summary>Velocidad que le queda (1 entero). Multiplicar por esto al poner agent.speed.</summary>
-    public float FactorVelocidad { get { return _cuerpo != null ? _cuerpo.FactorVelocidad : 1f; } }
+    public float FactorVelocidad { get { return (_cuerpo != null ? _cuerpo.FactorVelocidad : 1f) * ModoTwitch.FactorVelocidad; } }
     /// <summary>Dano que le queda a sus golpes (1 entero).</summary>
     public float FactorDano { get { return _cuerpo != null ? _cuerpo.FactorDano : 1f; } }
     public bool SinBrazos { get { return _cuerpo != null && _cuerpo.SinBrazos; } }

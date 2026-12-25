@@ -24,12 +24,14 @@ using UnityEngine;
 //   nueva     una sola copia (-crea -jugadores 1): pierde una partida y crea otras dos, que
 //             tienen que empezar de cero
 //
+// Con -twitch el anfitrion enciende ademas el chat (inventado), que tambien tiene que seguir.
 // Con -jugadores 3 espera a dos invitados. Cada copia escribe <carpeta>/<perfil>.txt con lo que
 // tenia antes y despues, y acaba en "HECHO fallos=0 errores=0". No vale probarlo sin internet:
 // en local no hay cambio de anfitrion, y simularlo ya escondio una vez el fallo.
 public class PruebaRelevo : MonoBehaviour
 {
     private string _carpeta, _fichero, _caso;
+    private static bool _twitch;
     private bool _crea;
     private int _jugadores = 2, _errores, _fallos, _relevos;
 
@@ -44,6 +46,8 @@ public class PruebaRelevo : MonoBehaviour
         p._carpeta = carpeta;
         p._caso = Argumento("-caso") ?? "arcade";
         p._crea = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crea") >= 0;
+        _twitch = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-twitch") >= 0;
+        if (_twitch) GameSettings.TwitchDePrueba = ChatTwitch.Simulado = true;
         if (int.TryParse(Argumento("-jugadores"), out int n)) p._jugadores = n;
         p._fichero = Path.Combine(carpeta, (Argumento("-profile") ?? "copia") + ".txt");
         if (p._crea)    // lo que quede de la prueba anterior
@@ -95,6 +99,11 @@ public class PruebaRelevo : MonoBehaviour
         f["sala"] = SalaEspera.Instance.FaseActual.ToString();
         f["vidas"] = MatchManager.Instance.Lives.ToString();
         f["fin"] = MatchManager.Instance.MatchOver.ToString();
+        if (_twitch)
+        {
+            var t = ModoTwitch.Instance;
+            f["twitch"] = ModoTwitch.Activo + "/" + t.Canal + "/" + t.Tono + "/" + Valor<byte>(t, "netPuede");
+        }
         if (ModoArcade.Activo)
         {
             f["nivel"] = ModoArcade.Instance.Nivel.ToString();
@@ -191,13 +200,29 @@ public class PruebaRelevo : MonoBehaviour
         if (!Dentro && _corteDesde < 0f) _corteDesde = Time.unscaledTime;
         if (Dentro && _corteDesde >= 0f) { _corte = Time.unscaledTime - _corteDesde; _corteDesde = -1f; }
 
+        // Gente en el chat, para que salgan zombis con nombre antes y despues del cambio
+        if (_twitch && Servidor && Jugando && ModoTwitch.Activo && Time.unscaledTime >= _hablan)
+        {
+            _hablan = Time.unscaledTime + 2f;
+            foreach (string q in new[] { "Ana", "Bea_99", "Carlos", "Dani", "Eva", "Fran" }) ChatTwitch.Simular(q, "hola");
+        }
+
         if (_caso == "nube" && !Servidor && Sesion != null && WorldRestorer.Instance != null)
         {
             typeof(OnlineSession).GetField("_partidaVista", Privado).SetValue(Sesion, null);
             typeof(WorldRestorer).GetField("_copia", Privado).SetValue(WorldRestorer.Instance, null);
         }
     }
-    private float _corteDesde = -1f, _corte;
+    private float _corteDesde = -1f, _corte, _hablan;
+
+    // Los zombis con nombre, ordenados: "Ana Bea_99 Carlos"
+    private static List<string> Nombres()
+    {
+        var lista = new List<string>();
+        foreach (var e in EnemyBehaviour.All) if (e != null && !e.IsDead && e.Nombre.Length > 0) lista.Add(e.Nombre);
+        lista.Sort();
+        return lista;
+    }
 
     // ---------- El guion ----------
 
@@ -304,6 +329,12 @@ public class PruebaRelevo : MonoBehaviour
     {
         MatchManager.Instance.TryConsumeLife();
         MatchManager.Instance.TryConsumeLife();
+        if (_twitch)
+        {
+            ModoTwitch.Instance.Encender(true, "canal_de_prueba");
+            ModoTwitch.Instance.PonerTono(TonoTwitch.Cruel);
+            ModoTwitch.Instance.PonerPuede(ModoTwitch.Votos, false);
+        }
         foreach (var p in NetworkPlayer.AllPlayers)
         {
             EstadisticasPartida.SumarBaja(p.OwnerClientId);
@@ -356,7 +387,7 @@ public class PruebaRelevo : MonoBehaviour
         bool jugaba = Jugando;
         Vector3 donde = NetworkPlayer.LocalPlayer != null ? NetworkPlayer.LocalPlayer.transform.position : Vector3.zero;
         string balas = Balas(), cosas = Cosas();
-        Apunta("ANTES   " + Resumen(antes) + " | " + Mio());
+        Apunta("ANTES   " + Resumen(antes) + " | " + Mio() + (_twitch ? " zombis=" + string.Join(" ", Nombres()) : ""));
         // Quien se va espera a que todos hayan apuntado lo que tenian
         string aviso = Path.Combine(_carpeta, "relevo" + ++_relevos + "_");
         File.WriteAllText(aviso + Path.GetFileNameWithoutExtension(_fichero) + ".listo", "");
@@ -400,6 +431,11 @@ public class PruebaRelevo : MonoBehaviour
             if (Servidor) Comprobar(Bajas().StartsWith("2 "), "mismo marcador: " + Bajas());
         }
         Comprobar(!SalaEspera.Instance.EsperandoPermiso, "no tiene que pedir permiso");
+        if (_twitch)
+        {
+            var nombres = Nombres();
+            Comprobar(new HashSet<string>(nombres).Count == nombres.Count, "nadie en dos zombis a la vez: " + string.Join(" ", nombres));
+        }
         Captura("despues_" + Time.frameCount);
         yield return new WaitForSecondsRealtime(18f);    // a que vuelva el que se fue
     }

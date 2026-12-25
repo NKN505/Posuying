@@ -15,6 +15,13 @@ public class EnemyHealthBar : MonoBehaviour
 
     private float _fullWidth;
 
+    // De cerca encoge: con varios encima, barras y nombres tapaban media pantalla
+    private const float EncogeDesde = 4f, EncogeHasta = 0.3f;
+    private Vector3 _escala;
+    private float _cerca = 1f;
+
+    void Awake() => _escala = transform.localScale;
+
     // Camara a la que miran TODAS las barras. Es compartida porque siempre es la
     // misma, y asi se resuelve una vez por frame en vez de una por enemigo.
     private static Camera _shared;
@@ -40,6 +47,7 @@ public class EnemyHealthBar : MonoBehaviour
         {
             if (fillBar != null) fillBar.enabled = false;
             if (background != null) background.enabled = false;
+            if (_nombre != null) _nombre.enabled = false;
             return;
         }
 
@@ -51,6 +59,9 @@ public class EnemyHealthBar : MonoBehaviour
         bool tapada = nitidez < 0.02f;
         if (fillBar != null) fillBar.enabled = !tapada;
         if (background != null) background.enabled = !tapada;
+        _cerca = Mathf.Clamp(Vector3.Distance(transform.position, cam.position) / EncogeDesde, EncogeHasta, 1f);
+        transform.localScale = _escala * _cerca;
+        PonerNombre(tapada ? 0f : nitidez);
         if (tapada) return;
 
         FaceCamera(cam);
@@ -75,6 +86,47 @@ public class EnemyHealthBar : MonoBehaviour
         Center(background);
         Center(fillBar.rectTransform);
     }
+
+    // ---------- Nombre (chat de Twitch) ----------
+    // Va en el mismo lienzo que la barra: gira con ella y las paredes lo tapan.
+
+    private Text _nombre;
+    private string _nombreVisto = "";
+
+    private void PonerNombre(float nitidez)
+    {
+        string nombre = enemy.Nombre;
+        if (nombre.Length == 0 && _nombre == null) return;   // casi todos
+        if (_nombre == null) CrearNombre();
+        if (_nombreVisto != nombre) _nombre.text = _nombreVisto = nombre;
+        _nombre.enabled = nombre.Length > 0 && nitidez > 0f;
+        _nombre.color = Aclarar(ColorNombre, nitidez);
+    }
+
+    private void CrearNombre()
+    {
+        Transform lienzo = background != null ? background.transform.parent : fillBar.transform.parent;
+        _nombre = new GameObject("Nombre", typeof(RectTransform)).AddComponent<Text>();
+        var rt = _nombre.rectTransform;
+        rt.SetParent(lienzo, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        _nombre.font = EstiloMenu.Titulos;
+        _nombre.fontSize = 48;
+        _nombre.alignment = TextAnchor.LowerCenter;
+        _nombre.horizontalOverflow = HorizontalWrapMode.Overflow;
+        _nombre.verticalOverflow = VerticalWrapMode.Overflow;
+        _nombre.supportRichText = false;
+        _nombre.raycastTarget = false;
+        rt.sizeDelta = new Vector2(10f, 60f);
+        // La letra, siempre del mismo tamano en metros, tenga la escala que tenga el lienzo
+        float escala = Mathf.Max(0.00001f, lienzo.lossyScale.y / _cerca);
+        rt.localScale = Vector3.one * (AltoLetra / 48f / escala);
+        rt.anchoredPosition = new Vector2(0f, 0.07f / escala);
+    }
+
+    private const float AltoLetra = 0.17f;   // metros
+    private static readonly Color ColorNombre = new Color(0.86f, 0.78f, 1f);   // el morado de Twitch, mas claro para leerse en la bruma
 
     // A donde tiene que mirar la barra.
     //

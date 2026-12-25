@@ -76,6 +76,12 @@ public class Escopeta : ArmaDeFuego
     {
         if (GetIsShooting() || GetIsReloading() || GetIsSwitchingWeapon()) return;
 
+        if (ModoTwitch.Dura(EventoTwitch.Atasco))   // atascada por el chat
+        {
+            PostWithEnvironment(dryFireEvent, gameObject, GetRoom(transform.position));
+            return;
+        }
+
         if (GetCurrentAmmo() <= 0f)
         {
             SetIsEmpty(true);

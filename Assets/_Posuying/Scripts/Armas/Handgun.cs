@@ -74,6 +74,13 @@ public class Handgun : ArmaDeFuego
             return;
         }
 
+        // Atascada por el chat: suena el clic, pero no gasta bala
+        if (ModoTwitch.Dura(EventoTwitch.Atasco))
+        {
+            PostWithEnvironment(dryFireEvent, gameObject, GetRoom(transform.position));
+            return;
+        }
+
         if (GetCurrentAmmo() <= 0.0f)
         {
             SetIsEmpty(true);

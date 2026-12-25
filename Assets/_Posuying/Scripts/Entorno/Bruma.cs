@@ -134,6 +134,7 @@ public class Bruma : MonoBehaviour
         // En el menu (aun sin personaje) la bruma es mas cerrada: las calles se pierden
         // antes y el fondo gana misterio. Al entrar en partida hay un fundido a negro.
         if (NetworkPlayer.LocalPlayer == null) visibilidad *= _conVolumen ? 0.85f : 0.62f;
+        visibilidad *= ModoTwitch.FactorBruma;   // el chat puede cerrarla o abrirla un rato
         // En el plato de la sala de espera manda el plato
         if (EnPlato) visibilidad = _platoVisibilidad;
         if (!EsNumero(visibilidad) || visibilidad < 1f)
@@ -236,7 +237,7 @@ public class Bruma : MonoBehaviour
     private void PonerCamaras()
     {
         // Margen sobre la visibilidad mas larga posible, fijo, para que el corte no vaya y venga
-        float lejos = _ajustes.visibilidadMaxima * GameSettings.FogVisibilityFactor * 1.15f;
+        float lejos = _ajustes.visibilidadMaxima * GameSettings.FogVisibilityFactor * 1.15f * Mathf.Max(1f, ModoTwitch.FactorBruma);
         if (EnPlato) lejos = Mathf.Max(lejos, _platoVisibilidad * 1.2f);
         _lejos = lejos;
 

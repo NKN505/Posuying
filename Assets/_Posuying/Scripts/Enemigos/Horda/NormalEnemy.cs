@@ -11,6 +11,7 @@ public class NormalEnemy : EnemyBehaviour
 
     protected override void Chase()
     {
+        agent.speed = GetSpeed() * FactorVelocidad;
         PedirDestino(player.position);
     }
 }

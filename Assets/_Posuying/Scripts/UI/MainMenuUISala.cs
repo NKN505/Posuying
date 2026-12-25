@@ -96,6 +96,7 @@ public partial class MainMenuUI
             14, TextAnchor.MiddleCenter, EstiloMenu.TextoSuave);
 
         BuildTaquilla();
+        BuildTwitch();
     }
 
     private void BuildTaquilla()
@@ -281,6 +282,7 @@ public partial class MainMenuUI
     {
         var sala = SalaEspera.Instance;
         if (sala == null || !sala.IsSpawned || MiAspecto() == null) return;
+        CerrarTwitch();
         _taquillaAbierta = true;
         SalaEspera.TaquillaAbierta = true;
     }
@@ -295,6 +297,7 @@ public partial class MainMenuUI
             _taquillaT = 0f;
             SalaEspera.GiroTaquilla = 0f;
             if (_taquilla != null) ColocarTaquilla();
+            CerrarTwitch(true);
         }
     }
 
@@ -348,12 +351,14 @@ public partial class MainMenuUI
 
         string codigo = onlineSession != null ? onlineSession.JoinCode : "";
         bool hayCodigo = !string.IsNullOrEmpty(codigo);
-        _salaCodigo.text = hayCodigo ? codigo : "LOCAL";
+        // Si se esta retransmitiendo, el codigo no se ensena: se copia igual
+        _salaCodigo.text = hayCodigo ? ModoTwitch.Tapar(codigo) : "LOCAL";
         _salaCopiar.SetActive(hayCodigo);
 
         // Llegue con la partida empezada: solo queda esperar
         bool esperando = sala.EsperandoPermiso || sala.FaseActual == SalaEspera.Fase.EnJuego;
         if (esperando && _taquillaAbierta) CerrarTaquilla();
+        UpdateTwitch(esperando);
         _salaPersonalizar.gameObject.SetActive(!esperando);
         _salaPersonalizar.interactable = MiAspecto() != null;
 
@@ -431,8 +436,8 @@ public partial class MainMenuUI
         _taquillaGrupo.interactable = abierta;
         _taquillaGrupo.blocksRaycasts = abierta;
 
-        float resto = 1f - k;
-        foreach (var g in new[] { _salaArribaGrupo, _salaCodigoGrupo, _salaBarraGrupo })
+        float resto = 1f - Mathf.Max(k, EstiloMenu.Frenada(_twitchT));   // el panel de Twitch tambien los aparta
+        foreach (var g in new[] { _salaArribaGrupo, _salaCodigoGrupo, _salaBarraGrupo, _twitchCajaGrupo })
         {
             if (g == null) continue;
             g.alpha = resto;

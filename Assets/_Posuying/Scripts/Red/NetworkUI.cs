@@ -73,6 +73,8 @@ public class NetworkUI : MonoBehaviour
                 // En la sala, con la taquilla abierta, Escape la cierra
                 else if (MainMenuUI.Instance != null && MainMenuUI.Instance.TaquillaAbierta && !_menuOpen)
                     MainMenuUI.Instance.CerrarTaquilla();
+                else if (MainMenuUI.Instance != null && MainMenuUI.Instance.TwitchAbierto && !_menuOpen)
+                    MainMenuUI.Instance.CerrarTwitch();
                 else
                     _menuOpen = !_menuOpen;
             }
@@ -136,7 +138,7 @@ public class NetworkUI : MonoBehaviour
 
             if (MatchManager.Instance != null && MatchManager.Instance.MatchOver) return;
             string hint = Plataforma.Tactil ? "" : (Controles.UsandoMando ? Controles.NombreBoton(BotonMando.Start) : "Esc") + "  MENÚ";
-            if (onlineSession != null && !string.IsNullOrEmpty(onlineSession.JoinCode))
+            if (onlineSession != null && !string.IsNullOrEmpty(onlineSession.JoinCode) && !ModoTwitch.Activo)   // en un directo, no
                 hint += (hint.Length > 0 ? "      " : "") + "CÓDIGO  " + onlineSession.JoinCode;
 
             EstiloHud.Etiqueta(new Rect(20f, 14f, 500f, 20f), hint, EstiloHud.Gui(13, TextAnchor.MiddleLeft), EstiloHud.Tenue);

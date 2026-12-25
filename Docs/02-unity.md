@@ -20,7 +20,7 @@ En `Assets/_Posuying/Escenas`.
 | Objeto | Para qué |
 |---|---|
 | `NetworkManager` | Red: `NetworkUI`, `OnlineSession`, `WorldRestorer` y `MatchHUD` |
-| `MatchManager` | Reglas de la partida: vidas, sala, misión, tercios, chat, voz, marcadores, estadísticas y `ModoArcade` |
+| `MatchManager` | Reglas de la partida: vidas, sala, misión, tercios, chat, voz, marcadores, estadísticas, `ModoTwitch` y `ModoArcade` |
 | `HordeDirector`, `DirectorEspeciales`, `NpcDirector` | Quién aparece y cuándo |
 | `Canvas` | Menú y HUD. Casi todo se crea por código al arrancar |
 | `SpawnsJugador`, `SpawnsEnemigos` | Puntos de aparición, separados por tercio |
@@ -62,6 +62,7 @@ En `Assets/_Posuying/Escenas`.
 | Daño y velocidad de un enemigo | Su prefab |
 | Qué suelta un enemigo | `SueltaAlMorir`, en su prefab |
 | Vidas, tiempos y reglas de la partida | `Mapa` › `MatchManager` |
+| Twitch: cada cuánto se vota, esperas y zombis con nombre | `Mapa` › `MatchManager` › `ModoTwitch` |
 | Bruma | `Resources/Bruma/AjustesBruma` |
 | Charcos, suciedad, colores, borde de luz | `Resources/Aspecto/AjustesAspecto` |
 | Desmembramiento y sangre | `Resources/Gore/AjustesGore` |
@@ -88,6 +89,7 @@ En la barra de Unity, **Posuying ›**:
 | Jugador › Poner texturas al jugador | Materiales de cuerpo y brazos |
 | Mapa de Historia › Aplicar, Quitar, Rehacer, Repintar suelo | Texturas provisionales del mapa |
 | Multiplataforma › … | Comprobar, preparar, compilar y publicar |
+| Partida › Montar Twitch | Añade `ModoTwitch` a la escena y ajusta la altura de las barras de vida |
 | Partida › Montar teletransporte | Paso al tercer tercio |
 | Personaje › Generar catálogo de aspecto | Trajes y retratos de la taquilla |
 | Puertas › … | Añadir puertas y montar portones con tarjeta |

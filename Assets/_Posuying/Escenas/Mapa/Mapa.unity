@@ -14572,6 +14572,7 @@ GameObject:
   - component: {fileID: 1310377254}
   - component: {fileID: 1310377255}
   - component: {fileID: 1310377256}
+  - component: {fileID: 1310377257}
   m_Layer: 0
   m_Name: MatchManager
   m_TagString: Untagged
@@ -14822,6 +14823,36 @@ MonoBehaviour:
   botiquines: 2
   botinPorJugador: 0.4
   vigilantes: 5
+--- !u!114 &1310377257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1310377243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68a2e1895d23dad449aa96e1d4991a51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  pausaPorTono:
+  - 90
+  - 70
+  - 45
+  entreOrdenes:
+  - 20
+  - 15
+  - 8
+  repetirOrden:
+  - 120
+  - 90
+  - 60
+  primeraVotacion: 30
+  segundosVotacion: 35
+  segundosResultado: 6
+  maxConNombre: 10
+  olvidar: 600
 --- !u!1 &1313386948 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7043799399174712402, guid: 265f89c52323dd0498f528842506ea8a, type: 3}

@@ -41,6 +41,7 @@ A_MANO = {
     "RecolocarPuertas1erTercio.cs": "Devuelve las 30 puertas del primer tercio a sus posiciones guardadas (menu Posuying > Puertas).",
     "RestaurarPuertas1erTercio.cs": "Escribe en Temp un JSON con el estado de las puertas del primer tercio. Solo lee.",
     "MainMenuUISala.cs": "La parte de MainMenuUI que dibuja la sala de espera y la taquilla.",
+    "MainMenuUITwitch.cs": "La parte de MainMenuUI que dibuja la tarjeta y el panel de Twitch en la sala de espera.",
 }
 
 def descripcion(ruta):

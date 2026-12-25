@@ -21,6 +21,7 @@ No hay ensamblados propios: todo compila en `Assembly-CSharp`. Lista completa en
 | `Red` | Sesión online, cuentas, licencias, cambio de anfitrión y enlace con el [launcher](09-launcher.md) | `OnlineSession.cs` |
 | `UI` | Menús, HUD, minimapa, chat y avisos | `MainMenuUI.cs`, `HUD.cs` |
 | `Audio` | Música adaptativa, acústica, voz y sonidos sueltos | `MusicaAdaptativa.cs` |
+| `Twitch` | El chat de un directo juega: votaciones, zombis con su nombre y órdenes | `ModoTwitch.cs`, `EventosTwitch.cs` |
 | `Entorno` | Bruma, bosque y aspecto visual | `Bruma.cs`, `AspectoVisual.cs` |
 | `Ajustes` | Controles, opciones y diferencias entre plataformas | `Controles.cs`, `GameSettings.cs` |
 | `NPC` | Supervivientes controlados por la máquina | `NpcDirector.cs` |
@@ -84,6 +85,25 @@ Con cada horda llegan uno o dos especiales de `DirectorEspeciales`. En Arcade el
 Todos salen de un `EnemySpawnPoint` que nadie esté mirando y que tenga ruta hasta un jugador.
 
 **Percepción.** Los pasos no viajan por la red: el servidor mide la velocidad de cada jugador en `PlayerNoise` y deduce el ruido. Los avisos entre enemigos van por `AlertSystem`.
+
+## Twitch
+
+El anfitrión escribe su canal en la sala de espera y su chat participa. No hay que iniciar sesión: el chat se lee de forma anónima.
+
+| Pieza | Qué hace |
+|---|---|
+| `CableTwitch` | La conexión (WebSocket). En la web usa `Plugins/WebGL/ChatTwitch.jslib` |
+| `ChatTwitch` | Entra en el canal, entiende los mensajes y vuelve a conectar si se corta |
+| `EventosTwitch` | La lista de todo lo que el chat puede provocar, y cómo se leen votos y órdenes |
+| `ModoTwitch` | Las reglas, en `MatchManager`. Solo el anfitrión lee el chat; lo que decide viaja a los demás |
+| `PanelTwitch` | Votación, resultado y efectos en pantalla |
+
+- **Votaciones:** cada cierto tiempo, tres opciones; se vota escribiendo 1, 2 o 3. Cuenta el último voto de cada persona.
+- **Nombres:** hasta 10 zombis vivos llevan el nombre de alguien del chat, primero quien ha votado o lo ha pedido.
+- **Órdenes:** `!horda`, `!niebla`, `!botiquin`... con espera entre una y otra, y por persona.
+- **Tono:** suave, normal o cruel. Cambia el ritmo y cuánto molesta.
+- **Moderación:** `!parar` y `!seguir`. A quien expulsan del chat se le quita el nombre del zombi.
+- Con el chat activo, el código de la partida se tapa en todas partes (`ModoTwitch.Tapar`), para que no salga en el directo. Se sigue pudiendo copiar.
 
 ## Combate
 
