@@ -246,34 +246,44 @@ public static class GenerarArcade
         public bool cerrado = true;  // no se entra: lo de dentro queda a oscuras y tapado
         public bool relleno = true;  // poner esa oscuridad (las tiendas ya son macizas)
         public float alto = 2.7f;    // alto de la oscuridad (menos que el techo)
-        public float hundir = 0.28f; // cuanto se mete la losa en el suelo
+        // Metros desde su punto mas bajo hasta el suelo de verdad. Casi todos traen cimientos
+        // (pilares, zapatas) que en Historia van enterrados: si se quedan fuera, el edificio flota.
+        // Cada valor deja el piso de la planta baja 2 o 3 cm por encima de la tierra.
+        public float hundir = 0.25f;
+        public Dictionary<string, float> bajar;  // lo que hay que bajar de mas algun trozo (en Historia estaban en cuesta)
+        public float losa;                       // altura de una losa sin nada debajo: se le pone un zocalo de piedra
+        public float escala = 1f;
     }
 
     private static readonly Dictionary<string, Edificio> Edificios = new Dictionary<string, Edificio>
     {
-        ["Comisaria"] = new Edificio { mapa = "1erTercio", trozos = new[] { "PB", "P1", "P2", "Tejado.003" } },
-        ["Gasolinera"] = new Edificio { mapa = "1erTercio", trozos = new[] { "GAS_*" } },
-        ["Viviendas"] = new Edificio { mapa = "1erTercio", trozos = new[] { "Escaleras A", "Escaleras B", "P1A", "P1B", "PbA", "PbB", "TejadoA", "TejadoB" } },
-        ["RuinaA"] = new Edificio { mapa = "1erTercio", trozos = new[] { "Edificio destrozado" }, cerrado = false },
-        ["RuinaB"] = new Edificio { mapa = "1erTercio", trozos = new[] { "Edificio destrozado.001" }, cerrado = false },
+        // Con su plaza no cabia en lo llano de la parcela (30 m) y colgaba por los dos lados
+        ["Comisaria"] = new Edificio { mapa = "1erTercio", trozos = new[] { "PB", "P1", "P2", "Tejado.003" }, losa = 1.58f, escala = 0.86f },
+        ["Gasolinera"] = new Edificio { mapa = "1erTercio", trozos = new[] { "GAS_*" }, hundir = 0.11f },
+        ["Viviendas"] = new Edificio { mapa = "1erTercio", trozos = new[] { "Escaleras A", "Escaleras B", "P1A", "P1B", "PbA", "PbB", "TejadoA", "TejadoB" }, hundir = 0.31f },
+        ["RuinaA"] = new Edificio { mapa = "1erTercio", trozos = new[] { "Edificio destrozado" }, cerrado = false, hundir = 1.2f },
+        ["RuinaB"] = new Edificio { mapa = "1erTercio", trozos = new[] { "Edificio destrozado.001" }, cerrado = false, hundir = 2.1f },
         ["Garita"] = new Edificio { mapa = "1erTercio", trozos = new[] { "Garita" }, alto = 2.3f },
-        ["Almacen"] = new Edificio { mapa = "2doTercio", trozos = new[] { "AlmA_*" } },
-        ["Casona"] = new Edificio { mapa = "2doTercio", trozos = new[] { "Exterior.001", "P1.003", "PB.003", "Tejadillo", "Tejado.002" } },
-        ["Mercado"] = new Edificio { mapa = "2doTercio", trozos = new[] { "P1.001", "PB.001", "Puestos principales", "Tejado.001" } },
-        ["Control"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Caseta", "Inspeccion", "Torre", "TorreBJ" }, cerrado = false },
+        ["Almacen"] = new Edificio { mapa = "2doTercio", trozos = new[] { "AlmA_*" }, hundir = 1.5f },
+        ["Casona"] = new Edificio { mapa = "2doTercio", trozos = new[] { "Exterior.001", "P1.003", "PB.003", "Tejadillo", "Tejado.002" }, hundir = 0.16f },
+        ["Mercado"] = new Edificio { mapa = "2doTercio", trozos = new[] { "P1.001", "PB.001", "Puestos principales", "Tejado.001" }, hundir = 0.11f },
+        ["Control"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Caseta", "Inspeccion", "Torre", "TorreBJ" }, cerrado = false, hundir = 0.16f,
+                                     bajar = new Dictionary<string, float> { ["Caseta"] = 2.14f, ["Torre"] = 1.79f, ["TorreBJ"] = 1.79f } },
         ["Cuartel"] = new Edificio { mapa = "3erTercio", trozos = new[] { "CP1", "CP2", "CPB" } },
-        ["Tiendas"] = new Edificio { mapa = "3erTercio", trozos = new[] { "TE_*" }, relleno = false },
-        ["Barracon"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Barracon en obra" }, cerrado = false },
-        ["Banos"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Ba\u00f1os" }, alto = 2f },
-        ["Comedor"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Comedor" }, relleno = false },
+        ["Tiendas"] = new Edificio { mapa = "3erTercio", trozos = new[] { "TE_*" }, relleno = false, hundir = 0.06f },
+        ["Barracon"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Barracon en obra" }, cerrado = false, hundir = 0.8f },
+        ["Banos"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Ba\u00f1os" }, alto = 2f, hundir = 0.16f },
+        ["Comedor"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Comedor" }, relleno = false, hundir = 0.21f },
         ["Montaje"] = new Edificio { mapa = "3erTercio", trozos = new[] { "Q3_EnMontaje" }, cerrado = false },
         ["Tropa"] = new Edificio { mapa = "3erTercio", trozos = new[] { "T1_Tropa" } },
-        ["Dormitorio"] = new Edificio { mapa = "3erTercio", trozos = new[] { "TG_*" }, relleno = false },
-        ["Hanok"] = new Edificio { mapa = "Varios", trozos = new[] { "Rel3_03*" }, relleno = false },
+        ["Dormitorio"] = new Edificio { mapa = "3erTercio", trozos = new[] { "TG_*" }, relleno = false, hundir = 0.11f },
+        ["Hanok"] = new Edificio { mapa = "Varios", trozos = new[] { "Rel3_03*" }, relleno = false, hundir = 0.06f },
         ["Porton"] = new Edificio { mapa = "Varios", trozos = new[] { "P_dr", "P_piz" }, cerrado = false, hundir = 0f },
         ["Conserjeria"] = new Edificio { mapa = "../Edificios/Conserjeria", trozos = new[] { "*" }, hundir = 0.05f },
         ["Nave"] = new Edificio { mapa = "../Edificios/Nave_Mantenimiento", trozos = new[] { "*" }, hundir = 0.05f }
     };
+
+    public static bool EsEdificio(string nombre) => Edificios.ContainsKey(nombre);
 
     // ---------- Un bloque en construccion ----------
 
@@ -313,8 +323,15 @@ public static class GenerarArcade
             var partes = Copiar(modelo, grupo.transform, r => e.trozos.Any(t => t.EndsWith("*") ? r.name.StartsWith(t.TrimEnd('*')) : r.name.Normalize() == t.Normalize()));
             if (partes.Count == 0) { Debug.LogError("[Arcade] No encuentro " + cual); Object.DestroyImmediate(grupo); return this; }
 
+            grupo.transform.localScale = Vector3.one * e.escala;
             Bounds b = Limites(partes);
-            foreach (Transform h in grupo.transform) h.position -= new Vector3(b.center.x, b.min.y + e.hundir, b.center.z);
+            if (e.losa > 0f) partes.Add(Zocalo(partes, grupo.transform, b.min.y + e.losa * e.escala));
+            foreach (Transform h in grupo.transform)
+            {
+                float mas = 0f;
+                e.bajar?.TryGetValue(h.name, out mas);
+                h.position -= new Vector3(b.center.x, b.min.y + e.hundir + mas, b.center.z);
+            }
             grupo.transform.SetParent(_raiz.transform, false);
             grupo.transform.localRotation = Quaternion.Euler(0f, giro * 90f, 0f);
             grupo.transform.localPosition = new Vector3(x, 0f, z);
@@ -324,7 +341,7 @@ public static class GenerarArcade
             foreach (var r in partes)
             {
                 if (e.cerrado) Rasterizar(r, techo, 2.1f, 7f);
-                if (r.bounds.min.y < 4f) r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh;
+                Solido(r);
                 Rasterizar(r, paredes);
             }
             if (e.cerrado)
@@ -362,6 +379,47 @@ public static class GenerarArcade
             return this;
         }
 
+        // Lo que se ve es lo que se toca. Con cajas, un poste con crucetas o un carro eran muros
+        // invisibles; calcular todas estas mallas al cargar cuesta unos 60 ms en un PC.
+        private static void Solido(MeshRenderer r) => r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh;
+
+        // Un bloque de piedra debajo de la losa que hay a esa altura (las caras grandes: los escalones no)
+        private static MeshRenderer Zocalo(List<MeshRenderer> partes, Transform padre, float altura)
+        {
+            Vector3 min = Vector3.one * 999f, max = -min;
+            foreach (var r in partes)
+            {
+                var malla = r.GetComponent<MeshFilter>().sharedMesh;
+                using (var datos = MeshUtility.AcquireReadOnlyMeshData(malla))
+                using (var v = new Unity.Collections.NativeArray<Vector3>(malla.vertexCount, Unity.Collections.Allocator.Temp))
+                {
+                    datos[0].GetVertices(v);
+                    for (int s = 0; s < datos[0].subMeshCount; s++)
+                        using (var t = new Unity.Collections.NativeArray<int>(datos[0].GetSubMesh(s).indexCount, Unity.Collections.Allocator.Temp))
+                        {
+                            datos[0].GetIndices(t, s);
+                            for (int k = 0; k + 2 < t.Length; k += 3)
+                            {
+                                Vector3 a = r.transform.TransformPoint(v[t[k]]), b = r.transform.TransformPoint(v[t[k + 1]]), c = r.transform.TransformPoint(v[t[k + 2]]);
+                                if (Mathf.Abs(a.y - altura) > 0.03f || Mathf.Abs(b.y - altura) > 0.03f || Mathf.Abs(c.y - altura) > 0.03f) continue;
+                                if (Vector3.Cross(b - a, c - a).magnitude < 20f) continue;
+                                min = Vector3.Min(min, Vector3.Min(a, Vector3.Min(b, c))); max = Vector3.Max(max, Vector3.Max(a, Vector3.Max(b, c)));
+                            }
+                        }
+                }
+            }
+            var o = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(o.GetComponent<Collider>());
+            o.name = "Zocalo";
+            const float Fondo = 2.5f, Metido = 0.06f;
+            o.transform.position = new Vector3((min.x + max.x) * 0.5f, altura - Fondo * 0.5f, (min.z + max.z) * 0.5f);
+            o.transform.localScale = new Vector3(max.x - min.x - 2f * Metido, Fondo, max.z - min.z - 2f * Metido);
+            o.transform.SetParent(padre, true);
+            var z = o.GetComponent<MeshRenderer>();
+            z.sharedMaterial = _mat["Piedra"];
+            return z;
+        }
+
         /// <summary>Un objeto suelto (ruta dentro de Arte, sin .fbx). Los grandes estorban el paso.</summary>
         public Obra Pon(string ruta, float x, float z, float giro = 0f, float y = 0f)
         {
@@ -370,15 +428,12 @@ public static class GenerarArcade
             var g = new GameObject(Path.GetFileName(ruta));
             var partes = Copiar(modelo, g.transform, r => true);
             Bounds b = Limites(partes);
-            if (b.size.y > 0.35f)
-            {
-                var c = g.AddComponent<BoxCollider>();
-                c.center = b.center; c.size = b.size;
-            }
+            bool estorba = y + b.size.y > 0.35f;
+            if (estorba) partes.ForEach(Solido);
             g.transform.SetParent(_raiz.transform, false);
             g.transform.localPosition = new Vector3(x, y - b.min.y - 0.02f, z);
             g.transform.localRotation = Quaternion.Euler(0f, giro, 0f);
-            if (b.size.y > 0.35f)
+            if (estorba)
             {
                 var m = new bool[_nx, _nz];
                 foreach (var r in partes) Rasterizar(r, m);
@@ -396,13 +451,13 @@ public static class GenerarArcade
             return true;
         }
 
-        private static float Radio(string ruta)
+        private static Vector3 Medio(string ruta)
         {
             var m = AssetDatabase.LoadAssetAtPath<GameObject>(Arte + ruta + ".fbx");
-            if (m == null) return 1f;
-            Bounds b = Limites(m.GetComponentsInChildren<MeshRenderer>().ToList());
-            return new Vector2(b.extents.x, b.extents.z).magnitude;
+            return m == null ? Vector3.one * 0.7f : Limites(m.GetComponentsInChildren<MeshRenderer>().ToList()).extents;
         }
+
+        private static float Radio(string ruta) { Vector3 e = Medio(ruta); return new Vector2(e.x, e.z).magnitude; }
 
         /// <summary>Reparte n objetos por los sitios libres.</summary>
         public Obra Esparce(int n, params string[] rutas)
@@ -458,11 +513,12 @@ public static class GenerarArcade
         }
 
         /// <summary>n objetos en linea desde (x, z), a cada paso (dx, dz); 'pisos' los apila.</summary>
-        public Obra Fila(string ruta, int n, float x, float z, float dx, float dz, float giro = 0f, int pisos = 1, float altoPiso = 0.4f)
+        public Obra Fila(string ruta, int n, float x, float z, float dx, float dz, float giro = 0f, int pisos = 1)
         {
+            float piso = Medio(ruta).y * 2f - 0.03f;   // cada uno descansa en el de abajo
             for (int k = 0; k < n; k++)
                 for (int p = 0; p < pisos; p++)
-                    Pon(ruta, x + dx * k, z + dz * k, giro + _azar.Entre(-4f, 4f), p * altoPiso);
+                    Pon(ruta, x + dx * k, z + dz * k, giro + _azar.Entre(-4f, 4f), p * piso);
             return this;
         }
 
@@ -697,24 +753,24 @@ public static class GenerarArcade
             .Pon(V + "Jeep_Willys_Abandonado", -31f, 1f, 12f).Pon(V + "Camion_Militar_Abandonado", -22f, -1f, -8f).Pon(V + "Camion_Militar", -11f, 1.5f, 22f)
             .Pon(V + "Sibal_Abandonado", -2f, -4f, 75f).Pon(V + "Camion_Militar_Abandonado", 7f, 0.5f, -14f).Pon(V + "Moto_Sidecar_Abandonada", 14f, 5f, 130f)
             .Pon(V + "Camion_Militar_Abandonado", 21f, -1f, 6f).Pon(V + "Jeep_Willys", 31f, 3f, 200f).Pon(V + "Triciclo_Reparto_Abandonado", 0f, 7f, 160f)
-            .Fila(P + "Sacos_Terreros", 4, -30f, 9f, 1.7f, 0.1f, 0f, 2, 0.45f).Fila(P + "Sacos_Terreros", 4, 20f, -9f, 1.7f, -0.1f, 0f, 2, 0.45f)
+            .Fila(P + "Sacos_Terreros", 4, -30f, 9f, 1.7f, 0.1f, 0f, 2).Fila(P + "Sacos_Terreros", 4, 20f, -9f, 1.7f, -0.1f, 0f, 2)
             .Farola(-17f, 11f, 180f).Farola(16f, 11f, 180f).Farola(0f, -12f)
             .Arrima(12, Militar).Arrima(8, P + "Maleta", A + "Maletas_Pila", A + "Maleta_Vieja", P + "Rueda_Camion").Esparce(6, P + "Maleta", A + "Trapos_Suelo", A + "Cajas_Madera_Pila"));
 
         // --- Urbanos ---
         Listo(new Obra("ControlPolicial", false, new Vector3(2.5f, 0.6f, 0.8f), Suelo.Asfalto, 0.08f).Edificio("Garita", 10f, 8f)
             .Pon(V + "Sibal", -5f, 1f, 35f).Pon(V + "Sibal_Abandonado", 1f, -2f, 145f).Pon(V + "Moto_Sidecar", 6f, 1f, 70f)
-            .Fila(P + "Sacos_Terreros", 4, -13f, 0f, 1.7f, 0f, 0f, 2, 0.45f).Fila(P + "Sacos_Terreros", 3, 8.5f, -1f, 1.7f, 0f, 0f, 2, 0.45f)
+            .Fila(P + "Sacos_Terreros", 4, -13f, 0f, 1.7f, 0f, 0f, 2).Fila(P + "Sacos_Terreros", 3, 8.5f, -1f, 1.7f, 0f, 0f, 2)
             .Pon(P + "Letrero", -9f, -4f, 170f).Fila(P + "Bidon", 4, -3f, 6f, 1.6f, 0.4f).Farola(-3f, 10f, 180f).Farola(4f, -9f)
             .Arrima(8, Trastos).Esparce(3, P + "Maleta", P + "Bicicleta", A + "Papeles_Suelo"));
-        Listo(new Obra("EnObras", false, new Vector3(2.5f, 1f, 0.5f), Suelo.Tierra, 0.08f).Edificio("Barracon", 2f, 3f, 1)
+        Listo(new Obra("EnObras", false, new Vector3(2.5f, 1f, 0.5f), Suelo.Tierra, 0.08f).Edificio("Barracon", 0f, 3f, 1)
             .Fila(A + "Ladrillos_Pila", 5, -13f, -9f, 0.8f, 0f).Fila(A + "Ladrillos_Pila", 5, -13f, -8f, 0.8f, 0f).Fila(A + "Saco_Cemento", 4, -8f, -9f, 1.1f, 0f)
             .Pon(A + "Escalera_Tijera", -6f, -5f, 40f).Pon(P + "Carretilla", 3f, -10f, 110f).Pon(A + "Banco_Trabajo", 8f, -10f, 5f).Pon(V + "Triciclo_Reparto", 12f, -8f, 60f)
             .Farola(-2f, -12f).Arrima(12, A + "Escombros_Monton", A + "Ladrillos_Pila", A + "Palet", P + "Cubo", A + "Barril_Madera", A + "Tablones_Clavados").Esparce(5, A + "Escombros_Monton", A + "Palet", A + "Cascotes"));
         Listo(new Obra("PatioCarga", false, new Vector3(2.5f, 0.4f, 1.2f), Suelo.Asfalto, 0.05f).Edificio("Nave", 2f, 8f)
             .Pon(V + "Camion_Militar", -10f, -2f, 95f)
-            .Fila(A + "Cajas_Madera_Pila", 5, -4f, -5f, 0.75f, 0f, 0f, 2, 0.8f).Fila(A + "Cajas_Madera_Pila", 5, 3f, -5f, 0.75f, 0f, 0f, 2, 0.8f).Fila(A + "Cajas_Madera_Pila", 4, 10f, -5f, 0.75f, 0f, 0f, 2, 0.8f)
-            .Fila(P + "Bidon", 5, -4f, -11f, 0.75f, 0f).Fila(A + "Barril_Madera", 6, 4f, -11f, 0.65f, 0f).Fila(A + "Palet", 1, 11f, -11f, 0f, 0f, 10f, 5, 0.13f)
+            .Fila(A + "Cajas_Madera_Pila", 5, -4f, -5f, 0.75f, 0f, 0f, 2).Fila(A + "Cajas_Madera_Pila", 5, 3f, -5f, 0.75f, 0f, 0f, 2).Fila(A + "Cajas_Madera_Pila", 4, 10f, -5f, 0.75f, 0f, 0f, 2)
+            .Fila(P + "Bidon", 5, -4f, -11f, 0.75f, 0f).Fila(A + "Barril_Madera", 6, 4f, -11f, 0.65f, 0f).Fila(A + "Palet", 1, 11f, -11f, 0f, 0f, 10f, 5)
             .Farola(0f, -8f).Arrima(10, Trastos).Esparce(4, A + "Palet", A + "Carretilla_Taller"));
 
         Listo(new Obra("Gasolinera", false, new Vector3(3f, 0.8f, 0.4f), Suelo.Asfalto, 0.05f).Edificio("Gasolinera", 0f, 2f)
@@ -735,7 +791,7 @@ public static class GenerarArcade
             .Pon(P + "Bomba_Agua", -10f, -2f, 30f).Pon(P + "Soban", 9f, -2f, 20f).Pon(P + "Estera", 10f, -4f, 70f).Farola(-1f, -9f)
             .Arrima(10, Pueblo).Esparce(3, P + "Cesta_Mimbre", P + "Palangana", P + "Jige"));
         Listo(new Obra("Lenera", false, new Vector3(0.8f, 2.5f, 0.8f), Suelo.Hierba, 0.6f)
-            .Fila(A + "Lena_Pila", 7, -8f, 5f, 0.8f, 0f, 0f, 3, 0.38f).Fila(A + "Lena_Pila", 7, 2f, 5f, 0.8f, 0f, 0f, 3, 0.38f).Fila(A + "Lena_Pila", 6, -9f, -4f, 0f, 0.8f, 90f, 2, 0.38f).Fila(A + "Lena_Pila", 6, 9f, -5f, 0f, 0.8f, 90f, 3, 0.38f)
+            .Fila(A + "Lena_Pila", 7, -8f, 5f, 0.8f, 0f, 0f, 3).Fila(A + "Lena_Pila", 7, 2f, 5f, 0.8f, 0f, 0f, 3).Fila(A + "Lena_Pila", 6, -9f, -4f, 0f, 0.8f, 90f, 2).Fila(A + "Lena_Pila", 6, 9f, -5f, 0f, 0.8f, 90f, 3)
             .Pon(P + "Carro_Mano", 0f, 0f, 25f).Pon(A + "Banco_Trabajo", -3f, -6f, 15f).Pon(P + "Jige", 4f, -2f, 200f).Farola(2f, -8f)
             .Esparce(6, A + "Lena_Pila", A + "Barril_Madera", P + "Cubo"));
         Listo(new Obra("MercadilloArrasado", false, new Vector3(1.6f, 2.2f, 0.5f), Suelo.Tierra, 0.15f)
@@ -770,15 +826,15 @@ public static class GenerarArcade
 
         // Trincheras: tres lineas de sacos con pasos que no coinciden
         Listo(new Obra("Trincheras", false, new Vector3(0.4f, 0.8f, 2.5f), Suelo.Tierra, 0.15f)
-            .Fila(P + "Sacos_Terreros", 6, -13f, 8f, 1.6f, 0.15f, 0f, 3, 0.42f).Fila(P + "Sacos_Terreros", 5, 3f, 8f, 1.6f, -0.2f, 0f, 3, 0.42f)
-            .Fila(P + "Sacos_Terreros", 4, -10f, 0f, 1.6f, -0.15f, 0f, 3, 0.42f).Fila(P + "Sacos_Terreros", 6, -0.5f, 0f, 1.6f, 0.15f, 0f, 3, 0.42f)
-            .Fila(P + "Sacos_Terreros", 7, -13f, -8f, 1.6f, 0.1f, 0f, 3, 0.42f).Fila(P + "Sacos_Terreros", 3, 5f, -8f, 1.6f, 0f, 0f, 3, 0.42f)
+            .Fila(P + "Sacos_Terreros", 6, -13f, 8f, 1.6f, 0.15f, 0f, 3).Fila(P + "Sacos_Terreros", 5, 3f, 8f, 1.6f, -0.2f, 0f, 3)
+            .Fila(P + "Sacos_Terreros", 4, -10f, 0f, 1.6f, -0.15f, 0f, 3).Fila(P + "Sacos_Terreros", 6, -0.5f, 0f, 1.6f, 0.15f, 0f, 3)
+            .Fila(P + "Sacos_Terreros", 7, -13f, -8f, 1.6f, 0.1f, 0f, 3).Fila(P + "Sacos_Terreros", 3, 5f, -8f, 1.6f, 0f, 0f, 3)
             .Pon(M + "Mesa_Mapas", -5f, 4f, 10f).Pon(M + "Radio_Campana", -3f, 4.2f, 170f).Farola(1f, 4f).Farola(-8f, -4f)
             .Arrima(14, Militar).Esparce(4, M + "Caja_Municion_Abierta", E + "Pala_Trinchera", M + "Cajas_Municion_Pila"));
         Listo(new Obra("Polvorin", false, new Vector3(0.6f, 0f, 2.5f), Suelo.Tierra, 0.08f).Edificio("Garita", 10f, 9f)
-            .Fila(M + "Cajas_Municion_Pila", 6, -9f, 4f, 0.75f, 0f, 0f, 2, 0.6f).Fila(M + "Cajas_Municion_Pila", 6, -9f, 0f, 0.75f, 0f, 0f, 2, 0.6f).Fila(M + "Cajas_Municion_Pila", 6, -9f, -4f, 0.75f, 0f, 0f, 2, 0.6f)
-            .Fila(M + "Bidon_200", 5, 1f, 4f, 0.75f, 0f).Fila(M + "Bidon_200", 5, 1f, 3.2f, 0.75f, 0f).Fila(P + "Caja_Suministros", 5, 1f, -1f, 0.8f, 0f, 0f, 2, 0.4f)
-            .Fila(P + "Sacos_Terreros", 8, -11f, -9f, 1.6f, 0f, 0f, 2, 0.45f).Fila(P + "Sacos_Terreros", 6, -13f, -6f, 0f, 1.6f, 90f, 2, 0.45f)
+            .Fila(M + "Cajas_Municion_Pila", 6, -9f, 4f, 0.75f, 0f, 0f, 2).Fila(M + "Cajas_Municion_Pila", 6, -9f, 0f, 0.75f, 0f, 0f, 2).Fila(M + "Cajas_Municion_Pila", 6, -9f, -4f, 0.75f, 0f, 0f, 2)
+            .Fila(M + "Bidon_200", 5, 1f, 4f, 0.75f, 0f).Fila(M + "Bidon_200", 5, 1f, 3.2f, 0.75f, 0f).Fila(P + "Caja_Suministros", 5, 1f, -1f, 0.8f, 0f, 0f, 2)
+            .Fila(P + "Sacos_Terreros", 8, -11f, -9f, 1.6f, 0f, 0f, 2).Fila(P + "Sacos_Terreros", 6, -13f, -6f, 0f, 1.6f, 90f, 2)
             .Pon(V + "Camion_Militar", 9f, -3f, 85f).Farola(-1f, 8f, 180f).Farola(4f, -6f).Arrima(8, Militar));
         Listo(new Obra("Hospital", false, new Vector3(0.6f, 0.6f, 2.5f), Suelo.Tierra, 0.12f).Edificio("Dormitorio", -7f, 5f)
             .Fila(H + "Cama_Hospital", 4, 3f, 7f, 2.4f, 0f, 0f).Fila(H + "Biombo_Hospital", 3, 4.2f, 3.5f, 2.6f, 0f, 0f)

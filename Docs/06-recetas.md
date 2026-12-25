@@ -34,8 +34,10 @@
 ## Añadir un bloque al Arcade
 
 1. Defínelo en `Editor/GenerarArcade.cs`, junto a los demás.
-2. Ejecuta **Posuying › Arcade › Generar todo**. Crea el prefab y lo mete en la paleta.
-3. Pruébalo con `ModoArcade.semillaFija` puesta.
+2. Si usa un edificio nuevo, pon en `hundir` los metros que hay desde lo más bajo del modelo hasta la línea del suelo. Si no, flotará sobre sus cimientos.
+3. Ejecuta **Posuying › Arcade › Generar todo**. Crea el prefab y lo mete en la paleta.
+4. Ejecuta **Posuying › Arcade › Comprobar bloques**. Todo tiene que salir a cero, menos las balas que pasan: hasta un 5 % es normal, son objetos que no llegan a la rodilla.
+5. Pruébalo con `ModoArcade.semillaFija` puesta.
 
 ## Añadir una opción al menú
 

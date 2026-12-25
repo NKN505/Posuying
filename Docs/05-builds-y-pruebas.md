@@ -96,6 +96,7 @@ Fotos del menú, la sala y la partida, siempre desde los mismos sitios, para com
 | Red, sala o licencias | Dos copias **por internet** (`-online` y `-codigo`) más de un minuto |
 | Algo que se guarda durante la partida | El cambio de anfitrión (`-pruebarelevo`), en Historia y en Arcade |
 | Reglas de Historia o Arcade | Su prueba automática |
+| Bloques del Arcade | Posuying › Arcade › Comprobar bloques, y las fotos con `-arcade` |
 | Launcher | Instalar, parar a medias, actualizar, mover y jugar, con un [servidor de pruebas](09-launcher.md#probarlo-sin-publicar) |
 | Gráficos o shaders | Build de PC y build web |
 | Inventario u objetos | Dos copias: recoger a la vez, caer y salir de la partida |

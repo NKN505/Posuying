@@ -90,6 +90,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | Script | Qué hace |
 |---|---|
 | [ColocarEdificios.cs](../Assets/_Posuying/Scripts/Editor/ColocarEdificios.cs) | Coloca los edificios modelados en Blender sobre el greybox de TestMap. |
+| [ComprobarArcade.cs](../Assets/_Posuying/Scripts/Editor/ComprobarArcade.cs) | Repasa los bloques del Arcade como lo haria un jugador: que nada flote, que lo que se ve se pueda tocar y que no haya paredes invisibles. Pasarlo despues de "Generar todo". |
 | [GenerarArboles.cs](../Assets/_Posuying/Scripts/Editor/GenerarArboles.cs) | Posuying > Entorno > Generar arboles |
 | [GenerarArcade.cs](../Assets/_Posuying/Scripts/Editor/GenerarArcade.cs) | Monta todo lo del modo Arcade a partir de lo que ya hay en el proyecto: - materiales con textura (Arte/Arcade/Texturas, CC0 de ambientCG), - plantas, - los BLOQUES |
 | [GenerarBosque.cs](../Assets/_Posuying/Scripts/Editor/GenerarBosque.cs) | Posuying > Entorno > Generar bosque |
