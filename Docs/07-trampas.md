@@ -23,6 +23,7 @@ Fallos que ya costaron horas. Mira aquí antes de investigar.
 |---|---|
 | La web se ve lisa, negra o da «memory access out of bounds» | Se compiló con el editor en otra plataforma y los efectos quedaron vacíos. Usa el menú de compilar |
 | En la web no se ve nada opaco | El nivel de calidad PC estaba incluido en la web. Tiene que estar excluido |
+| En la build las cosas salen sin niebla, recortadas contra un gris liso, y en el editor no | Unity quitó esa variante de los sombreadores. En Project Settings › Graphics › Fog Modes tiene que estar «Exponential Squared», la que pone `Bruma.cs`. El menú de compilar lo deja así |
 | La build de Android no avanza | Hay un aviso de Unity esperando: pulsa Yes |
 | Android falla por serialización | Campos guardados dentro de `#if UNITY_ANDROID` |
 | Una build lanzada por código usa scripts viejos | Unity aún no había recargado. Espera a que termine de compilar |

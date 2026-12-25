@@ -13,6 +13,31 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 **Pendiente:** lo que queda por hacer o probar.
 ```
 
+## 2026-12-25 · Niebla nueva en Windows
+
+![Una farola en la bruma, en un mapa Arcade](img/niebla-farola.jpg)
+
+**Corregido:** en la build, la niebla no llegaba a los objetos. Se veían nítidos hasta el final y recortados contra un gris liso: el famoso «muro».
+
+- **Por qué:** Unity solo mete en la build los sombreadores con los tipos de niebla que traen guardados las escenas. En octubre, la herramienta de noche cambió el tipo guardado en `Mapa`, y el que pone el juego en marcha se quedó fuera.
+- **Por qué no se vio antes:** el editor los tiene todos, y allí salía bien. Por eso subir la densidad no arreglaba nada.
+- Ahora el tipo está fijado en los ajustes del proyecto, y el menú de compilar lo comprueba en cada build. En la web y en Android fallaba lo mismo.
+
+**Nuevo:** bruma volumétrica propia, con bancos y jirones que se mueven, una capa a ras de suelo, rayos de luna entre los edificios y siluetas a contraluz. Por arriba asoman el cielo y la luna.
+
+- La linterna de uno ya no pinta un círculo blanco que tapaba a los enemigos. Las de los compañeros se ven venir.
+- Dentro de los edificios hay menos, y por las puertas se ve la de la calle.
+- Las barras de vida se pierden en la bruma a la vez que su enemigo.
+- El fondo del menú usa la misma bruma, con una farola a contraluz y los colores de la partida.
+
+| Menú antes | Menú después |
+|---|---|
+| ![Cementerio nítido contra un gris liso](img/niebla-menu-antes.jpg) | ![Cementerio en la bruma, con una farola detrás](img/niebla-menu-despues.jpg) |
+
+**Decidido:** quitar el paquete de bruma que se usaba. Ya estaba en su última versión y no tiene ruido, movimiento ni luz de ambiente, que es lo que da forma a la bruma. La nuestra parte de sus ideas (licencia MIT).
+
+**Coste** (1080p, RTX 3060): 0,8 ms por fotograma en calidad Baja, 1,2 en Media y 1,6 en Alta; la de antes, 0,8. Con 30 enemigos, Historia pasa de 266 a 236 FPS y Arcade sigue en 211.
+
 ## 2026-12-25 · Launcher de Windows
 
 ![El launcher, con el juego al día](img/launcher.jpg)
@@ -35,7 +60,7 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 
 **Corregido:** si el anfitrión salía de una partida Arcade, a los demás se les convertía en Historia y volvían a la sala. Al reconectar, el anfitrión se encontraba eso. En Historia también se perdía la partida.
 
-- **Por qué:** el nuevo anfitrión decidía el modo con lo último elegido en *su* menú. El aviso de «ha cambiado el anfitrión» llegaba un par de segundos tarde.
+- **Por qué:** el nuevo anfitrión decidía el modo con lo último elegido en su propio menú. El aviso de «ha cambiado el anfitrión» llegaba un par de segundos tarde.
 - **Por qué no se vio antes:** solo se había probado simulándolo en el editor, y por internet el orden es otro.
 
 **Ahora se conserva** el mapa, el nivel, las llaves, las vidas, las puertas, la misión, los enemigos, los objetos, los inventarios, la munición, el marcador y el sitio de cada uno. El corte dura unos 2 s si se sale por el menú y unos 18 s si el juego del anfitrión se cierra de golpe.

@@ -77,7 +77,17 @@ Posuying.exe -autohost -medir medidas.txt               # coste de cada efecto (
 Posuying.exe -autohost [-arcade] -medirhorda horda.txt  # FPS con la horda viva (~1 min)
 ```
 
+`-solo bruma` mide solo los efectos con esa palabra en el nombre. `-medir` siempre va en Historia.
+
 Ponen la gráfica al 100 %. Mide siempre en una build: en el editor los números no sirven.
+
+### Fotos de la bruma
+
+```
+Posuying.exe -fotosbruma C:\fotos [-arcade]
+```
+
+Fotos del menú, la sala y la partida, siempre desde los mismos sitios, para comparar un antes y un después (~1 min). Con `-arcade` usa siempre el mismo mapa y añade una foto de cada parcela. Acaba al aparecer `fin.txt`.
 
 ## Qué probar según lo que toques
 

@@ -133,8 +133,24 @@ public static class Multiplataforma
         // Que el juego siga corriendo (y la red viva) aunque la ventana o pestana pierda el foco
         PlayerSettings.runInBackground = true;
 
+        PrepararNiebla();
+
         AssetDatabase.SaveAssets();
         Debug.Log("[Multiplataforma] Ajustes de Android, navegador y escritorio preparados.");
+    }
+
+    // Unity solo mete en la build los sombreadores con los tipos de niebla que se le digan. En
+    // automatico mira los que traen guardados las escenas, y la del juego la pone Bruma.cs en
+    // marcha: si no coinciden, en la build las cosas salen SIN niebla, recortadas contra un fondo
+    // gris liso, y en el editor se ve bien. Paso de octubre a diciembre de 2026.
+    private static void PrepararNiebla()
+    {
+        var ajustes = new SerializedObject(UnityEngine.Rendering.GraphicsSettings.GetGraphicsSettings());
+        ajustes.FindProperty("m_FogStripping").intValue = 1;    // 0: automatico, 1: los que se marquen
+        ajustes.FindProperty("m_FogKeepLinear").boolValue = false;
+        ajustes.FindProperty("m_FogKeepExp").boolValue = false;
+        ajustes.FindProperty("m_FogKeepExp2").boolValue = true; // FogMode.ExponentialSquared, la de Bruma.cs
+        ajustes.ApplyModifiedPropertiesWithoutUndo();
     }
 
     public const string SinWwise = "POSUYING_SIN_WWISE";

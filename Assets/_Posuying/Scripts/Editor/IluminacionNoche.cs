@@ -116,7 +116,7 @@ public static class IluminacionNoche
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
         RenderSettings.reflectionIntensity = REFLEJOS;
         RenderSettings.fog = true;
-        RenderSettings.fogMode = FogMode.Exponential;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;   // la unica que entra en la build (ver Multiplataforma.PrepararNiebla)
         RenderSettings.fogColor = NIEBLA_COLOR;
         RenderSettings.fogDensity = NIEBLA_DENSIDAD;
 

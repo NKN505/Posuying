@@ -104,15 +104,15 @@ Los triggers grandes (zonas, escondites, objetos del suelo) van en **Ignore Rayc
 
 - Dos niveles de calidad: **PC** (Windows, Mac, Linux) y **Mobile** (Android y web). Sus ajustes están en `Assets/Settings`.
 - La cámara de los brazos usa un renderer propio (`PC_Renderer_Manos`, `Mobile_Renderer_Manos`) sin bruma ni sombras de contacto. Si añades un efecto de pantalla, ponlo solo en el renderer principal o se calculará dos veces.
-- Bruma: paquete `com.cqf.urpvolumetricfog`, fijado a la versión 0.5.91.
+- Bruma: pase propio (`BrumaVolumen.cs` y `Resources/Bruma/BrumaVolumen.shader`) que se añade solo a la cámara al jugar. No está en los renderers ni usa Volumes. En la web, solo niebla normal. Júzgala en una build, con [`-fotosbruma`](05-builds-y-pruebas.md#fotos-de-la-bruma).
 - El mapa no tiene coordenadas de textura: se pinta con el shader «Posuying/Arcade Superficie» (`Arte/Arcade/Shaders`), que proyecta la textura desde tres lados.
 
 **Referencia de rendimiento** (build a 1080p, RTX 3060 y Ryzen 5 5600, FPS medios):
 
 | Enemigos vivos | 0 | 30 | 75 |
 |---|---|---|---|
-| Historia | 314 | 266 | 163 |
-| Arcade | 206 | 211 | 151 |
+| Historia | 254 | 236 | 142 |
+| Arcade | 228 | 211 | 151 |
 
 ## Paquetes principales
 

@@ -102,28 +102,27 @@ public class FondoMenu : MonoBehaviour
         ColocarFarola(p);
     }
 
-    // Una luz calida y algo temblona en cada plano: da profundidad a la bruma
-    // (en PC se ve el cono de luz dentro de la niebla)
+    // Una luz calida y algo temblona al fondo de cada plano: enciende la bruma que la
+    // rodea, y lo que queda delante se recorta a contraluz
     private void ColocarFarola(Plano p)
     {
         if (_farola == null)
         {
             var go = new GameObject("FarolaMenu");
             _farola = go.AddComponent<Light>();
-            _farola.type = LightType.Spot;
-            _farola.spotAngle = 70f;
-            _farola.innerSpotAngle = 35f;
-            _farola.range = 18f;
-            _farola.color = new Color(1f, 0.78f, 0.52f);
-            _farola.shadows = LightShadows.None;
+            _farola.type = LightType.Point;
+            _farola.range = 24f;
+            _farola.color = new Color(1f, 0.72f, 0.42f);
+            // Con sombras, los pilares y los tejados cortan la luz tambien dentro de la bruma
+            _farola.shadows = Plataforma.HayBrumaVolumetrica ? LightShadows.Soft : LightShadows.None;
+            go.AddComponent<AjusteLuzBruma>().dispersion = 1.2f;
         }
 
         _farola.transform.position = p.farola;
-        _farola.transform.rotation = Quaternion.Euler(78f, p.giroDesde.y + 180f, 0f);
 
         // Parpadeo de bombilla vieja: casi siempre estable, con algun bajon
         float n = Mathf.PerlinNoise(Time.unscaledTime * 3.2f, _semilla);
-        float bajon = n < 0.18f ? Mathf.Lerp(0.25f, 1f, n / 0.18f) : 1f;
-        _farola.intensity = 6.5f * bajon;
+        float bajon = n < 0.18f ? Mathf.Lerp(0.4f, 1f, n / 0.18f) : 1f;
+        _farola.intensity = 37f * bajon;
     }
 }
