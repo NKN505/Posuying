@@ -13,6 +13,28 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 **Pendiente:** lo que queda por hacer o probar.
 ```
 
+## 2026-12-25 · Edificios del Arcade
+
+| Antes | Después |
+|---|---|
+| ![La comisaría colgando sobre la cuesta](img/edificios-comisaria-antes.jpg) | ![La comisaría apoyada en un zócalo](img/edificios-comisaria-despues.jpg) |
+| ![El almacén flotando sobre el suelo](img/edificios-almacen-antes.jpg) | ![El almacén apoyado en el suelo](img/edificios-almacen-despues.jpg) |
+
+**Corregido:** los edificios flotaban, se atravesaban y había paredes invisibles.
+
+- **Flotaban** hasta 1,7 m. Los modelos llevan los cimientos por debajo de la línea del suelo, y el generador los apoyaba encima. Ahora cada edificio dice cuánto se hunde.
+- **La comisaría colgaba** sobre la cuesta porque no cabía en lo llano. Ahora es algo más pequeña y tiene zócalo.
+- **Se atravesaban:** las plantas altas y los tejados no tenían colisión. En los peores edificios pasaba casi la mitad de los disparos.
+- **Paredes invisibles** alrededor de farolas, puestos y vehículos: chocaban como una caja entera. Ahora, con la forma que se ve.
+
+**Nuevo:** «Posuying › Arcade › Comprobar bloques» busca estos fallos en todos los bloques. Hay que pasarlo después de generar.
+
+**Ojo:** al ser sólidos, se puede trepar a los tejados, igual que en Historia. Los zombis normales esperan abajo.
+
+**Coste:** ninguno en FPS. Crear el mapa tarda unas centésimas más.
+
+**Pendiente:** probarlo en la web.
+
 ## 2026-12-25 · Niebla nueva en Windows
 
 ![Una farola en la bruma, en un mapa Arcade](img/niebla-farola.jpg)

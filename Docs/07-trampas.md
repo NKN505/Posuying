@@ -47,6 +47,7 @@ Fallos que ya costaron horas. Mira aquí antes de investigar.
 |---|---|
 | Cambio un valor en el código y no pasa nada | El valor viejo está guardado en el prefab o la escena. Cámbialo allí |
 | El menú o la red se rompen a mitad de partida | Se recompiló en Play. Para antes de editar |
+| Un edificio del Arcade flota | El modelo lleva los cimientos por debajo de la línea del suelo. Ajusta su `hundir` en `GenerarArcade.cs` |
 | Prefabs rosas tras tocar materiales del mapa | Apuntaban a un material interno del FBX. Reasígnalos |
 | Los blancos translúcidos se ven grises | El proyecto usa color lineal. Usa grises casi opacos |
 | Degradados invertidos | `Mathf.SmoothStep(a, b, t)` interpola de a a b; no es el `smoothstep` de los shaders |

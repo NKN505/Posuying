@@ -76,6 +76,7 @@ En la barra de Unity, **Posuying ›**:
 | Menú | Qué hace |
 |---|---|
 | Arcade › Generar todo | Rehace materiales, plantas y bloques del Arcade |
+| Arcade › Comprobar bloques | Busca edificios que floten, piezas que se atraviesen y paredes invisibles |
 | Arcade › Poner el modo en la escena Mapa | Añade `ModoArcade` a la escena |
 | Armas › Montar escopeta | Materiales, objeto y arma en la mano del jugador |
 | Aspecto › Activar, Desactivar, Ajustar valores | Enciende o quita el aspecto provisional |

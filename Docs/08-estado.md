@@ -18,6 +18,7 @@
 - Por internet, que el **anfitrión se vaya** y vuelva, en Historia y en Arcade, con dos y tres copias.
 - La web se ve bien y carga sus sonidos sin errores en el navegador. El APK de Android compila con sus sonidos dentro.
 - La **niebla nueva**, en una build de Windows (menú, sala, Historia y Arcade, con las cuatro calidades) y en el menú de la web, que lleva la normal y ahora sí llega a los objetos.
+- Los **edificios del Arcade**: los 34 bloques y 120 mapas con la comprobación automática, y una partida entera con dos copias de la build.
 - El **launcher**, contra un servidor de pruebas: instalar, actualizar, cortes de conexión, archivos dañados, mover de disco, renovarse, desinstalar, y abrir la build de verdad con la sesión iniciada.
 
 ## Falta probar
@@ -28,6 +29,7 @@
 - Un **mando** físico (se ha probado con uno simulado).
 - Un PC **modesto**.
 - La niebla nueva en **Android**, y una partida entera en la **web** con ella.
+- El Arcade en la **web** con los edificios nuevos: sus colisiones se calculan al crear el mapa, y en el navegador puede tardar más.
 - El launcher con una **cuenta de verdad**, en otro PC y bajando de GitHub (aún no hay ninguna versión publicada).
 
 ## Falta hacer

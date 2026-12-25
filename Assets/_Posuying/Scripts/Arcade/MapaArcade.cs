@@ -107,10 +107,19 @@ public class MapaArcade : MonoBehaviour
         if (conRutas) yield return Rutas();
         else RutasBien = true;
 
+        // Si en alguna plataforma no se crea la colision de una pieza, se atraviesa: que quede en el registro
+        int solidas = 0, vacias = 0;
+        foreach (var c in GetComponentsInChildren<MeshCollider>())
+        {
+            solidas++;
+            if (c.bounds.size == Vector3.zero) vacias++;
+        }
+        if (vacias > 0) Debug.LogError("[Arcade] " + vacias + " piezas se atraviesan: no se ha creado su colision");
+
         Milisegundos = reloj.ElapsedMilliseconds;
         Listo = true;
         Debug.Log("[Arcade] Mapa listo: semilla " + semilla + ", nivel " + nivel + ", " + Milisegundos + " ms, " +
-                  Plano.solares.Count + " parcelas, " + Plano.llaves.Count + " llaves, rutas " + (RutasBien ? "bien" : "MAL"));
+                  Plano.solares.Count + " parcelas, " + Plano.llaves.Count + " llaves, " + solidas + " mallas solidas, rutas " + (RutasBien ? "bien" : "MAL"));
     }
 
     private void Trozo(float x0, float z0, int nx, int nz, float paso, bool jugable, float hundir)
