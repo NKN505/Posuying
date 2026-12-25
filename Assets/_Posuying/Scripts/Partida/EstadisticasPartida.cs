@@ -34,10 +34,13 @@ public class EstadisticasPartida : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         if (!IsServer) return;
-        _filas.Clear();
         _inicio = -1f;
         _publicado = false;
     }
+
+    // Se vacia al apagarse la red y no al arrancar: si toca seguir de anfitrion, el personaje
+    // propio aparece antes que este objeto y para entonces ya ha recuperado su cuenta
+    public override void OnNetworkDespawn() => _filas.Clear();
 
     void Update()
     {
@@ -79,6 +82,32 @@ public class EstadisticasPartida : NetworkBehaviour
         if (Activa) Instance.De(cliente).reanimaciones++;
     }
 
+    // ---------- Cambio de anfitrion: la cuenta sigue ----------
+
+    public float Segundos => _inicio >= 0f ? Time.time - _inicio : 0f;
+
+    /// <summary>La partida ya llevaba este tiempo.</summary>
+    public void SeguirDesde(float segundos)
+    {
+        if (IsServer && segundos > 0f) _inicio = Time.time - segundos;
+    }
+
+    public void Guardar(ulong cliente, WorldState.PlayerState jugador)
+    {
+        if (!_filas.TryGetValue(cliente, out var fila)) return;
+        jugador.bajas = fila.bajas;
+        jugador.caidas = fila.caidas;
+        jugador.reanimaciones = fila.reanimaciones;
+    }
+
+    public void Devolver(ulong cliente, WorldState.PlayerState jugador)
+    {
+        var fila = De(cliente);
+        fila.bajas = jugador.bajas;
+        fila.caidas = jugador.caidas;
+        fila.reanimaciones = jugador.reanimaciones;
+    }
+
     /// <summary>Al reiniciar la partida se empieza la cuenta de cero.</summary>
     public void Reiniciar()
     {
@@ -107,7 +136,7 @@ public class EstadisticasPartida : NetworkBehaviour
               .Append(par.Value.bajas).Append('|').Append(par.Value.caidas).Append('|').Append(par.Value.reanimaciones);
         }
 
-        float duracion = _inicio >= 0f ? Time.time - _inicio : 0f;
+        float duracion = Segundos;
         int vidas = MatchManager.Instance != null ? MatchManager.Instance.Lives : 0;
         ResumenClientRpc(victoria, motivo ?? "", duracion, vidas, sb.ToString());
     }

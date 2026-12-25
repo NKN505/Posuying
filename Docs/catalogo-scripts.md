@@ -81,6 +81,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | [MedirRendimiento.cs](../Assets/_Posuying/Scripts/Depuracion/MedirRendimiento.cs) | Cuanto cuesta cada efecto, en milisegundos de grafica. NO hace nada en una partida normal: solo si el juego se arranca con "-medir " (junto con -autohost). |
 | [PruebaArcade.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaArcade.cs) | Prueba automatica del Arcade con dos copias del juego. NO hace nada en una partida normal: solo con el argumento -pruebaarcade , junto a los de SondaPruebas |
 | [PruebaHistoria.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaHistoria.cs) | Prueba automatica de la Historia con dos copias del juego. NO hace nada en una partida normal: solo con el argumento -pruebahistoria , junto a los de SondaPruebas |
+| [PruebaRelevo.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaRelevo.cs) | Prueba automatica del cambio de anfitrion, por internet y con dos o mas copias del juego. NO hace nada en una partida normal: solo con el argumento -pruebarelevo y una carpeta. |
 | [SondaPruebas.cs](../Assets/_Posuying/Scripts/Depuracion/SondaPruebas.cs) | Herramienta de pruebas de red. NO hace nada en una partida normal: solo se activa si el juego se arranca con argumentos en la linea de comandos. |
 
 ## Scripts/Editor

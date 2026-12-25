@@ -105,6 +105,7 @@ public class HordeDirector : MonoBehaviour
     private float _spawnTimer;
     private float _panicTimer;
     private float _panicEndTime = -1f;
+    private bool _servidor;
 
     void Awake()
     {
@@ -125,8 +126,11 @@ public class HordeDirector : MonoBehaviour
         {
             // Los de una partida ya cerrada contarian como muertos y darian la alarma en la siguiente
             if (_vigilantes.Count > 0) OlvidarVigilantes();
+            _servidor = false;
             return;
         }
+        // Recien puestos de anfitrion: nada de la ultima partida que se llevo desde aqui
+        if (!_servidor) { _servidor = true; Reiniciar(); }
 
         // Sin jugadores en partida no hay alrededor de quien spawnear
         if (NetworkPlayer.AllPlayers.Count == 0) return;

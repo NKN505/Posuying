@@ -13,6 +13,25 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 **Pendiente:** lo que queda por hacer o probar.
 ```
 
+## 2026-12-25 · Cambio de anfitrión
+
+**Corregido:** si el anfitrión salía de una partida Arcade, a los demás se les convertía en Historia y volvían a la sala. Al reconectar, el anfitrión se encontraba eso. En Historia también se perdía la partida.
+
+- **Por qué:** el nuevo anfitrión decidía el modo con lo último elegido en *su* menú. El aviso de «ha cambiado el anfitrión» llegaba un par de segundos tarde.
+- **Por qué no se vio antes:** solo se había probado simulándolo en el editor, y por internet el orden es otro.
+
+**Ahora se conserva** el mapa, el nivel, las llaves, las vidas, las puertas, la misión, los enemigos, los objetos, los inventarios, la munición, el marcador y el sitio de cada uno. El corte dura unos 2 s si se sale por el menú y unos 18 s si el juego del anfitrión se cierra de golpe.
+
+**Corregido, de paso**
+
+- Una partida nueva heredaba cosas de la anterior si no se cerraba el juego: vidas gastadas, puertas abiertas, llaves cogidas o la pantalla de derrota.
+- Quien estaba en el suelo al cambiar el anfitrión se quedaba de pie e inmortal.
+- Los avisos decían que se habían ido jugadores que seguían dentro.
+
+**Nuevo:** prueba automática por internet (`-pruebarelevo`) y, durante el corte, un aviso con la opción de volver al menú.
+
+**Pendiente:** probarlo con la versión web y entre personas.
+
 ## 2026-12-22 · Un zombi más en la horda
 
 **Nuevo:** el zombi de la chaqueta (`EnemigoComun`) sale con los comunes, en Historia y en Arcade. Estaba hecho, pero nadie lo usaba.

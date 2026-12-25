@@ -48,7 +48,12 @@ public class NetworkPlayer : NetworkBehaviour
 
             // El cursor lo gestiona NetworkUI segun este abierto el menu de red
 
-            MoveToSpawnPoint();
+            // Si solo ha cambiado el anfitrion, sigue donde estaba. En Arcade lo coloca
+            // ModoArcade, cuando el mapa vuelve a estar hecho
+            _armas = GetComponentsInChildren<Weapon>(true);
+            _faltaSitio = _faltaMunicion = _antes.sesion != null && _antes.sesion == OnlineSession.IdSesion &&
+                                           Time.unscaledTime - _antes.cuando < 90f;
+            if (_antes.mapa != 0 || !VolverASuSitio(controller, 0)) MoveToSpawnPoint();
         }
         else
         {
@@ -98,6 +103,83 @@ public class NetworkPlayer : NetworkBehaviour
         transform.position = pos;
         transform.rotation = Quaternion.Euler(0f, sp.eulerAngles.y, 0f);
         if (cc != null) cc.enabled = true;
+    }
+
+    // ---------- Si cambia el anfitrion ----------
+    // Todos los personajes se crean otra vez. Cada maquina recuerda como estaba el suyo (el
+    // sitio, y la municion y el arma en la mano, que el servidor no las sabe) para seguir
+    // igual, en vez de aparecer al principio del mapa con la municion de salida.
+
+    private struct Estado
+    {
+        public string sesion;
+        public long mapa;              // ModoArcade.MapaActual: 0 en Historia
+        public float cuando;
+        public Vector3 sitio;
+        public float giro;
+        public int hueco;
+        public float[] cargador, reserva;
+        public bool[] estrenada;
+    }
+    private static Estado _antes;
+    private static bool _faltaSitio, _faltaMunicion;   // por devolver tras el cambio
+    private Weapon[] _armas;
+    private float _proximoRecuerdo;
+
+    void LateUpdate()
+    {
+        if (!IsSpawned || !IsOwner || !SalaEspera.EnJuego) return;
+        if (_faltaMunicion) { _faltaMunicion = false; DevolverMunicion(); }
+        if (_faltaSitio || ModoArcade.SinMapa || Time.unscaledTime < _proximoRecuerdo) return;
+        _proximoRecuerdo = Time.unscaledTime + 0.2f;
+        Recordar();
+    }
+
+    private void Recordar()
+    {
+        _antes.sesion = OnlineSession.IdSesion;
+        if (_antes.sesion == null) return;      // partida local: no hay cambio de anfitrion
+        _antes.mapa = ModoArcade.MapaActual;
+        _antes.cuando = Time.unscaledTime;
+        _antes.sitio = transform.position;
+        _antes.giro = transform.eulerAngles.y;
+        if (LocalInventory != null) _antes.hueco = LocalInventory.SelectedIndex;
+
+        int n = _armas.Length;
+        if (_antes.cargador == null || _antes.cargador.Length != n)
+        {
+            _antes.cargador = new float[n];
+            _antes.reserva = new float[n];
+            _antes.estrenada = new bool[n];
+        }
+        for (int i = 0; i < n; i++)
+        {
+            _antes.cargador[i] = _armas[i].GetCurrentAmmo();
+            _antes.reserva[i] = _armas[i].GetReserveAmmo();
+            _antes.estrenada[i] = _armas[i].Estrenada;
+        }
+    }
+
+    private void DevolverMunicion()
+    {
+        if (_antes.cargador == null || _antes.cargador.Length != _armas.Length) return;
+        for (int i = 0; i < _armas.Length; i++)
+        {
+            Pertenencias.Recargar(_armas[i], _antes.cargador[i], _antes.reserva[i]);
+            _armas[i].Estrenada = _antes.estrenada[i];
+        }
+        if (LocalInventory != null) LocalInventory.SelectSlot(_antes.hueco);
+    }
+
+    /// <summary>Lo devuelve a donde estaba antes del cambio de anfitrion. False si no viene de
+    /// uno, o si el mapa ya no es el mismo: entonces le toca un punto de aparicion.</summary>
+    public static bool VolverASuSitio(PlayerController yo, long mapa)
+    {
+        if (!_faltaSitio) return false;
+        _faltaSitio = false;
+        if (_antes.mapa != mapa) return false;
+        yo.TeleportarA(_antes.sitio, _antes.giro);
+        return true;
     }
 
     // ---------- Sonido de los disparos ----------

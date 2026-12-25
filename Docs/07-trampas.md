@@ -12,6 +12,10 @@ Fallos que ya costaron horas. Mira aquí antes de investigar.
 | Enemigos invisibles que hacen daño, solo en el invitado | La raíz del prefab está guardada desactivada |
 | El prefab del jugador deja de reconocerse en red | Editarlo por código cambió su `GlobalObjectIdHash`. Vuelve a guardarlo cargado como asset |
 | «No tiene el juego» o versiones mezcladas en la web | Página antigua en caché. Borra los datos del sitio |
+| Al irse el anfitrión, el Arcade se vuelve Historia o se regresa a la sala | El aviso `SessionMigrated` llega cuando los objetos ya han aparecido. Usa `OnlineSession.SigueLaPartida` |
+| Tras el cambio de anfitrión faltan inventarios y enemigos | La foto de la nube de Unity falla a veces. La buena es la que manda el anfitrión por la partida (`WorldRestorer`) |
+| Un fallo del cambio de anfitrión no sale en la prueba | Se simuló en local. Solo vale por internet, con `-pruebarelevo` |
+| Una partida nueva empieza con las vidas, las puertas o la derrota de la anterior | Las `NetworkVariable` de la escena conservan su valor al apagar la red. Ponlas a cero si no `SigueLaPartida` |
 
 ## Builds
 

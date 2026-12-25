@@ -5,6 +5,7 @@ using UnityEngine;
 //
 // El SDK llama a Generate() cada pocos segundos en el host actual y guarda esos
 // bytes; si el host se cae, llama a Apply() en el jugador elegido como host nuevo.
+// Es el camino de reserva: ver WorldRestorer, "La copia de cada jugador".
 //
 // Netcode for GameObjects no trae migracion hecha (solo la version para Entities),
 // asi que el contenido de esos bytes lo generamos y lo aplicamos nosotros.
@@ -36,6 +37,9 @@ public class WorldMigrationHandler : IMigrationDataHandler
             Debug.LogError("Falta el componente WorldRestorer: no se puede reconstruir la partida.");
             return;
         }
+
+        // La que mando el anfitrion por la partida es igual de nueva, o mas
+        if (WorldRestorer.Instance.TieneFoto) return;
 
         try
         {

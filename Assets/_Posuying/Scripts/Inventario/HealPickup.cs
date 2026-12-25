@@ -15,6 +15,7 @@ public class HealPickup : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        if (IsServer && !OnlineSession.SigueLaPartida) taken.Value = false;   // partida nueva
         taken.OnValueChanged += OnTakenChanged;
         ApplyTaken(taken.Value);   // un jugador que entre tarde lo vera ya recogido
     }

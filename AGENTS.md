@@ -22,7 +22,7 @@ El código, los comentarios y la interfaz están en español.
 
 1. **Manda el servidor.** Vida, inventario, enemigos, puertas y misiones los decide el anfitrión. Un cliente pide con un RPC y el servidor valida.
 2. **Todo objeto de red que se cree en partida** tiene que estar en `Assets/DefaultNetworkPrefabs.asset`, con la raíz del prefab activa.
-3. **Si añades estado a la partida**, guárdalo también en `Red/WorldState.cs` y `Red/WorldRestorer.cs`, y sube `WorldState.Version`. Si no, se pierde al cambiar de anfitrión.
+3. **Si añades estado a la partida**, tiene que sobrevivir al cambio de anfitrión y ponerse a cero en una partida nueva: `OnlineSession.SigueLaPartida` dice cuál de las dos es. Lo que se crea en partida va en `Red/WorldState.cs` y `Red/WorldRestorer.cs`, y sube `WorldState.Version`. Ver la [receta](Docs/06-recetas.md#añadir-algo-que-sobreviva-al-cambio-de-anfitrión).
 4. **Pregunta por acciones, no por teclas:** `Controles.Pulsado(Accion.X)`. Así funcionan teclado, mando y pantalla táctil.
 5. **Pregunta por capacidades, no por plataformas:** `Plataforma.EsWeb`, `Plataforma.Tactil`, `Plataforma.HayMicrofono`...
 6. **No edites scripts con el editor en Play:** la recompilación rompe la partida en marcha.

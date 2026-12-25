@@ -5,20 +5,31 @@ using UnityEngine;
 // Fotografia completa de la partida, convertida a bytes para poder mandarsela
 // al nuevo host cuando el anterior se cae.
 //
-// Formato (version 1):
+// Formato:
 //   version
-//   jugadores:  id, vida, huecos de inventario (idItem, cantidad)
+//   jugadores:  id, vida, huecos de inventario (idItem, cantidad), marcador
 //   enemigos:   prefab, posicion, giro, vida, vida maxima
 //   recogibles: identificador del objeto de escena, recogido si/no
+//   partida:    si se estaba jugando, vidas, avance, mision y mapa del Arcade
 //   suelo:      lo que hay tirado (mochilas, botiquines, municion) y su contenido
 public class WorldState
 {
-    public const int Version = 6;
+    public const int Version = 7;
 
     // Lo que no pertenece a nadie en concreto: vidas, avance y mision
     public class MatchState
     {
         public bool valid;
+        public bool enJuego;             // false: aun estaban en la sala de espera
+        public float segundosJugados;
+
+        // Arcade. El mapa dice ademas de donde son los enemigos y lo que hay en el suelo
+        public long mapaArcade;          // semilla y nivel (ModoArcade.MapaActual); 0 = Historia
+        public int faseArcade;
+        public int llavesArcade;         // un bit por llave cogida
+        public bool botinArcade;
+        public float faltaParaAbrir;
+
         public int lives;
         public int tercio = 1;
         public int faseBomba;            // FaseBomba como entero
@@ -34,6 +45,7 @@ public class WorldState
         public string persistentId;
         public float health;
         public Vector3 posicion;
+        public int bajas, caidas, reanimaciones;
         public List<Vector2Int> slots = new List<Vector2Int>();   // x = idItem, y = cantidad
     }
 
@@ -85,6 +97,7 @@ public class WorldState
                 w.Write(p.persistentId ?? "");
                 w.Write(p.health);
                 w.Write(p.posicion.x); w.Write(p.posicion.y); w.Write(p.posicion.z);
+                w.Write(p.bajas); w.Write(p.caidas); w.Write(p.reanimaciones);
                 w.Write(p.slots.Count);
                 foreach (var s in p.slots)
                 {
@@ -113,6 +126,13 @@ public class WorldState
             }
 
             w.Write(match.valid);
+            w.Write(match.enJuego);
+            w.Write(match.segundosJugados);
+            w.Write(match.mapaArcade);
+            w.Write(match.faseArcade);
+            w.Write(match.llavesArcade);
+            w.Write(match.botinArcade);
+            w.Write(match.faltaParaAbrir);
             w.Write(match.lives);
             w.Write(match.tercio);
             w.Write(match.faseBomba);
@@ -166,7 +186,10 @@ public class WorldState
                     {
                         persistentId = r.ReadString(),
                         health = r.ReadSingle(),
-                        posicion = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())
+                        posicion = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()),
+                        bajas = r.ReadInt32(),
+                        caidas = r.ReadInt32(),
+                        reanimaciones = r.ReadInt32()
                     };
 
                     int slotCount = r.ReadInt32();
@@ -202,6 +225,13 @@ public class WorldState
                 }
 
                 state.match.valid = r.ReadBoolean();
+                state.match.enJuego = r.ReadBoolean();
+                state.match.segundosJugados = r.ReadSingle();
+                state.match.mapaArcade = r.ReadInt64();
+                state.match.faseArcade = r.ReadInt32();
+                state.match.llavesArcade = r.ReadInt32();
+                state.match.botinArcade = r.ReadBoolean();
+                state.match.faltaParaAbrir = r.ReadSingle();
                 state.match.lives = r.ReadInt32();
                 state.match.tercio = r.ReadInt32();
                 state.match.faseBomba = r.ReadInt32();

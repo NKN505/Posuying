@@ -49,8 +49,9 @@
 
 ## Añadir algo que sobreviva al cambio de anfitrión
 
-1. Campo en `WorldState`, con su escritura y su lectura, y sube `WorldState.Version`.
-2. Recógelo en `WorldRestorer.Capture()` y aplícalo al reconstruir.
+1. **Está en un objeto de la escena** (una `NetworkVariable`): en su `OnNetworkSpawn`, ponlo a cero solo si `IsServer && !OnlineSession.SigueLaPartida`. Si cuenta tiempo de red o guarda números de cliente, conviértelo: los dos cambian con el anfitrión.
+2. **Se crea durante la partida o es de cada jugador:** campo en `WorldState`, con su escritura y su lectura, y sube `WorldState.Version`. Recógelo en `WorldRestorer.Capture()` y aplícalo al reconstruir.
+3. Pruébalo por internet con `-pruebarelevo` ([cómo](05-builds-y-pruebas.md#pruebas-automáticas)). En local no hay cambio de anfitrión.
 
 ## Cambiar las texturas provisionales del mapa
 

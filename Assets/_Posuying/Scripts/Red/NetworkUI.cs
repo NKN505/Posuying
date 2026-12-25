@@ -46,8 +46,13 @@ public class NetworkUI : MonoBehaviour
             // Fuera de partida manda el menu principal: cursor libre
             _menuOpen = true;
 
+            // Volviendo a la partida tras un corte o un cambio de anfitrion: Escape se rinde
+            if (onlineSession != null && onlineSession.Reconectando)
+            {
+                if (Input.GetKeyDown(menuKey) || Controles.BotonPulsado(BotonMando.Este)) onlineSession.LeaveOnlineGame();
+            }
             // Atajos de partida local para pruebas rapidas en un mismo PC
-            if (Input.GetKeyDown(hostKey)) StartHost();
+            else if (Input.GetKeyDown(hostKey)) StartHost();
             else if (Input.GetKeyDown(clientKey)) StartClient();
         }
         else
@@ -87,7 +92,7 @@ public class NetworkUI : MonoBehaviour
 
     void OnGUI()
     {
-        bool migrating = onlineSession != null && onlineSession.IsMigrating;
+        bool migrating = onlineSession != null && onlineSession.Reconectando;
 
         // Fuera de partida no dibujamos nada: se ve el menu principal
         if (!IsConnected() && !migrating) return;
@@ -111,8 +116,10 @@ public class NetworkUI : MonoBehaviour
         float y = ReferenceHeight / 2f - h / 2f;
 
         EstiloHud.FranjaGui(new Rect(x, y, w, h), 1.2f);
-        EstiloHud.Etiqueta(new Rect(x, y + 14f, w, 54f), "CAMBIANDO DE ANFITRIÓN", EstiloHud.Gui(42, TextAnchor.MiddleCenter), EstiloHud.Texto);
-        EstiloHud.Etiqueta(new Rect(x, y + 72f, w, 30f), "Reconectando...", EstiloHud.Gui(20, TextAnchor.MiddleCenter, false), EstiloHud.Suave);
+        EstiloHud.Etiqueta(new Rect(x, y + 14f, w, 54f), onlineSession.IsMigrating ? "CAMBIANDO DE ANFITRIÓN" : "SE HA CORTADO LA CONEXIÓN",
+                           EstiloHud.Gui(42, TextAnchor.MiddleCenter), EstiloHud.Texto);
+        string salir = Plataforma.Tactil ? "" : "      " + (Controles.UsandoMando ? Controles.NombreBoton(BotonMando.Este) : "Esc") + "  volver al menú";
+        EstiloHud.Etiqueta(new Rect(x, y + 72f, w, 30f), "Volviendo a la partida..." + salir, EstiloHud.Gui(20, TextAnchor.MiddleCenter, false), EstiloHud.Suave);
     }
 
     private void DrawInGame()

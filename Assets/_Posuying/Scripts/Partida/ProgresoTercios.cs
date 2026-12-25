@@ -29,6 +29,11 @@ public class ProgresoTercios : NetworkBehaviour
         Instance = this;
     }
 
+    public override void OnNetworkSpawn()
+    {
+        if (IsServer && !OnlineSession.SigueLaPartida) netTercio.Value = 1;
+    }
+
     void Update()
     {
         if (!IsServer || ModoArcade.Activo || Time.time < _siguiente) return;   // en Arcade manda el nivel

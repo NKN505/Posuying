@@ -438,8 +438,8 @@ public abstract class EnemyBehaviour : Character
 
     void OnTriggerStay(Collider other)
     {
-        // El dano a los jugadores solo lo aplica el servidor
-        if (!IsServer) return;
+        // El dano a los jugadores solo lo aplica el servidor (y no mientras se apaga la red)
+        if (!IsServer || !NetworkManager.IsListening) return;
 
         // Un cadaver no hace dano, y quien no hace dano (el Alertador) tampoco
         // debe lanzar la animacion de golpe

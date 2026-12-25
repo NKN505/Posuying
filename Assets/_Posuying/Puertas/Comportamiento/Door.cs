@@ -126,7 +126,8 @@ public class Door : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (IsServer) netCerrada.Value = cerrada;
+        // Si solo ha cambiado el anfitrión, la que ya se abrió con su llave sigue sin llave
+        if (IsServer && !OnlineSession.SigueLaPartida) { netCerrada.Value = cerrada; netAbierta.Value = false; }
         _angulo = Objetivo();   // quien entra tarde la ve ya en su sitio
         Girar();
     }

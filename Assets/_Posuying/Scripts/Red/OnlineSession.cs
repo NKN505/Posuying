@@ -87,15 +87,69 @@ public class OnlineSession : MonoBehaviour
 
     public bool IsHost => _session != null && _session.IsHost;
 
+    // ---------- Partida nueva o relevo ----------
+    //
+    // La red arranca aqui como anfitrion por dos motivos muy distintos: una partida NUEVA,
+    // o el RELEVO de un anfitrion que se ha ido (la partida sigue y ahora la llevamos
+    // nosotros). Los objetos de la escena guardan sus ultimos valores aunque la red se
+    // apague, asi que cada uno, al aparecer en el servidor, mira esto:
+    //   relevo  -> se queda con lo que tenia: es lo ultimo que mando el anfitrion anterior
+    //   nueva   -> se pone a cero: lo que tiene es de la partida de antes
+    //
+    // OJO: el aviso del SDK (SessionMigrated) no sirve para saberlo. Llega un par de
+    // segundos DESPUES de arrancar la red, cuando los objetos ya han decidido: por eso el
+    // Arcade se convertia en Historia si salia el anfitrion.
+
+    private static OnlineSession _instancia;
+    private string _partidaVista;   // id de la sesion cuya partida hemos llegado a tener delante
+
+    /// <summary>La red arranca en una sesion que ya existia: antes el anfitrion era otro.
+    /// (Al crear una partida, _session aun es null cuando arranca la red.)</summary>
+    public static bool EsRelevo => _instancia != null && _instancia._session != null;
+
+    /// <summary>Relevo de una partida que esta maquina ya tenia delante: sus valores son los buenos.</summary>
+    public static bool SigueLaPartida => EsRelevo && _instancia._partidaVista == _instancia._session.Id;
+
+    /// <summary>Id de la sesion online, o null si no hay (partida local o menu).</summary>
+    public static string IdSesion => EsRelevo ? _instancia._session.Id : null;
+
+    /// <summary>El modo que puso quien creo la partida (true = Arcade). null sin sesion online.</summary>
+    public static bool? SesionArcade
+    {
+        get
+        {
+            if (!EsRelevo || _instancia._session.Properties == null ||
+                !_instancia._session.Properties.TryGetValue(PropiedadModo, out var modo)) return null;
+            return modo.Value == "arcade";
+        }
+    }
+
     // True mientras se rehace la conexion tras un cambio de anfitrion
     public bool IsMigrating { get; private set; }
 
+    /// <summary>Sin conexion, pero con la partida todavia viva: estamos volviendo a ella.</summary>
+    public bool Reconectando => _session != null && (IsMigrating || _disconnectedAt >= 0f);
+
+    /// <summary>Esta cambiando el anfitrion, o acaba de cambiar: los que entran no son nuevos, vuelven.</summary>
+    public static bool CambioReciente =>
+        _instancia != null && (_instancia.IsMigrating || Time.unscaledTime - _instancia._ultimoCambio < 8f);
+
     private const float MigrationTimeout = 30f;
     private float _migrationStart;
+    private bool _redCaida;         // la conexion con el anfitrion anterior ya se ha cortado
+    private float _ultimoCambio = -100f;
+
+    // Quien es quien. Cuando cambia el anfitrion los personajes ya han desaparecido, y hay que
+    // poder decir su nombre
+    private readonly System.Collections.Generic.Dictionary<string, string> _nombres =
+        new System.Collections.Generic.Dictionary<string, string>();
+    private string _anfitrion;
+    private float _proximosNombres;
 
     // Al perder la conexion no podemos concluir nada de inmediato: en una migracion
-    // Netcode tambien te desconecta. Esperamos un poco a ver si vuelve.
-    private const float ReconnectGrace = 15f;
+    // Netcode tambien te desconecta. Esperamos un poco a ver si vuelve. Si el juego del
+    // anfitrion se cierra de golpe, Unity tarda unos 16 s en nombrar a otro.
+    private const float ReconnectGrace = 40f;
     private float _disconnectedAt = -1f;
     private bool _leavingOnPurpose;
 
@@ -447,6 +501,7 @@ public class OnlineSession : MonoBehaviour
 
     private async void Salir(string estadoFinal)
     {
+        if (_leavingOnPurpose) return;   // doble clic en "Salir"
         _leavingOnPurpose = true;   // que no lo confunda con una caida
         UnhookSessionEvents();
 
@@ -457,6 +512,7 @@ public class OnlineSession : MonoBehaviour
         catch (System.Exception e) { Debug.LogException(e); }
 
         _session = null;
+        _anfitrion = null;
         JoinCode = "";
         IsMigrating = false;
         _disconnectedAt = -1f;
@@ -538,6 +594,7 @@ public class OnlineSession : MonoBehaviour
         UnhookSessionEvents();
 
         _session = null;
+        _anfitrion = null;
         JoinCode = "";
         IsMigrating = false;
         Busy = false;
@@ -549,23 +606,37 @@ public class OnlineSession : MonoBehaviour
         await Task.Yield();
     }
 
-    private void OnHostChanged(string hostId)
-    {
-        string who = ResolvePlayerName(hostId);
-        Notifications.Show(who + " es ahora el anfitrión");
-    }
-
     // Al cambiar de anfitrion la conexion se rehace: todos salen y vuelven a entrar.
     // No es un fallo, pero sin avisar parece que el juego se ha colgado.
-    private void OnSessionMigrated()
+    private void OnHostChanged(string hostId)
     {
+        bool soyYo = _session != null && _session.CurrentPlayer != null && _session.CurrentPlayer.Id == hostId;
+        Debug.Log("[Red] Cambia el anfitrión: " + (soyYo ? "ahora soy yo" : "ahora es otro"));
+
+        var nm = NetworkManager.Singleton;
+        if (soyYo && nm != null && nm.IsServer && nm.IsListening) return;   // ya lo era
+
+        if (_anfitrion != null && _anfitrion != hostId) Notifications.Show(NombreDe(_anfitrion) + " ha salido de la partida");
+        Notifications.Show(soyYo ? "Ahora el anfitrión eres tú" : NombreDe(hostId) + " es ahora el anfitrión");
+        if (soyYo && WorldRestorer.Instance != null) WorldRestorer.Instance.UsarCopia();
         IsMigrating = true;
         _migrationStart = Time.time;
+        // Si el anfitrion se ha colgado, su conexion aun parece viva: no dar el cambio por
+        // hecho hasta que esa se corte y llegue la nueva
+        _redCaida = nm == null || !nm.IsConnectedClient;
         Status = "Cambiando de anfitrión...";
-        Notifications.Show("Cambiando de anfitrión: reconectando...");
+    }
+
+    // El SDK ya ha rehecho la red: si estamos conectados, es con el anfitrion nuevo
+    private void OnSessionMigrated()
+    {
+        Debug.Log("[Red] Conexión rehecha con el anfitrión nuevo");
+        _redCaida = true;
     }
 
     // ---------- Vigilancia de la conexion ----------
+
+    void Awake() => _instancia = this;
 
     void Start()
     {
@@ -580,6 +651,7 @@ public class OnlineSession : MonoBehaviour
 
     void OnDestroy()
     {
+        if (_instancia == this) _instancia = null;
         Application.wantsToQuit -= OnWantsToQuit;
 
         var nm = NetworkManager.Singleton;
@@ -620,7 +692,7 @@ public class OnlineSession : MonoBehaviour
         {
             // Con tope de tiempo: si el servidor no responde, preferimos que el
             // juego cierre a que se quede colgado sin poder hacer nada.
-            var timeout = Task.Delay(3000);
+            var timeout = Task.Delay(4000);
             if (await Task.WhenAny(CloseSessionAsync(leaving), timeout) == timeout)
                 Debug.LogWarning("Se agoto el tiempo al cerrar la partida.");
         }
@@ -658,7 +730,14 @@ public class OnlineSession : MonoBehaviour
             }
         }
 
-        // Hay mas gente (o no somos el anfitrion): salir y que siga sin nosotros
+        // Hay mas gente: que siga sin nosotros. Se les manda la partida tal y como esta y se
+        // le da un momento a llegar (sin Task.Delay: en el navegador no siempre vuelve)
+        if (session.IsHost && WorldRestorer.Instance != null)
+        {
+            WorldRestorer.Instance.Repartir();
+            float fin = Time.realtimeSinceStartup + 0.3f;
+            while (Time.realtimeSinceStartup < fin) await Awaitable.NextFrameAsync();
+        }
         await session.LeaveAsync();
     }
 
@@ -726,13 +805,22 @@ public class OnlineSession : MonoBehaviour
         var nm = NetworkManager.Singleton;
         bool backInGame = nm != null && (nm.IsConnectedClient || (nm.IsServer && nm.IsListening));
 
+        if (_session != null && backInGame && SalaEspera.Instance != null && SalaEspera.Instance.IsSpawned)
+        {
+            _partidaVista = _session.Id;
+            if (!IsMigrating && Time.unscaledTime >= _proximosNombres) ApuntarNombres();
+        }
+
         // 1) Cambio de anfitrion en curso
         if (IsMigrating)
         {
-            if (backInGame)
+            if (!backInGame) _redCaida = true;
+
+            if (backInGame && _redCaida)
             {
                 IsMigrating = false;
                 _disconnectedAt = -1f;
+                _ultimoCambio = Time.unscaledTime;
                 Status = "Reconectado";
                 Notifications.Show("Reconectado a la partida");
             }
@@ -778,22 +866,20 @@ public class OnlineSession : MonoBehaviour
 
     // El id de sesion es el mismo que guarda PersistentPlayerId, asi que
     // podemos traducirlo al nombre visible del jugador.
-    private string ResolvePlayerName(string sessionPlayerId)
+    private void ApuntarNombres()
     {
+        _proximosNombres = Time.unscaledTime + 1f;
+        _anfitrion = _session.Host;
         foreach (var player in NetworkPlayer.AllPlayers)
         {
-            if (player == null) continue;
-
-            var id = player.GetComponent<PersistentPlayerId>();
-            if (id != null && id.Id == sessionPlayerId)
-            {
-                var name = player.GetComponent<PlayerName>();
-                return name != null ? name.Name : "Otro jugador";
-            }
+            var id = player != null ? player.GetComponent<PersistentPlayerId>() : null;
+            var nombre = player != null ? player.GetComponent<PlayerName>() : null;
+            if (id != null && nombre != null && !string.IsNullOrEmpty(id.Id)) _nombres[id.Id] = nombre.Name;
         }
-
-        return "Otro jugador";
     }
+
+    private string NombreDe(string sessionPlayerId) =>
+        _nombres.TryGetValue(sessionPlayerId, out string nombre) ? nombre : "Otro jugador";
 
     // Elige el perfil por orden de prioridad:
     //   1) argumento de arranque  -profile <nombre>   (para lanzar 2 builds a la vez)

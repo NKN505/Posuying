@@ -53,6 +53,23 @@ Posuying.exe -autocliente    -pruebaarcade b.txt
 
 Las dos teletransportan a los jugadores: no comprueban que se pueda llegar a pie.
 
+```
+# Cambio de anfitrión, por internet (~95 s). Arranca primero la que crea la partida
+Posuying.exe -pruebarelevo C:\pruebas -caso arcade -profile pruebaA -crea
+Posuying.exe -pruebarelevo C:\pruebas -caso arcade -profile pruebaB
+```
+
+Cada copia deja en esa carpeta un `.txt` que acaba en `HECHO fallos=0`, y capturas. Con `-jugadores 3` en todas, espera a dos invitados.
+
+| `-caso` | Qué comprueba |
+|---|---|
+| `arcade`, `historia` | Se va el anfitrión, vuelve, y luego se va el segundo |
+| `cuelgue` | El juego del anfitrión se cierra de golpe |
+| `sala`, `derrota` | Se va en la sala de espera o en la pantalla de derrota |
+| `nueva` | Una sola copia: una partida nueva no hereda nada de la anterior (`-crea -jugadores 1`) |
+
+La consola puede mostrar «Upload migration data failed»: es la nube de Unity y no afecta al resultado.
+
 ### Rendimiento
 
 ```
@@ -67,6 +84,7 @@ Ponen la gráfica al 100 %. Mide siempre en una build: en el editor los números
 | Cambio | Prueba mínima |
 |---|---|
 | Red, sala o licencias | Dos copias **por internet** (`-online` y `-codigo`) más de un minuto |
+| Algo que se guarda durante la partida | El cambio de anfitrión (`-pruebarelevo`), en Historia y en Arcade |
 | Reglas de Historia o Arcade | Su prueba automática |
 | Gráficos o shaders | Build de PC y build web |
 | Inventario u objetos | Dos copias: recoger a la vez, caer y salir de la partida |
