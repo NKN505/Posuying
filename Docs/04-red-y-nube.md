@@ -33,13 +33,28 @@ El servidor de Relay se elige por cercanía. En la web, por la zona horaria del 
 
 ## Cambio de anfitrión
 
-Si el anfitrión se va, otro jugador pasa a serlo sin perder la partida:
+Si el anfitrión se va, otro jugador pasa a serlo sin perder la partida. Lo que se conserva sale de tres sitios:
 
-1. `WorldMigrationHandler` guarda cada pocos segundos una foto del mundo.
-2. La foto es `WorldState`: jugadores, enemigos, recogibles, suelo, vidas, tercio y bomba.
-3. En el nuevo anfitrión, `WorldRestorer` la aplica. `PersistentPlayerId` sabe de quién es cada inventario.
+| Qué | De dónde sale |
+|---|---|
+| Fase, vidas, tercio, misión, puertas, llaves y mapa del Arcade | De la propia máquina del nuevo anfitrión: los objetos de la escena guardan lo último que mandó el anterior |
+| Enemigos, inventarios, objetos del suelo y marcador | De la foto (`WorldState`) que el anfitrión manda a todos cada 4 s, y también al salir. Cada máquina guarda la última y `WorldRestorer` la aplica |
+| Sitio, munición y arma en la mano de cada jugador | De la máquina de cada uno (`NetworkPlayer`) |
 
-Netcode no trae esto hecho: **si añades estado nuevo, tienes que guardarlo tú**.
+Como los objetos de la escena guardan sus valores aunque se apague la red, cada uno decide al aparecer en el servidor:
+
+- `OnlineSession.SigueLaPartida` es verdadero: **la partida sigue**, se queda con lo que tenía.
+- Es falso: **partida nueva**, se pone a cero.
+
+El modo (Historia o Arcade) va escrito en la sesión. Lo elegido en el menú solo vale para quien crea la partida.
+
+No uses `SessionMigrated` ni `IsMigrating` para esto: el aviso llega un par de segundos después de que los objetos hayan aparecido.
+
+El SDK también guarda la foto en la nube de Unity (`WorldMigrationHandler`), pero es solo la reserva para quien estaba entrando en ese momento: a veces falla la subida o la descarga.
+
+Si el anfitrión sale por el menú, el corte dura unos 2 s (5 s para los que no pasan a ser anfitrión). Si su juego se cierra de golpe, Unity tarda unos 16 s en nombrar a otro.
+
+Netcode no trae nada de esto hecho: **si añades estado nuevo, tienes que conservarlo tú** ([receta](06-recetas.md#añadir-algo-que-sobreviva-al-cambio-de-anfitrión)).
 
 `SessionCleanup` borra las partidas fantasma que quedan si el juego se cierra de golpe. Sin eso, el jugador no puede volver a entrar en ninguna.
 

@@ -18,6 +18,7 @@ public class ItemPickup : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        if (IsServer && !OnlineSession.SigueLaPartida) Reponer();   // partida nueva
         taken.OnValueChanged += OnTakenChanged;
         ApplyTaken(taken.Value);
     }

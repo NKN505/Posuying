@@ -93,18 +93,45 @@ public class MisionBomba : NetworkBehaviour
         }
     }
 
+    // Lo ultimo que ha visto esta maquina, por si le toca seguir de anfitrion
+    private float _faltaban;
+    private Vector3 _dondeIba;
+
     void Awake()
     {
         Instance = this;
     }
 
+    public override void OnNetworkSpawn()
+    {
+        if (!IsServer) return;
+        if (!OnlineSession.SigueLaPartida) { Reiniciar(); return; }
+
+        // Se ha ido el anfitrion y seguimos nosotros. El reloj de la red empieza de cero y los
+        // numeros de cliente se reparten otra vez: si alguien la llevaba, esta donde iba.
+        _soltadaPor = ulong.MaxValue;
+        if (Fase == FaseBomba.Escapar)
+            netExplota.Value = NetworkManager.ServerTime.Time + Mathf.Max(5f, _faltaban);
+        else if (Fase == FaseBomba.LlevarBomba)
+        {
+            netDondeCayo.Value = _dondeIba;
+            netCaida.Value = true;
+            netPortador.Value = SinPortador;
+            netFase.Value = (int)FaseBomba.BuscarBomba;
+        }
+    }
+
     void Update()
     {
+        // Con la red apagandose ya no quedan jugadores: no es que se haya ido quien la llevaba
+        if (!IsSpawned || !NetworkManager.IsListening) return;
+
+        _faltaban = SegundosRestantes;
         if (IsServer && Fase == FaseBomba.Escapar && NetworkManager.ServerTime.Time >= netExplota.Value)
             Explotar();
 
         if (IsServer && Fase == FaseBomba.LlevarBomba) VigilarPortador();
-        if (IsSpawned) ActualizarBombaEnCintura();
+        ActualizarBombaEnCintura();
         if (IsServer && _soltadaPor != ulong.MaxValue) VigilarQuienLaSolto();
 
         ComprobarTeclaColocar();
@@ -207,6 +234,7 @@ public class MisionBomba : NetworkBehaviour
     private void ActualizarBombaEnCintura()
     {
         PlayerController portador = Fase == FaseBomba.LlevarBomba ? JugadorDe(netPortador.Value) : null;
+        if (portador != null) _dondeIba = portador.transform.position;
         if (portador == _bombaEn && (portador == null || _bombaVisible != null)) return;
 
         if (_bombaVisible != null) Destroy(_bombaVisible);

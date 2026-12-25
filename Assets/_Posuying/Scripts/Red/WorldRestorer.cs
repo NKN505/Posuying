@@ -6,6 +6,13 @@ using UnityEngine;
 // Fotografia el mundo mientras somos host, y lo reconstruye si nos toca serlo
 // tras una migracion.
 //
+// La foto llega al nuevo anfitrion por dos caminos:
+//   - por la propia partida: el anfitrion la manda a todos cada pocos segundos y al
+//     salir, y cada maquina guarda la ultima. Es la que se usa.
+//   - por la nube de Unity (WorldMigrationHandler): solo si no hay copia, porque se
+//     estaba entrando. No basta con ella: a veces falla la subida (y el SDK ya no lo
+//     vuelve a intentar) o la descarga, y se perdian los inventarios y los enemigos.
+//
 // Se pone en el objeto NetworkManager de la escena.
 public class WorldRestorer : MonoBehaviour
 {
@@ -18,6 +25,7 @@ public class WorldRestorer : MonoBehaviour
     public float esperaAusentes = 60f;
 
     private WorldState _pending;                       // estado recibido, aun por aplicar
+    private bool _yaVista;                             // esta maquina ya tenia la partida delante
     private readonly Dictionary<string, WorldState.PlayerState> _pendingPlayers =
         new Dictionary<string, WorldState.PlayerState>();
 
@@ -26,10 +34,75 @@ public class WorldRestorer : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>Hay una foto por aplicar, y es de ese mapa del Arcade.</summary>
+    public static bool HayFotoDe(long mapa) =>
+        Instance != null && Instance._pending != null && Instance._pending.match.mapaArcade == mapa;
+
+    /// <summary>Partida nueva: nada de lo que quedara por devolver de otra.</summary>
+    public void Olvidar()
+    {
+        StopAllCoroutines();
+        _pending = null;
+        _pendingPlayers.Clear();
+        _copia = null;
+    }
+
+    // ---------- La copia de cada jugador ----------
+
+    private const float CadaCopia = 4f;
+    private float _proximaCopia;
+    private int _conectados;
+
+    private byte[] _copia;             // la ultima que mando el anfitrion
+    private string _copiaDe;           // de que sesion es
+    private float _copiaCuando;
+
+    /// <summary>Ya hay una foto lista para reconstruir la partida.</summary>
+    public bool TieneFoto => _pending != null;
+
+    void Update()
+    {
+        var nm = NetworkManager.Singleton;
+        int conectados = nm != null && nm.IsServer && OnlineSession.IdSesion != null ? nm.ConnectedClientsIds.Count : 0;
+        if (conectados > _conectados) _proximaCopia = Time.unscaledTime + 1f;   // quien entra, que la tenga ya
+        _conectados = conectados;
+        if (conectados < 2 || Time.unscaledTime < _proximaCopia) return;
+
+        _proximaCopia = Time.unscaledTime + CadaCopia;
+        Repartir();
+    }
+
+    /// <summary>El anfitrion manda a todos la partida tal y como esta ahora.</summary>
+    public void Repartir()
+    {
+        if (MatchManager.Instance == null || !MatchManager.Instance.IsSpawned) return;
+        try { MatchManager.Instance.MandarFoto(Capture().ToBytes()); }
+        catch (System.Exception e) { Debug.LogWarning("[Red] No se pudo mandar la foto de la partida: " + e.Message); }
+    }
+
+    public void GuardarCopia(byte[] foto)
+    {
+        _copia = foto;
+        _copiaDe = OnlineSession.IdSesion;
+        _copiaCuando = Time.unscaledTime;
+    }
+
+    /// <summary>Nos toca ser el anfitrion: a reconstruir desde la ultima copia, si la hay.</summary>
+    public void UsarCopia()
+    {
+        if (_copia == null || _copiaDe != OnlineSession.IdSesion) return;
+        Debug.Log("[Red] Seguimos con la foto que mandó el anfitrión (" + _copia.Length + " bytes, de hace " +
+                  (Time.unscaledTime - _copiaCuando).ToString("0.0") + " s)");
+        ApplySnapshot(WorldState.FromBytes(_copia));
+    }
+
     // ---------- Fotografiar (se ejecuta en el host actual) ----------
 
     public WorldState Capture()
     {
+        // Recien llegados a anfitrion, el mundo aun esta a medio reconstruir: vale la de antes
+        if (_pending != null) return _pending;
+
         var state = new WorldState();
 
         // Jugadores: vida e inventario, identificados por su id estable
@@ -41,20 +114,29 @@ public class WorldRestorer : MonoBehaviour
             var inventory = player.GetComponent<Inventory>();
             if (idComponent == null || string.IsNullOrEmpty(idComponent.Id)) continue;
 
-            state.players.Add(new WorldState.PlayerState
+            var jugador = new WorldState.PlayerState
             {
                 persistentId = idComponent.Id,
                 health = player.GetHealth(),
                 posicion = player.transform.position,
                 slots = inventory != null ? inventory.ExportSlots() : new List<Vector2Int>()
-            });
+            };
+            if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Guardar(player.OwnerClientId, jugador);
+            state.players.Add(jugador);
         }
 
-        // Vidas, tercio alcanzado y mision de la bomba
+        // Quien no ha vuelto tras el ultimo cambio de anfitrion: sus cosas siguen esperandole
+        foreach (var p in _pendingPlayers.Values)
+            if (!state.players.Exists(o => o.persistentId == p.persistentId)) state.players.Add(p);
+
+        // Vidas, tercio alcanzado, mision de la bomba y mapa del Arcade
         if (MatchManager.Instance != null && MatchManager.Instance.IsSpawned)
         {
             state.match.valid = true;
+            state.match.enJuego = SalaEspera.EnJuego;
             state.match.lives = MatchManager.Instance.Lives;
+            if (EstadisticasPartida.Instance != null) state.match.segundosJugados = EstadisticasPartida.Instance.Segundos;
+            if (ModoArcade.Instance != null) ModoArcade.Instance.Guardar(state.match);
             if (ProgresoTercios.Instance != null) state.match.tercio = ProgresoTercios.Instance.TercioAlcanzado;
             if (MisionBomba.Instance != null) MisionBomba.Instance.Guardar(state.match);
         }
@@ -125,9 +207,11 @@ public class WorldRestorer : MonoBehaviour
 
     public void ApplySnapshot(WorldState state)
     {
+        Olvidar();
         _pending = state;
+        // Se mira ahora, antes de que arranque la red: despues ya la ve cualquiera
+        _yaVista = OnlineSession.SigueLaPartida;
 
-        _pendingPlayers.Clear();
         foreach (var p in state.players)
             if (!string.IsNullOrEmpty(p.persistentId))
                 _pendingPlayers[p.persistentId] = p;
@@ -149,6 +233,7 @@ public class WorldRestorer : MonoBehaviour
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
         {
             Debug.LogWarning("No somos el nuevo host: no hay nada que reconstruir.");
+            Olvidar();
             yield break;
         }
 
@@ -164,13 +249,23 @@ public class WorldRestorer : MonoBehaviour
             timeout -= Time.deltaTime;
             yield return null;
         }
+        // Nos hemos ido mientras tanto
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) { Olvidar(); yield break; }
 
-        RestoreEnemies();
+        // Si justo antes se habia pasado de nivel, los enemigos y los objetos de la foto son
+        // de un mapa que ya no existe
+        if (_pending.match.mapaArcade == ModoArcade.MapaActual)
+        {
+            RestoreEnemies();
+            RestoreSuelo();
+        }
         RestorePickups();
-        RestoreSuelo();
         RestorePlayersAlreadyHere();
+        Key.RepartirPerdidas(LoTieneAlguien);
+        Tarjeta.RepartirPerdidas(LoTieneAlguien);
 
-        Debug.Log("Mundo reconstruido tras la migracion de host.");
+        Debug.Log("[Red] Partida reconstruida: " + _pending.players.Count + " jugadores, " + _pending.enemies.Count +
+                  " enemigos y " + _pending.suelo.Count + " objetos en el suelo");
         _pending = null;
 
         // Quien no ha vuelto (el anfitrion que se fue, casi siempre) deja sus cosas donde
@@ -186,12 +281,15 @@ public class WorldRestorer : MonoBehaviour
     private void RestoreMatch()
     {
         if (_pending == null || !_pending.match.valid) return;
+        if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.SeguirDesde(_pending.match.segundosJugados);
 
-        // Si la partida ya estaba empezada, nada de volver a la sala de espera. Si
-        // seguian en la sala, se sigue en la sala (antes se empezaba siempre: el
-        // guardado marca "valido" en cuanto existe la partida, tambien en la sala)
-        if (SalaEspera.Instance != null && SalaEspera.PartidaEmpezada) SalaEspera.Instance.EmpezarAhora();
+        // Lo normal: esta maquina ya tenia la partida delante y sus valores (fase, vidas,
+        // avance, mision, mapa) son mas nuevos que los de la foto. Ver OnlineSession.SigueLaPartida
+        if (_yaVista) return;
 
+        // Estaba entrando justo cuando se fue el anfitrion: todo lo que sabe es la foto
+        if (ModoArcade.Instance != null) ModoArcade.Instance.Restaurar(_pending.match);
+        if (SalaEspera.Instance != null && _pending.match.enJuego) SalaEspera.Instance.EmpezarAhora();
         if (MatchManager.Instance != null) MatchManager.Instance.RestaurarVidas(_pending.match.lives);
         if (ProgresoTercios.Instance != null) ProgresoTercios.Instance.Restaurar(_pending.match.tercio);
         if (MisionBomba.Instance != null) MisionBomba.Instance.Restaurar(_pending.match);
@@ -238,6 +336,25 @@ public class WorldRestorer : MonoBehaviour
         }
     }
 
+    // En el inventario de alguien, en el de quien aun no ha vuelto o en el suelo
+    private bool LoTieneAlguien(ItemData item)
+    {
+        var catalogo = CatalogoObjetosSoltados.Instance;
+        if (item == null || catalogo == null || catalogo.database == null) return false;
+        int id = catalogo.database.GetId(item);
+
+        foreach (var player in NetworkPlayer.AllPlayers)
+        {
+            var inventario = player != null ? player.GetComponent<Inventory>() : null;
+            if (inventario != null && inventario.HasItem(item)) return true;
+        }
+        foreach (var p in _pendingPlayers.Values)
+            if (p.slots.Exists(s => s.x == id && s.y > 0)) return true;
+        foreach (var o in FindObjectsByType<ObjetoSoltado>(FindObjectsSortMode.None))
+            if (o.IsSpawned && o.Lleva(id)) return true;
+        return false;
+    }
+
     // Los jugadores cuyo id llego ANTES que el estado guardado se quedaban sin
     // restaurar (PersistentPlayerId solo avisa una vez). Se repasan aqui, ya
     // siendo servidor. RestorePlayer quita a cada uno de la lista, asi que no
@@ -260,11 +377,20 @@ public class WorldRestorer : MonoBehaviour
     {
         if (!_pendingPlayers.TryGetValue(persistentId, out var saved)) return;
 
-        if (character != null)
-            character.SetHealth(saved.health);
-
         if (inventory != null)
             inventory.ImportSlots(saved.slots);
+
+        if (character != null)
+        {
+            // Quien estaba en el suelo sigue en el suelo. Con la vida a cero y de pie no
+            // habia golpe que lo matara: se quedaba inmortal.
+            var abatido = character.GetComponent<PlayerDownedState>();
+            if (saved.health > 0f || abatido == null) character.SetHealth(saved.health);
+            else abatido.GoDown();
+
+            // Despues de tumbarlo, que eso suma una caida
+            if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Devolver(character.OwnerClientId, saved);
+        }
 
         _pendingPlayers.Remove(persistentId);   // solo se restaura una vez
         Debug.Log("Restaurado el estado del jugador " + persistentId);

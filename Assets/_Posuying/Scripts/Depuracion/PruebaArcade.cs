@@ -64,6 +64,9 @@ public class PruebaArcade : MonoBehaviour
         typeof(ModoArcade).GetMethod("AccionarServerRpc", BindingFlags.NonPublic | BindingFlags.Instance)
                           .Invoke(Modo, new object[] { default(ServerRpcParams) });
 
+    private static bool Cogida(int k) =>
+        (((NetworkVariable<int>)typeof(ModoArcade).GetField("netCogidas", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Modo)).Value & (1 << k)) != 0;
+
     private static void Ir(Vector3 p) => NetworkPlayer.LocalPlayer.TeleportarA(p + Vector3.up * 0.2f, 0f);
 
     private static float Reserva()
@@ -129,20 +132,33 @@ public class PruebaArcade : MonoBehaviour
 
             if (n == 1) yield return Coger(yo);
 
+            // Varios intentos: un especial que te agarra o un tiron del PC pueden estropear uno
             for (int k = yo; k < Mapa.Plano.llaves.Count; k += 2)
-            {
-                Ir(Mapa.AEscena(Mapa.Plano.llaves[k]));
-                yield return new WaitForSecondsRealtime(1f);
-                Accionar();
-                yield return new WaitForSecondsRealtime(0.7f);
-            }
+                for (int intento = 1; intento <= 6 && !Cogida(k); intento++)
+                {
+                    Vector3 llave = Mapa.AEscena(Mapa.Plano.llaves[k]);
+                    Ir(llave);
+                    yield return new WaitForSecondsRealtime(1f);
+                    float lejos = Vector3.Distance(NetworkPlayer.LocalPlayer.transform.position, llave);
+                    bool puede = NetworkPlayer.LocalPlayer.GetComponent<PlayerDownedState>().CanAct;
+                    Accionar();
+                    yield return new WaitForSecondsRealtime(0.7f);
+                    if (!Cogida(k)) Apunta("llave " + k + ", intento " + intento + " en balde: a " + lejos.ToString("0.0") + " m, libre=" + puede);
+                }
             yield return Espera("todas las llaves", () => Modo.LlavesCogidas >= Mapa.Plano.llaves.Count, 20f);
             Apunta("LLAVES " + Modo.LlavesCogidas + "/" + Mapa.Plano.llaves.Count);
 
             Vector3 puerta = Mapa.PuntoSalida + new Vector3(yo * 2f - 1f, 0f, 0f);
             Ir(puerta);
             yield return new WaitForSecondsRealtime(1.5f);
-            if (yo == n % 2) Accionar();      // una vez abre cada uno
+            // Una vez abre cada uno
+            for (int intento = 1; intento <= 4 && yo == n % 2 && Modo.Nivel == nivel && Modo.FaseActual == ModoArcade.Fase.Llaves; intento++)
+            {
+                Ir(puerta);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Accionar();
+                yield return new WaitForSecondsRealtime(0.7f);
+            }
             yield return Espera("resistir", () => Modo.FaseActual != ModoArcade.Fase.Llaves || Modo.Nivel != nivel, 8f);
             float tope = Time.unscaledTime + 30f;
             while (Modo.Nivel == nivel && !MatchManager.Victoria && Time.unscaledTime < tope)

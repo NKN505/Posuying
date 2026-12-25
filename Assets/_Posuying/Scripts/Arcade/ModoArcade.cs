@@ -75,6 +75,9 @@ public class ModoArcade : NetworkBehaviour
     // Que mapa toca: cambia con la semilla y con el nivel
     private long Clave => ((long)netSemilla.Value << 8) | (uint)netNivel.Value;
 
+    /// <summary>El mapa generado en el que se esta jugando; 0 en Historia.</summary>
+    public static long MapaActual => Activo ? Instance.Clave : 0;
+
     private MapaArcade _mapa;
     private long _mapaDe = -1;
     private bool _construyendo, _colocado, _todosListos;
@@ -85,9 +88,8 @@ public class ModoArcade : NetworkBehaviour
     private readonly List<GameObject> _llavesVista = new List<GameObject>();
     private Light _luzSalida;
 
-    // Lo ultimo que ha visto esta maquina, por si le toca ser el nuevo anfitrion
-    private struct Recuerdo { public bool activo, botin; public int semilla, nivel, fase, cogidas; public float faltan; }
-    private static Recuerdo _recuerdo;
+    // Lo que faltaba para abrirse la salida, por si a esta maquina le toca seguir de anfitrion
+    private float _faltan;
 
     void Awake() => Instance = this;
 
@@ -97,21 +99,22 @@ public class ModoArcade : NetworkBehaviour
     {
         if (IsServer)
         {
-            var sesion = FindFirstObjectByType<OnlineSession>();
-            if (sesion != null && sesion.IsMigrating)
+            // El modo de una partida online va escrito en la propia sesion. Lo elegido en el
+            // menu de ESTA maquina solo vale si la partida la crea ella.
+            bool arcade = OnlineSession.SesionArcade ?? Elegido;
+            if (OnlineSession.SigueLaPartida && netActivo.Value == arcade)
             {
-                var r = _recuerdo;
-                netActivo.Value = r.activo;
-                netSemilla.Value = r.semilla;
-                netNivel.Value = Mathf.Max(1, r.nivel);
-                netFase.Value = r.fase;
-                netCogidas.Value = r.cogidas;
-                netBotin.Value = r.botin;
-                netSeAbre.Value = NetworkManager.ServerTime.Time + r.faltan;
+                // Se ha ido el anfitrion y seguimos nosotros: el mapa, el nivel y las llaves son
+                // los que mando el. Solo cambia el reloj de la red, que vuelve a empezar.
+                netSeAbre.Value = NetworkManager.ServerTime.Time + _faltan;
+                // Sin foto de lo que habia en ESTE mapa, sus objetos se ponen otra vez
+                if (arcade && !WorldRestorer.HayFotoDe(Clave)) netBotin.Value = false;
+                var horda = arcade && FaseActual == Fase.Resistir ? FindFirstObjectByType<HordeDirector>() : null;
+                if (horda != null) horda.Forzar(_faltan);
             }
             else
             {
-                netActivo.Value = Elegido;
+                netActivo.Value = arcade;
                 netNivel.Value = 1;
                 netFase.Value = 0;
                 netCogidas.Value = 0;
@@ -142,11 +145,7 @@ public class ModoArcade : NetworkBehaviour
     void Update()
     {
         if (!Activo) return;
-        _recuerdo = new Recuerdo
-        {
-            activo = true, botin = netBotin.Value, semilla = netSemilla.Value, nivel = netNivel.Value, fase = netFase.Value,
-            cogidas = netCogidas.Value, faltan = SegundosParaAbrir
-        };
+        _faltan = SegundosParaAbrir;
 
         if (_mapaDe != Clave && !_construyendo) StartCoroutine(Construir());
         ColocarmeSiToca();
@@ -212,6 +211,13 @@ public class ModoArcade : NetworkBehaviour
         }
 
         _quieto = null;
+        // Solo ha cambiado el anfitrion: cada uno sigue donde estaba
+        if (NetworkPlayer.VolverASuSitio(yo, Clave))
+        {
+            _colocado = true;
+            Fundido.DesdeNegro(0.8f);
+            return;
+        }
         Transform sp = SpawnManager.Instance != null ? SpawnManager.Instance.GetSpawnPoint() : null;
         if (sp == null) return;
         // Cada uno en un hueco distinto alrededor del punto
@@ -588,6 +594,29 @@ public class ModoArcade : NetworkBehaviour
     {
         float dx = a.x - b.x, dz = a.z - b.z;
         return Mathf.Sqrt(dx * dx + dz * dz);
+    }
+
+    // ---------- Cambio de anfitrion ----------
+
+    public void Guardar(WorldState.MatchState estado)
+    {
+        estado.mapaArcade = MapaActual;
+        estado.faseArcade = netFase.Value;
+        estado.llavesArcade = netCogidas.Value;
+        estado.botinArcade = netBotin.Value;
+        estado.faltaParaAbrir = SegundosParaAbrir;
+    }
+
+    // Solo si a esta maquina no le dio tiempo a ver la partida (acababa de entrar)
+    public void Restaurar(WorldState.MatchState estado)
+    {
+        if (!IsServer || !Activo || estado.mapaArcade == 0) return;
+        netSemilla.Value = (int)(estado.mapaArcade >> 8);
+        netNivel.Value = Mathf.Clamp((int)(estado.mapaArcade & 0xFF), 1, Niveles);
+        netFase.Value = estado.faseArcade;
+        netCogidas.Value = estado.llavesArcade;
+        netBotin.Value = estado.botinArcade;
+        netSeAbre.Value = NetworkManager.ServerTime.Time + estado.faltaParaAbrir;
     }
 
     private static int Bits(int v)

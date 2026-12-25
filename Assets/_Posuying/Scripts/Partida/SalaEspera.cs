@@ -300,26 +300,17 @@ public class SalaEspera : NetworkBehaviour
             _cuentaDe.Clear();   // lo de una partida anterior no cuenta
             NetworkManager.OnClientDisconnectCallback += AlDesconectarse;
 
-            // Si somos el anfitrion NUEVO tras una migracion, se sigue donde se estaba:
-            // en partida si ya habia empezado, y si no en la sala (antes se empezaba la
-            // partida para todos aunque nadie hubiera marcado LISTO)
-            var sesion = FindFirstObjectByType<OnlineSession>();
-            bool migrando = sesion != null && sesion.IsMigrating;
-            bool yaJugaban = migrando && _ultimaFase == Fase.EnJuego;
-            netFase.Value = (int)(yaJugaban ? Fase.EnJuego : Fase.Sala);
-            if (migrando) _graciaMigracionHasta = Time.unscaledTime + 45f;
+            // Si seguimos nosotros porque el anfitrion se ha ido, se sigue donde se estaba:
+            // jugando si ya se jugaba, y si no en la sala (una cuenta atras a medias se
+            // cancela: el reloj de la red es otro). Partida nueva: siempre en la sala.
+            bool jugando = OnlineSession.SigueLaPartida && FaseActual == Fase.EnJuego;
+            netFase.Value = (int)(jugando ? Fase.EnJuego : Fase.Sala);
+            // Los demas vuelven a entrar todos a la vez: no son gente nueva
+            _graciaMigracionHasta = OnlineSession.EsRelevo ? Time.unscaledTime + 45f : -1f;
         }
 
-        _ultimaFase = FaseActual;
         _estabaEnSala = FaseActual != Fase.EnJuego;
     }
-
-    // Ultima fase que ha visto esta maquina. Si el anfitrion se va, el nuevo anfitrion
-    // (que era un cliente) sabe por ella si la partida ya habia empezado.
-    private static Fase _ultimaFase = Fase.Sala;
-
-    /// <summary>La partida ya habia empezado (lo usa WorldRestorer tras un cambio de anfitrion).</summary>
-    public static bool PartidaEmpezada => _ultimaFase == Fase.EnJuego;
 
     public override void OnNetworkDespawn()
     {
@@ -649,7 +640,6 @@ public class SalaEspera : NetworkBehaviour
     // (la posicion la manda el dueno) y recupera su camara.
     private void AlCambiarFase(int antes, int ahora)
     {
-        _ultimaFase = (Fase)ahora;
         if ((Fase)ahora != Fase.EnJuego || (Fase)antes == Fase.EnJuego) return;
 
         // Corte a negro y la partida aparece poco a poco: tapa el salto de la camara

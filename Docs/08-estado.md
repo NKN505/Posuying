@@ -1,4 +1,4 @@
-# Estado a 23 de diciembre de 2026
+# Estado a 25 de diciembre de 2026
 
 ## Provisional
 
@@ -15,13 +15,14 @@
 
 - Historia y Arcade enteros con dos copias en el mismo PC, sin errores.
 - Por internet: PC con PC y web con PC, más de un minuto en la sala y en partida.
+- Por internet, que el **anfitrión se vaya** y vuelva, en Historia y en Arcade, con dos y tres copias.
 - La web se ve bien y carga sus sonidos sin errores en el navegador. El APK de Android compila con sus sonidos dentro.
 
 ## Falta probar
 
 - El APK en un **teléfono**.
 - Con **personas** jugando, y con más de dos jugadores.
-- Que el **anfitrión se vaya** a mitad de una partida por internet.
+- El cambio de anfitrión con la versión **web**, y entre cuentas con licencia (se ha probado con builds de desarrollo).
 - Un **mando** físico (se ha probado con uno simulado).
 - Un PC **modesto**.
 
@@ -30,7 +31,9 @@
 - Publicar la web nueva en Vercel.
 - La mecánica del poseído (un jugador impostor), sin empezar.
 - Compras en Steam, App Store y tienda propia. La base de cuentas y licencias ya está.
-- **A futuro:** un launcher para la versión de Windows (la principal) donde gestionar licencias, ajustes, cuenta y demás. Sin empezar: falta decidir qué pasa al launcher y qué se queda en el juego.
+- **Niebla de Windows:** averiguar por qué se ve como un muro gris en la lejanía, y no volumétrica ni realista, y arreglarlo.
+- **Launcher para Windows:** estudiar cómo hacerlo. Llevaría la cuenta, la licencia y quizá unas primeras opciones gráficas. Las demás versiones (web, Android...) siguen como ahora, con todo dentro del juego.
+- **A futuro:** integrar el juego con Twitch. Falta decidir qué haría.
 
 ## Limpieza pendiente
 

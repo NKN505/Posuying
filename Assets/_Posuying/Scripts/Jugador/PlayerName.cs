@@ -33,8 +33,11 @@ public class PlayerName : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         netName.OnValueChanged -= OnNameChanged;
+        if (IsOwner) _localJoinTime = -1f;   // si volvemos a entrar, los que ya esten no son nuevos
 
-        if (!IsOwner)
+        // Si lo que se corta es nuestra conexion (salimos, o se fue el anfitrion) desaparecen
+        // todos a la vez, y no es que se hayan ido
+        if (!IsOwner && !NetworkManager.ShutdownInProgress)
             Notifications.Show(Name + " ha salido de la partida");
     }
 
@@ -51,6 +54,9 @@ public class PlayerName : NetworkBehaviour
 
         // Los que ya estaban al conectarnos no son "recien llegados"
         if (_localJoinTime < 0f || Time.time - _localJoinTime < 2f) return;
+
+        // Ni los que vuelven porque ha cambiado el anfitrion
+        if (OnlineSession.CambioReciente) return;
 
         Notifications.Show(Name + " se ha unido a la partida");
     }

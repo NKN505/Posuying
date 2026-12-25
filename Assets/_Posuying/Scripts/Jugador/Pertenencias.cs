@@ -158,7 +158,7 @@ public class Pertenencias : NetworkBehaviour
 
     // Deja cargador y reserva en esos valores y actualiza los estados que usa el
     // arma para decidir si puede disparar o recargar.
-    private static void Recargar(Weapon arma, float cargador, float reserva)
+    public static void Recargar(Weapon arma, float cargador, float reserva)
     {
         arma.SetCurrentAmmo(cargador);
         arma.SetReserveAmmo(reserva);

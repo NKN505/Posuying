@@ -98,11 +98,23 @@ public class Key : NetworkBehaviour
     private static readonly Dictionary<ulong, HashSet<KeyType>> _llaves = new Dictionary<ulong, HashSet<KeyType>>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reiniciar() => _llaves.Clear();
+    static void Reiniciar() { _llaves.Clear(); _deTodos.Clear(); }
+
+    // Tras un cambio de anfitrión puede quedar una llave ya cogida que no lleva nadie (no le
+    // cupo en el inventario a quien la cogió, o acababa de cogerla): vale para todos, para
+    // que no haya una puerta que ya no se pueda abrir.
+    private static readonly HashSet<KeyType> _deTodos = new HashSet<KeyType>();
+
+    /// <summary>Las llaves cogidas que ya no tiene nadie pasan a valer para todos. Solo servidor.</summary>
+    public static void RepartirPerdidas(System.Func<ItemData, bool> laTieneAlguien)
+    {
+        foreach (var k in FindObjectsByType<Key>(FindObjectsSortMode.None))
+            if (k.taken.Value && !laTieneAlguien(CatalogoObjetosSoltados.ItemDeLlave(k.tipo))) _deTodos.Add(k.tipo);
+    }
 
     /// <summary>¿Tiene este jugador esta llave? Solo servidor.</summary>
     public static bool Tiene(ulong clientId, KeyType tipo) =>
-        (_llaves.TryGetValue(clientId, out var s) && s.Contains(tipo)) || LaLlevaEnElInventario(clientId, tipo);
+        _deTodos.Contains(tipo) || (_llaves.TryGetValue(clientId, out var s) && s.Contains(tipo)) || LaLlevaEnElInventario(clientId, tipo);
 
     // La llave tambien es un objeto del inventario: quien la recoge la ve en un
     // hueco y puede pasarsela a un companero soltandola. Quien la cogio del mundo
@@ -151,6 +163,11 @@ public class Key : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        if (IsServer)
+        {
+            Reiniciar();   // los números de cliente son otros que en la partida anterior
+            if (!OnlineSession.SigueLaPartida) taken.Value = false;
+        }
         taken.OnValueChanged += OnTakenChanged;
         ApplyTaken(taken.Value);
     }
@@ -162,7 +179,7 @@ public class Key : NetworkBehaviour
     /// <summary>Partida nueva: nadie tiene llaves y todas vuelven a su sitio. Solo servidor.</summary>
     public static void ReponerTodas()
     {
-        _llaves.Clear();
+        Reiniciar();
         foreach (var k in FindObjectsByType<Key>(FindObjectsSortMode.None))
             if (k.IsServer && k.IsSpawned) k.taken.Value = false;
     }

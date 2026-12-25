@@ -81,6 +81,7 @@ public class DirectorEspeciales : MonoBehaviour
 
     private NavMeshPath _ruta;
     private int _tercioAnterior = -1;
+    private bool _servidor;
     private float _siguienteRevision;
     private readonly List<EnemySpawnPoint> _candidatos = new List<EnemySpawnPoint>();
     private static readonly float[] AlturasCuerpo = { 0.3f, 1.0f, 1.8f };
@@ -94,7 +95,8 @@ public class DirectorEspeciales : MonoBehaviour
     {
         if (!activo) return;
         var red = NetworkManager.Singleton;
-        if (red == null || !red.IsServer) return;
+        if (red == null || !red.IsServer) { _servidor = false; return; }
+        if (!_servidor) { _servidor = true; Reiniciar(); }   // nada de la ultima partida que se llevo desde aqui
         if (!SalaEspera.EnJuego || ModoArcade.Preparando || NetworkPlayer.AllPlayers.Count == 0) return;
         if (MatchManager.Victoria) return;
 

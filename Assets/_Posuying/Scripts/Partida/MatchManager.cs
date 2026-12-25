@@ -47,6 +47,21 @@ public class MatchManager : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        if (IsServer)
+        {
+            // El objeto guarda lo de la partida anterior: en una nueva, todo a cero. Antes se
+            // empezaba con las vidas que quedaban, o directamente en la pantalla de derrota.
+            bool sigue = OnlineSession.SigueLaPartida;
+            _livesReady = _startedAsCoop = sigue;
+            if (!sigue)
+            {
+                netLives.Value = 0;            // las pone Update en cuanto hay alguien jugando
+                netMatchOver.Value = false;
+                netVictoria.Value = false;
+            }
+            netFaseHorda.Value = FaseHorda.Calma;
+        }
+        if (!OnlineSession.EsRelevo && WorldRestorer.Instance != null) WorldRestorer.Instance.Olvidar();
         netFaseHorda.OnValueChanged += AlCambiarFaseHorda;
         SonidoSuelto.Preparar(SonidoHorda);
     }
@@ -59,6 +74,16 @@ public class MatchManager : NetworkBehaviour
         Notifications.Show("¡Se acerca una horda!");
         // Sin posicion (2D): se oye igual este donde este cada uno
         SonidoSuelto.Sonar(SonidoHorda, Vector3.zero, null, 8f);
+    }
+
+    // La foto de la partida, para que cualquiera pueda seguirla si se va el anfitrion.
+    // Va por aqui porque WorldRestorer no es un objeto de red.
+    public void MandarFoto(byte[] foto) { if (IsServer && IsSpawned) FotoClientRpc(foto); }
+
+    [ClientRpc]
+    private void FotoClientRpc(byte[] foto)
+    {
+        if (!IsServer && WorldRestorer.Instance != null) WorldRestorer.Instance.GuardarCopia(foto);
     }
 
     private bool _livesReady;

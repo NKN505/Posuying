@@ -121,7 +121,7 @@ public partial class MainMenuUI : MonoBehaviour
 
         // Durante la migracion tampoco mostramos el menu: estamos "en partida",
         // solo que rehaciendo la conexion
-        bool migrating = onlineSession != null && onlineSession.IsMigrating;
+        bool migrating = onlineSession != null && onlineSession.Reconectando;
 
         bool inGame = migrating ||
                       (NetworkManager.Singleton != null &&

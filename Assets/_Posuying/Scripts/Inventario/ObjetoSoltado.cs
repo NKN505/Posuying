@@ -189,6 +189,9 @@ public class ObjetoSoltado : NetworkBehaviour
 
     // ---------- Cambio de anfitrion ----------
 
+    /// <summary>True si lleva dentro ese objeto del catalogo. Solo servidor.</summary>
+    public bool Lleva(int idObjeto) => _objetos.Exists(o => o.x == idObjeto && o.y > 0);
+
     public WorldState.SueloState Guardar() => new WorldState.SueloState
     {
         tipo = (int)tipo, posicion = transform.position, cantidad = cantidad, unidades = unidades,

@@ -158,7 +158,10 @@ public class PuertaTarjeta : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (netAbierta.Value) { _t = 1f; Mover(); }   // quien entra tarde la ve ya abierta
+        // Partida nueva: cerrada. Si solo ha cambiado el anfitrión, como estaba
+        if (IsServer && !OnlineSession.SigueLaPartida) netAbierta.Value = false;
+        _t = netAbierta.Value ? 1f : 0f;   // quien entra tarde la ve ya abierta
+        Mover();
         PintarLuces(netAbierta.Value);
     }
 
