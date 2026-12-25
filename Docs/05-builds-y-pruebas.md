@@ -6,7 +6,7 @@ Menú **Posuying › Multiplataforma › Compilar**. El resultado queda en `Buil
 
 | Plataforma | Notas |
 |---|---|
-| Windows | Sin nada especial |
+| Windows | Para probar. La que se publica se hace con [Launcher › Preparar versión](09-launcher.md#publicar-una-versión) |
 | Android | Unity muestra el aviso «Unsupported Input Handling»: pulsa **Yes** o se queda esperando. Unos 220 MB |
 | Web | Texturas a 512 px. La primera escena descarga los sonidos |
 | Mac, Linux | Hay que instalar su módulo en Unity Hub. Linux no tiene bancos de sonido |
@@ -86,5 +86,6 @@ Ponen la gráfica al 100 %. Mide siempre en una build: en el editor los números
 | Red, sala o licencias | Dos copias **por internet** (`-online` y `-codigo`) más de un minuto |
 | Algo que se guarda durante la partida | El cambio de anfitrión (`-pruebarelevo`), en Historia y en Arcade |
 | Reglas de Historia o Arcade | Su prueba automática |
+| Launcher | Instalar, parar a medias, actualizar, mover y jugar, con un [servidor de pruebas](09-launcher.md#probarlo-sin-publicar) |
 | Gráficos o shaders | Build de PC y build web |
 | Inventario u objetos | Dos copias: recoger a la vez, caer y salir de la partida |

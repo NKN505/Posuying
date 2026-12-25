@@ -1,0 +1,59 @@
+<Grid x:Class="Posuying.Launcher.PaginaCuenta"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:l="clr-namespace:Posuying.Launcher">
+
+  <!-- ===== Sin sesion ===== -->
+  <Grid x:Name="fuera">
+    <StackPanel>
+      <TextBlock x:Name="fueraTexto" Style="{StaticResource TextoNormal}" Margin="0,-4,0,16"/>
+      <TextBlock Text="USUARIO" Style="{StaticResource Rotulo}"/>
+      <TextBox x:Name="usuario" Style="{StaticResource Caja}" MaxLength="20" AutomationProperties.Name="Usuario" KeyDown="AlTeclear"/>
+      <TextBlock Text="CONTRASEÑA" Style="{StaticResource Rotulo}" Margin="0,14,0,6"/>
+      <Grid>
+        <PasswordBox x:Name="clave" Style="{StaticResource CajaClave}" MaxLength="30" AutomationProperties.Name="Contraseña" KeyDown="AlTeclear"/>
+        <TextBox x:Name="claveVista" Style="{StaticResource Caja}" MaxLength="30" Visibility="Collapsed" AutomationProperties.Name="Contraseña a la vista" KeyDown="AlTeclear"/>
+      </Grid>
+      <CheckBox x:Name="ver" Content="Ver la contraseña" Style="{StaticResource Marca}" Margin="0,10,0,0" HorizontalAlignment="Left" Click="AlVer"/>
+      <TextBlock x:Name="fueraError" Style="{StaticResource TextoNormal}" Foreground="{StaticResource Error}" Margin="0,14,0,0" MinHeight="38"/>
+    </StackPanel>
+    <Grid VerticalAlignment="Bottom">
+      <l:Boton x:Name="entrar" Style="{StaticResource BotonRojo}" Height="42" MinWidth="170" HorizontalAlignment="Left" Click="AlEntrar"/>
+      <l:Boton x:Name="cambiar" Style="{StaticResource Enlace}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="AlCambiar"/>
+    </Grid>
+  </Grid>
+
+  <!-- ===== Con sesion ===== -->
+  <Grid x:Name="dentro" Visibility="Collapsed">
+    <StackPanel>
+      <TextBlock x:Name="nombre" Style="{StaticResource Titulo}" FontSize="30" TextTrimming="CharacterEllipsis" Margin="0,-8,0,8"/>
+      <StackPanel Orientation="Horizontal">
+        <Ellipse x:Name="punto" Width="8" Height="8" Margin="0,2,9,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="licencia" Style="{StaticResource TextoNormal}" FontSize="14.5"/>
+      </StackPanel>
+      <TextBlock x:Name="licenciaMas" Style="{StaticResource TextoPequeno}" Margin="17,3,0,0"/>
+      <l:Boton x:Name="otraVez" Style="{StaticResource Boton}" Content="REINTENTAR" HorizontalAlignment="Left" Margin="0,14,0,0" Click="AlReintentar"/>
+
+      <StackPanel x:Name="canje" Margin="0,22,0,0">
+        <TextBlock Text="CANJEAR UN CÓDIGO" Style="{StaticResource Rotulo}"/>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBox x:Name="codigo" Style="{StaticResource Caja}" AutomationProperties.Name="Código" KeyDown="AlTeclearCodigo"/>
+          <l:Boton x:Name="canjear" Grid.Column="1" Style="{StaticResource BotonRojo}" Height="40" Margin="8,0,0,0" Content="CANJEAR" Click="AlCanjear"/>
+        </Grid>
+      </StackPanel>
+
+      <StackPanel x:Name="admin" Margin="0,22,0,0">
+        <TextBlock Text="CÓDIGOS DE LICENCIA" Style="{StaticResource Rotulo}"/>
+        <StackPanel Orientation="Horizontal">
+          <l:Boton x:Name="crear" Style="{StaticResource Boton}" Content="CREAR 5 CÓDIGOS" Click="AlCrearCodigos"/>
+          <l:Boton x:Name="copiar" Style="{StaticResource Boton}" Content="COPIAR" Margin="8,0,0,0" Click="AlCopiar"/>
+        </StackPanel>
+        <TextBox x:Name="codigos" Style="{StaticResource Caja}" FontFamily="Consolas" FontSize="13" Height="98" Margin="0,10,0,0" IsReadOnly="True" AutomationProperties.Name="Códigos creados"/>
+      </StackPanel>
+
+      <TextBlock x:Name="mensaje" Style="{StaticResource TextoNormal}" Margin="0,12,0,0"/>
+    </StackPanel>
+    <l:Boton Style="{StaticResource BotonPeligro}" Content="CERRAR SESIÓN" HorizontalAlignment="Left" VerticalAlignment="Bottom" Click="AlSalir"/>
+  </Grid>
+</Grid>

@@ -22,6 +22,9 @@ public static class Cuenta
     /// <summary>Hay que tener cuenta para jugar online (fuera del editor y de builds de desarrollo).</summary>
     public static bool Obligatoria => !(Application.isEditor || Debug.isDebugBuild);
 
+    /// <summary>Donde se entra en la cuenta y se canjean los codigos, para los avisos.</summary>
+    public static string Donde => Lanzador.Presente ? "el launcher" : "la pestaña CUENTA";
+
     /// <summary>Hay sesion iniciada con una cuenta de verdad (no anonima).</summary>
     public static bool Conectada => SesionIniciada && !string.IsNullOrEmpty(Usuario);
 
@@ -58,6 +61,16 @@ public static class Cuenta
 
         // El perfil separa la identidad del editor y la de la build en el mismo PC
         if (!string.IsNullOrEmpty(perfil) && auth.Profile != perfil) auth.SwitchProfile(perfil);
+
+        // Abierto desde el launcher: la sesion es la de alli. ProcessAuthenticationTokens la
+        // guarda en este dispositivo; se sale (sin olvidarla) para entrar de la forma normal,
+        // que ademas trae el nombre de usuario y renueva el acceso cuando toca.
+        if (Lanzador.TomarSesion(out string acceso, out string sesion))
+        {
+            try { auth.ProcessAuthenticationTokens(acceso, sesion); }
+            catch (System.Exception e) { Debug.LogWarning("[Cuenta] La sesion del launcher no vale: " + e.Message); }
+            if (auth.IsSignedIn) auth.SignOut();
+        }
 
         // Con un token guardado, "anonimo" en realidad vuelve a entrar en esa cuenta
         if (auth.SessionTokenExists) await auth.SignInAnonymouslyAsync();

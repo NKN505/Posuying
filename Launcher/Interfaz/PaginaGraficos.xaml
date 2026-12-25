@@ -1,0 +1,15 @@
+<Grid x:Class="Posuying.Launcher.PaginaGraficos"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:l="clr-namespace:Posuying.Launcher">
+  <StackPanel x:Name="todo">
+    <UniformGrid x:Name="casillas" Columns="4" Margin="-3,-2,-3,0"/>
+    <TextBlock x:Name="consejo" Style="{StaticResource TextoPequeno}" Margin="0,9,0,14"/>
+    <l:Selector x:Name="resolucion" Nombre="Resolución"/>
+    <l:Selector x:Name="pantalla" Nombre="Pantalla"/>
+    <l:Selector x:Name="fps" Nombre="Fotogramas"/>
+    <l:Selector x:Name="bruma" Nombre="Bruma"/>
+    <l:Selector x:Name="escala" Nombre="Escala de render"/>
+  </StackPanel>
+  <TextBlock x:Name="pie" Style="{StaticResource TextoPequeno}" VerticalAlignment="Bottom"/>
+</Grid>

@@ -26,6 +26,8 @@ Fallos que ya costaron horas. Mira aquí antes de investigar.
 | La build de Android no avanza | Hay un aviso de Unity esperando: pulsa Yes |
 | Android falla por serialización | Campos guardados dentro de `#if UNITY_ANDROID` |
 | Una build lanzada por código usa scripts viejos | Unity aún no había recargado. Espera a que termine de compilar |
+| El launcher dice «Falta un archivo en GitHub» | Se borró una versión antigua que aún se usa. Prepara otra a mano con `Publicador` y la opción `-completa`, que rehace todos los paquetes |
+| Un cambio en el launcher no le llega a quien ya lo tiene | Se publicó sin subir `<Version>` en `PosuyingLauncher.csproj` |
 
 ## Enemigos
 
@@ -49,6 +51,7 @@ Fallos que ya costaron horas. Mira aquí antes de investigar.
 | Degradados invertidos | `Mathf.SmoothStep(a, b, t)` interpola de a a b; no es el `smoothstep` de los shaders |
 | Un material cambiado por código se ve mal solo en la build | Esa variante del shader no se incluyó. No cambies keywords en marcha |
 | Unity no responde tras cambiar de rama | Hay un aviso de escena modificada en pantalla. Pulsa Reload |
+| Un menú no hace nada hasta que vuelves a Unity | `EditorApplication.delayCall` espera a que el editor esté delante. Usa `EditorApplication.update` una sola vez |
 
 ## Cómo investigar
 

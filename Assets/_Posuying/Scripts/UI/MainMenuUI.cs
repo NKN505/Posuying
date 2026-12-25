@@ -430,7 +430,14 @@ public partial class MainMenuUI : MonoBehaviour
 
         string[] nombres = { "Crear partida", "Buscar partida", "Unirse con código", "Opciones", "Cuenta" };
         float y = 160f;
-        for (int i = 0; i < nombres.Length; i++)
+        // La cuenta se lleva en el launcher, si se ha abierto desde alli. Es la ultima: las demas no cambian de sitio
+        int cuantas = Lanzador.Presente ? nombres.Length - 1 : nombres.Length;
+        if (Lanzador.Presente && !_cuentaPreparada)
+        {
+            _cuentaPreparada = true;
+            RecuperarSesion(onlineSession != null ? onlineSession.ResolveProfileName() : "");
+        }
+        for (int i = 0; i < cuantas; i++)
         {
             Tab tab = (Tab)i;
             Button b = NavItem(nombres[i].ToUpperInvariant(), new Vector2(0f, y), () => AbrirPestana(tab));
@@ -699,7 +706,7 @@ public partial class MainMenuUI : MonoBehaviour
         // Pie: quien ha iniciado sesion
         if (inicio && _pieDerecha != null)
             _pieDerecha.text = Cuenta.Conectada ? "Sesión iniciada como " + Cuenta.Usuario
-                             : Cuenta.Obligatoria ? "Sin sesión · entra en Cuenta para jugar online"
+                             : Cuenta.Obligatoria ? "Sin sesión · entra en " + (Lanzador.Presente ? "el launcher" : "Cuenta") + " para jugar online"
                              : "Sin sesión · modo de pruebas";
     }
 
@@ -1187,6 +1194,9 @@ public partial class MainMenuUI : MonoBehaviour
         else _licenciaMensaje.text = mensaje;
     }
 
+    // Los niveles de calidad de Unity se llaman asi por dentro
+    private static string NombreCalidad(string n) => n == "Mobile" ? "Baja" : n == "PC" ? "Alta" : n;
+
     private async void RecuperarSesion(string perfil)
     {
         try { await Cuenta.Preparar(perfil); }
@@ -1354,7 +1364,7 @@ public partial class MainMenuUI : MonoBehaviour
                 13, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.6f));
         }
 
-        StepRow(2, "Calidad", () => QualitySettings.names[Mathf.Clamp(GameSettings.QualityLevel, 0, QualitySettings.names.Length - 1)],
+        StepRow(2, "Calidad", () => NombreCalidad(QualitySettings.names[Mathf.Clamp(GameSettings.QualityLevel, 0, QualitySettings.names.Length - 1)]),
             () => GameSettings.QualityLevel = Mathf.Max(0, GameSettings.QualityLevel - 1),
             () => GameSettings.QualityLevel = Mathf.Min(QualitySettings.names.Length - 1, GameSettings.QualityLevel + 1));
 
@@ -1375,11 +1385,11 @@ public partial class MainMenuUI : MonoBehaviour
 
         // La bruma se nota al momento, sin pulsar APLICAR (APLICAR la deja guardada)
         if (Plataforma.HayBrumaVolumetrica)
-            StepRow(7, "Bruma volumetrica", () => GameSettings.FogQualityNames[Mathf.Clamp(GameSettings.FogQuality, 0, 3)],
+            StepRow(7, "Bruma volumétrica", () => GameSettings.FogQualityNames[Mathf.Clamp(GameSettings.FogQuality, 0, 3)],
                 () => GameSettings.FogQuality = Mathf.Max(0, GameSettings.FogQuality - 1),
                 () => GameSettings.FogQuality = Mathf.Min(3, GameSettings.FogQuality + 1));
         else
-            ToggleRow(7, "Bruma volumetrica", () => "No disponible en " + Plataforma.Nombre, () => { });
+            ToggleRow(7, "Bruma volumétrica", () => "No disponible en " + Plataforma.Nombre, () => { });
 
         StepRow(8, "Densidad de la bruma", () => GameSettings.FogDensityNames[Mathf.Clamp(GameSettings.FogDensity, 0, 2)],
             () => GameSettings.FogDensity = Mathf.Max(0, GameSettings.FogDensity - 1),

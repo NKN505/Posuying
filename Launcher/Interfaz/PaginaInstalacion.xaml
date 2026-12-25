@@ -1,0 +1,36 @@
+<Grid x:Class="Posuying.Launcher.PaginaInstalacion"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:l="clr-namespace:Posuying.Launcher">
+  <StackPanel>
+    <TextBlock Text="CARPETA DEL JUEGO" Style="{StaticResource Rotulo}"/>
+    <Border Background="{StaticResource Campo}" BorderBrush="{StaticResource LineaCampo}" BorderThickness="1" Padding="11,9">
+      <TextBlock x:Name="carpeta" Style="{StaticResource TextoNormal}" Foreground="{StaticResource Texto}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+    </Border>
+    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+      <l:Boton x:Name="cambiar" Style="{StaticResource Boton}" Content="CAMBIAR" Click="AlCambiar"/>
+      <l:Boton x:Name="abrir" Style="{StaticResource Boton}" Content="ABRIR LA CARPETA" Margin="8,0,0,0" Click="AlAbrir"/>
+    </StackPanel>
+    <TextBlock x:Name="pista" Style="{StaticResource TextoPequeno}" Margin="0,9,0,0"/>
+
+    <!-- Antes de instalar -->
+    <StackPanel x:Name="antes">
+      <TextBlock x:Name="sitio" Style="{StaticResource TextoNormal}" Margin="0,20,0,18" LineHeight="21"/>
+      <CheckBox x:Name="acceso" Content="Acceso directo en el escritorio" IsChecked="True" Style="{StaticResource Marca}" HorizontalAlignment="Left"/>
+    </StackPanel>
+
+    <!-- Ya instalado -->
+    <StackPanel x:Name="despues">
+      <TextBlock Text="SI ALGO FALLA" Style="{StaticResource Rotulo}" Margin="0,24,0,6"/>
+      <StackPanel Orientation="Horizontal">
+        <l:Boton x:Name="verificar" Style="{StaticResource Boton}" Content="VERIFICAR ARCHIVOS" Click="AlVerificar"/>
+        <l:Boton Style="{StaticResource Boton}" Content="VER EL REGISTRO" Margin="8,0,0,0" Click="AlRegistro"/>
+      </StackPanel>
+      <TextBlock Text="Verificar repasa todos los archivos y vuelve a descargar los que estén mal." Style="{StaticResource TextoPequeno}" Margin="0,9,0,0"/>
+    </StackPanel>
+  </StackPanel>
+  <Grid VerticalAlignment="Bottom">
+    <l:Boton x:Name="quitar" Style="{StaticResource BotonPeligro}" Content="DESINSTALAR" HorizontalAlignment="Left" Click="AlDesinstalar"/>
+    <TextBlock x:Name="launcher" Style="{StaticResource TextoPequeno}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+  </Grid>
+</Grid>

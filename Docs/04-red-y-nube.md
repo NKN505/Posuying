@@ -66,10 +66,13 @@ El proyecto de Unity Cloud está en la organización `nkn505`. Necesita activado
 |---|---|
 | `Red/Cuenta.cs` | Usuario y contraseña. Obligatoria para jugar online, salvo en desarrollo |
 | `Red/Licencia.cs` | Pregunta al servidor si la cuenta tiene el juego y guarda el ticket |
+| `Red/Lanzador.cs` | En Windows, recoge la sesión iniciada en el [launcher](09-launcher.md#cómo-pasa-la-sesión-al-juego) |
 | `CloudCode/ComprobarLicencia.js` | Da un ticket de 30 minutos |
 | `CloudCode/VerificarTicket.js` | El anfitrión comprueba el ticket de quien entra |
 | `CloudCode/CanjearCodigo.js` | Canjea un código de un solo uso |
 | `CloudCode/CrearCodigos.js` | Crea códigos. Solo administradores |
+
+Hoy, sin licencia no se puede jugar online. La idea es que el juego sea gratis hasta cierto punto, pero falta decidir los límites ([estado](08-estado.md#falta-hacer)).
 
 La explicación completa está en `Assets/_Posuying/CloudCode/ComunLicencias.txt`.
 En Cloud Save se guardan la licencia, el ticket y el aspecto del personaje.

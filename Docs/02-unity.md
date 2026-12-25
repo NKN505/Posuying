@@ -83,6 +83,7 @@ En la barra de Unity, **Posuying ›**:
 | Entorno › Generar árboles, Generar bosque | Pinar de alrededor. Repetir «Generar bosque» si cambia el mapa |
 | Gore › Montar recursos | Prepara mallas y materiales. Repetir al añadir un enemigo |
 | Iluminación › Noche con luna | Convierte la escena abierta en noche |
+| Launcher › Preparar versión | Deja lista una versión de Windows para publicarla ([guía](09-launcher.md#publicar-una-versión)) |
 | Jugador › Poner texturas al jugador | Materiales de cuerpo y brazos |
 | Mapa de Historia › Aplicar, Quitar, Rehacer, Repintar suelo | Texturas provisionales del mapa |
 | Multiplataforma › … | Comprobar, preparar, compilar y publicar |

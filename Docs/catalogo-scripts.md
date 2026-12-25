@@ -106,6 +106,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | [MusicaImportSettings.cs](../Assets/_Posuying/Scripts/Editor/MusicaImportSettings.cs) | Ajustes de importacion para la musica: cualquier audio que se meta en una carpeta "Musica" se importa en streaming y comprimido. |
 | [NKNAlinearClips.cs](../Assets/_Posuying/Scripts/Editor/NKNAlinearClips.cs) | Alinea los clips humanoides del jugador con el forward de la camara. |
 | [NKNAnimatorBuilder.cs](../Assets/_Posuying/Scripts/Editor/NKNAnimatorBuilder.cs) | Construye el Animator Controller del jugador y los Override Controllers por tipo de arma, sin tocar nada a mano. |
+| [PrepararLauncher.cs](../Assets/_Posuying/Scripts/Editor/PrepararLauncher.cs) | Deja lista una version de Windows para publicarla (menu Posuying > Launcher > Preparar version): hace la build, compila el launcher y lo reparte todo en los archivos que hay que subir a GitHub. |
 | [PublicarWeb.cs](../Assets/_Posuying/Scripts/Editor/PublicarWeb.cs) | Posuying > Multiplataforma > Publicar web en Vercel |
 | [SondaLocomocion.cs](../Assets/_Posuying/Scripts/Editor/SondaLocomocion.cs) | HERRAMIENTA DE DIAGNOSTICO, TEMPORAL. Solo editor, no entra en la build. |
 | [TexturizarHistoria.cs](../Assets/_Posuying/Scripts/Editor/TexturizarHistoria.cs) | Texturas del mapa de Historia. PROVISIONAL: se cambiaran por las propias. |
@@ -270,6 +271,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | Script | Qué hace |
 |---|---|
 | [Cuenta.cs](../Assets/_Posuying/Scripts/Red/Cuenta.cs) | La cuenta del jugador en los servicios de Unity: usuario y contrasena. |
+| [Lanzador.cs](../Assets/_Posuying/Scripts/Red/Lanzador.cs) | Enlace del juego con su launcher de Windows: recoge la cuenta con la que se ha entrado alli. El launcher es un programa aparte (carpeta Launcher/, guia en Docs/09-launcher.md). |
 | [Licencia.cs](../Assets/_Posuying/Scripts/Red/Licencia.cs) | ¿Tiene esta cuenta el juego? Lo decide el servidor de Unity (Cloud Code, ver Assets/_Posuying/CloudCode), nunca el propio juego |
 | [NetworkReset.cs](../Assets/_Posuying/Scripts/Red/NetworkReset.cs) | Reinicio total de la capa de red. |
 | [NetworkUI.cs](../Assets/_Posuying/Scripts/Red/NetworkUI.cs) | Controla el menu DENTRO de la partida (tecla Escape): cuando esta abierto y la desconexion. |

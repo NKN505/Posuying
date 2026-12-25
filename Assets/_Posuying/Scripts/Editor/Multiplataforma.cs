@@ -171,8 +171,8 @@ public static class Multiplataforma
         EditorUtility.DisplayDialog("Multiplataforma", resultado, "Vale");
     }
 
-    /// <summary>Hace la build de esa plataforma en Builds/&lt;nombre&gt;/. Devuelve como fue.</summary>
-    public static string Compilar(string nombre, bool desarrollo = false)
+    /// <summary>Hace la build de esa plataforma en Builds/&lt;nombre&gt;/ (o en "donde"). Devuelve como fue.</summary>
+    public static string Compilar(string nombre, bool desarrollo = false, string donde = null)
     {
         var d = Buscar(nombre);
         if (!Instalado(d)) return nombre + ": falta el modulo. Instalalo en Unity Hub > Installs > Add modules.";
@@ -188,7 +188,7 @@ public static class Multiplataforma
         PrepararAjustes();
         // <carpeta del proyecto>/Builds/<plataforma>, p. ej. D:\Windows\ProyectosUnity\Posuying\Builds\Android
         string proyecto = Directory.GetParent(Application.dataPath).FullName;
-        string carpeta = Path.Combine(proyecto, "Builds", nombre);
+        string carpeta = donde ?? Path.Combine(proyecto, "Builds", nombre);
         string ruta = d.archivo == "" ? carpeta : Path.Combine(carpeta, d.archivo);
 
         var escenas = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();

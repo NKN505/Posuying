@@ -7,6 +7,9 @@ using UnityEngine.Rendering.Universal;
 //
 // Los valores viven en variables normales (no se leen de PlayerPrefs cada frame,
 // que seria lento): se cargan una vez y se guardan al aplicar.
+//
+// OJO: el launcher de Windows lee y escribe los de graficos. Si cambias una de esas
+// claves o el orden de una lista, cambiala tambien en Launcher/Nucleo/Graficos.cs.
 public static class GameSettings
 {
     // ---------- Claves de guardado ----------

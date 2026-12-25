@@ -13,6 +13,24 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 **Pendiente:** lo que queda por hacer o probar.
 ```
 
+## 2026-12-25 · Launcher de Windows
+
+![El launcher, con el juego al día](img/launcher.jpg)
+
+**Nuevo:** un programa aparte que instala el juego, lo mantiene al día desde GitHub y lleva la cuenta, la licencia y los gráficos. Solo en Windows: las demás versiones siguen igual.
+
+- El juego puede ir en cualquier disco, y se puede mover después. Si ya hay una copia, se señala su carpeta y no se vuelve a descargar.
+- Al actualizar solo baja lo que ha cambiado. Si se corta, sigue donde estaba.
+- El juego se abre con la cuenta ya iniciada, así que en su menú no sale la pestaña CUENTA.
+- «Posuying › Launcher › Preparar versión» deja listos los archivos para publicar una versión. No sube nada. Pasos en la [guía](09-launcher.md#publicar-una-versión).
+
+**Decidido**
+
+- La licencia se ve y se canjea en el launcher, pero no impide abrir el juego. Qué es gratis y qué no va en el juego y en el servidor, y está por decidir.
+- .NET Framework 4.8, que ya viene con Windows: un solo archivo de 0,6 MB y nada más que instalar.
+
+**Pendiente:** publicar la primera versión y probarlo con una cuenta de verdad y en otro PC.
+
 ## 2026-12-25 · Cambio de anfitrión
 
 **Corregido:** si el anfitrión salía de una partida Arcade, a los demás se les convertía en Historia y volvían a la sala. Al reconectar, el anfitrión se encontraba eso. En Historia también se perdía la partida.

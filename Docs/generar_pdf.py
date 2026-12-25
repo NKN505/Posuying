@@ -13,7 +13,7 @@ SALIDA = DOCS / "Posuying-Bitacora.pdf"
 CAPITULOS = [
     ("Bitácora", ["bitacora.md"]),
     ("Guía del proyecto", ["01-codigo.md", "02-unity.md", "03-wwise.md", "04-red-y-nube.md",
-                           "05-builds-y-pruebas.md", "06-recetas.md", "07-trampas.md", "08-estado.md"]),
+                           "05-builds-y-pruebas.md", "06-recetas.md", "07-trampas.md", "08-estado.md", "09-launcher.md"]),
     ("Anexo", ["catalogo-scripts.md"]),
 ]
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()

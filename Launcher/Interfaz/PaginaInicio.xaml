@@ -1,0 +1,19 @@
+<Grid x:Class="Posuying.Launcher.PaginaInicio"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+  <TextBlock x:Name="cual" Style="{StaticResource TextoPequeno}" Margin="0,-4,0,14"/>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <ItemsControl x:Name="lista">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="0,0,10,13">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Rectangle Width="8" Height="2" Fill="{StaticResource AcentoVivo}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,10,0,0"/>
+            <TextBlock Grid.Column="1" Text="{Binding}" Style="{StaticResource TextoNormal}" FontSize="14.5" LineHeight="21" Foreground="{StaticResource Texto}"/>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </ScrollViewer>
+</Grid>
