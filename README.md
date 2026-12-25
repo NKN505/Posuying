@@ -1,5 +1,7 @@
 # Posuying
 
+[![Revisión](https://github.com/NKN505/Posuying/actions/workflows/revision.yml/badge.svg?branch=dev)](https://github.com/NKN505/Posuying/actions/workflows/revision.yml)
+
 Juego de terror cooperativo online (hasta 4 jugadores) en primera persona, hecho en Unity 6.
 Dos modos: **Historia** (un mapa hecho a mano, dividido en tres tercios) y **Arcade** (mapas generados).
 
@@ -45,6 +47,7 @@ Si usas una IA para trabajar en el proyecto, que empiece por [AGENTS.md](AGENTS.
 | `FuentesArte` | Fuentes de Blender y scripts que generan modelos y sonidos |
 | `Claude outputs` | Material de trabajo: audios de origen, pruebas de música y capturas. El juego no lo usa |
 | `.claude` | Servidor local para probar la versión web |
+| `.github` | [Comprobaciones automáticas](Docs/05-builds-y-pruebas.md#comprobaciones-automáticas-en-github) en cada subida |
 | `Docs` | Esta documentación |
 | `Builds` | Lo compilado. No va a git |
 
