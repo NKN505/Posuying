@@ -16,6 +16,7 @@ El código, los comentarios y la interfaz están en español.
 | Cómo encajan los sistemas | [Docs/01-codigo.md](Docs/01-codigo.md) |
 | Pasos para añadir contenido | [Docs/06-recetas.md](Docs/06-recetas.md) |
 | Qué se hizo y por qué | [Docs/bitacora.md](Docs/bitacora.md) |
+| El launcher de Windows y cómo publicar | [Docs/09-launcher.md](Docs/09-launcher.md) |
 | Un fallo raro | [Docs/07-trampas.md](Docs/07-trampas.md), antes de investigar de cero |
 
 ## Reglas
@@ -39,6 +40,7 @@ El código, los comentarios y la interfaz están en español.
 - Si toca la red, pruébalo con **dos copias**, y por internet además de en local: hay fallos que solo salen con Relay. Ver [Builds y pruebas](Docs/05-builds-y-pruebas.md).
 - Si toca el rendimiento, mídelo **en una build**, no en el editor.
 - Cambiar el valor por defecto de un campo público **no** cambia los prefabs ni escenas que ya lo tienen guardado.
+- Si cambias las opciones gráficas de `GameSettings`, cámbialas también en `Launcher/Nucleo/Graficos.cs`.
 - Si añades un script, ponle un comentario de cabecera y ejecuta `python Docs/generar_catalogo.py`.
 
 ## Git

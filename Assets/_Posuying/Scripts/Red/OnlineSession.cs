@@ -239,7 +239,7 @@ public class OnlineSession : MonoBehaviour
             // desarrollo vale el anonimo, para las pruebas)
             if (Cuenta.Obligatoria && !Cuenta.Conectada)
             {
-                Status = "Inicia sesión en la pestaña CUENTA para jugar online";
+                Status = "Inicia sesión en " + Cuenta.Donde + " para jugar online";
                 return false;
             }
 
@@ -255,7 +255,7 @@ public class OnlineSession : MonoBehaviour
                 if (error != null) { Status = error; return false; }
                 if (!Licencia.Tiene)
                 {
-                    Status = "Tu cuenta no tiene Posuying: canjea un código en la pestaña CUENTA";
+                    Status = "Tu cuenta no tiene Posuying: canjea un código en " + Cuenta.Donde;
                     return false;
                 }
             }

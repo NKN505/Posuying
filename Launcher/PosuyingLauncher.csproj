@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- .NET Framework 4.8: viene con Windows 10 y 11, así que el jugador no instala nada
+       y todo el launcher cabe en un solo archivo pequeño. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Posuying.Launcher</RootNamespace>
+    <AssemblyName>PosuyingLauncher</AssemblyName>
+    <!-- Súbela en cada cambio del launcher: así los que ya lo tienen se actualizan solos -->
+    <Version>1.0.0</Version>
+    <Product>Posuying Launcher</Product>
+    <AssemblyTitle>Posuying Launcher</AssemblyTitle>
+    <Company>Posuying</Company>
+    <NeutralLanguage>es</NeutralLanguage>
+    <ApplicationIcon>Recursos\icono.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <Prefer32Bit>false</Prefer32Bit>
+    <EnableDefaultPageItems>true</EnableDefaultPageItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Publicador\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Recursos\fondo.jpg" />
+    <Resource Include="Recursos\icono.ico" />
+    <Resource Include="..\Assets\_Posuying\Resources\Fuentes\Oswald-Bold.ttf" Link="Recursos\Oswald-Bold.ttf" />
+  </ItemGroup>
+
+</Project>

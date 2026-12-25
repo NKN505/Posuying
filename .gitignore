@@ -115,3 +115,8 @@ WwiseUnityIntegration_*_Src.zip
 # Huella del codigo de cada build: la escribe Editor/HuellaBuild.cs al compilar
 /[Aa]ssets/_Posuying/Resources/HuellaBuild.txt
 /[Aa]ssets/_Posuying/Resources/HuellaBuild.txt.meta
+
+# El launcher: sus proyectos si van al repositorio (los de Unity se generan solos)
+!/Launcher/**/*.csproj
+/Launcher/**/bin/
+/Launcher/**/obj/

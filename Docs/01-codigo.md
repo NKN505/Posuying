@@ -18,7 +18,7 @@ No hay ensamblados propios: todo compila en `Assembly-CSharp`. Lista completa en
 | `Gore` | Desmembramiento, heridas y sangre | `Desmembrable.cs` |
 | `Partida` | Vidas, sala de espera, misión, tercios, reaparición y final | `MatchManager.cs`, `SalaEspera.cs` |
 | `Arcade` | Mapas generados y sus reglas | `ModoArcade.cs`, `PlanoArcade.cs` |
-| `Red` | Sesión online, cuentas, licencias y cambio de anfitrión | `OnlineSession.cs` |
+| `Red` | Sesión online, cuentas, licencias, cambio de anfitrión y enlace con el [launcher](09-launcher.md) | `OnlineSession.cs` |
 | `UI` | Menús, HUD, minimapa, chat y avisos | `MainMenuUI.cs`, `HUD.cs` |
 | `Audio` | Música adaptativa, acústica, voz y sonidos sueltos | `MusicaAdaptativa.cs` |
 | `Entorno` | Bruma, bosque y aspecto visual | `Bruma.cs`, `AspectoVisual.cs` |
