@@ -781,9 +781,10 @@ public abstract class Weapon : MonoBehaviour{
 
     protected float GetDamageMultiplier(float distance)
     {
+        float chat = ModoTwitch.FactorDano;   // el chat puede regalar doble dano un rato
         if (distance <= effectiveRange || scope <= effectiveRange)
         {
-            return 1.0f;
+            return chat;
         }
 
         // 0 en el alcance efectivo, 1 en el alcance maximo.
@@ -791,7 +792,7 @@ public abstract class Weapon : MonoBehaviour{
 
         float shaped = Mathf.Clamp01(falloffShape.Evaluate(t));
 
-        return Mathf.Lerp(1.0f, minDamageMultiplier, shaped);
+        return chat * Mathf.Lerp(1.0f, minDamageMultiplier, shaped);
     }
 
     /* Aplica el dano a lo que haya impactado.

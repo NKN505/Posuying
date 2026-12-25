@@ -755,7 +755,7 @@ public partial class MainMenuUI : MonoBehaviour
         if (session != null && !string.IsNullOrEmpty(session.JoinCode))
         {
             y -= 38f;
-            Label("codigo", "CÓDIGO:  " + session.JoinCode, _content, new Vector2(-70f, y),
+            Label("codigo", "CÓDIGO:  " + ModoTwitch.Tapar(session.JoinCode), _content, new Vector2(-70f, y),
                 new Vector2(w - 160f, 28f), 20, TextAnchor.MiddleLeft, Color.white);
             Button("Copiar", _content, new Vector2(w / 2f - 70f, y), new Vector2(130f, 28f),
                 () => Portapapeles.Copiar(session.JoinCode));

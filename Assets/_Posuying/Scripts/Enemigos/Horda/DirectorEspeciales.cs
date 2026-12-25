@@ -113,6 +113,7 @@ public class DirectorEspeciales : MonoBehaviour
         if (_horda == null) _horda = FindFirstObjectByType<HordeDirector>();
         bool porRachas = _horda != null && _horda.active && _horda.PorRachas;
         if (porRachas) AtenderPedidos(tercio); else _pedidos = 0;
+        AtenderChat(tercio);
 
         bool revisar = Time.time >= _siguienteRevision;
         if (revisar) _siguienteRevision = Time.time + 1f;
@@ -172,11 +173,45 @@ public class DirectorEspeciales : MonoBehaviour
         else _siguienteIntento = Time.time + 1f;
     }
 
+    // ---------- Pedidos por el chat de Twitch (Historia y Arcade) ----------
+
+    private readonly Queue<string> _delChat = new Queue<string>();
+    private float _chatHasta, _chatSiguiente;
+    private EnemyBehaviour _recienAparecido;
+
+    /// <summary>Que venga un especial del tercio actual, con ese nombre encima (o sin el).</summary>
+    public void TraerDelChat(string nombre)
+    {
+        if (_delChat.Count >= 3) return;
+        _delChat.Enqueue(nombre ?? "");
+        _chatHasta = Time.time + 25f;
+    }
+
+    private void AtenderChat(int tercio)
+    {
+        if (_delChat.Count == 0 || Time.time < _chatSiguiente) return;
+        if (Time.time > _chatHasta) { _delChat.Clear(); return; }
+        _chatSiguiente = Time.time + 1f;
+
+        // Aunque ya hayan salido todos los de la partida, pero sin pasar del tope a la vez
+        _posibles.Clear();
+        foreach (var t in tipos)
+        {
+            if (t == null || t.prefab == null || t.tercio != tercio) continue;
+            Limpiar(t);
+            if (t.vivos.Count < Tope(t)) _posibles.Add(t);
+        }
+        if (_posibles.Count == 0 || !Aparecer(_posibles[Random.Range(0, _posibles.Count)], true)) return;
+        _recienAparecido.PonerNombre(_delChat.Dequeue());
+        ModoTwitch.Anotar(_recienAparecido);
+    }
+
     /// <summary>Empezar de cero: los relojes y las cuentas de todos los tipos (nivel nuevo de Arcade).</summary>
     public void Reiniciar()
     {
         _tercioAnterior = -1;
         _pedidos = 0;
+        _delChat.Clear();
         foreach (var t in tipos)
             if (t != null) { t.vivos.Clear(); t.aparecidos = 0; t.proximo = -1f; }
     }
@@ -232,6 +267,7 @@ public class DirectorEspeciales : MonoBehaviour
 
         t.vivos.Add(enemigo);
         t.aparecidos++;
+        _recienAparecido = enemigo;
         if (registro) Debug.Log("[Especiales] Aparece " + Nombre(t) + " en el tercio " + tercio + " (" + pos + ")");
         return true;
     }

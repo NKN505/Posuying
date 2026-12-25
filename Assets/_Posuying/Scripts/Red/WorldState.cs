@@ -14,7 +14,7 @@ using UnityEngine;
 //   suelo:      lo que hay tirado (mochilas, botiquines, municion) y su contenido
 public class WorldState
 {
-    public const int Version = 7;
+    public const int Version = 8;
 
     // Lo que no pertenece a nadie en concreto: vidas, avance y mision
     public class MatchState
@@ -29,6 +29,10 @@ public class WorldState
         public int llavesArcade;         // un bit por llave cogida
         public bool botinArcade;
         public float faltaParaAbrir;
+
+        // El chat de Twitch: canal (vacio = no participa), tono y lo que puede hacer
+        public string twitchCanal = "";
+        public byte twitchTono, twitchPuede;
 
         public int lives;
         public int tercio = 1;
@@ -58,6 +62,7 @@ public class WorldState
         public float maxHealth;
         public bool vigilante;           // guarda un sitio y aun no se ha enterado de nadie
         public Vector3 puesto;           // el sitio que guarda
+        public string nombre = "";       // el de alguien del chat de Twitch
     }
 
     public class PickupState
@@ -116,6 +121,7 @@ public class WorldState
                 w.Write(e.maxHealth);
                 w.Write(e.vigilante);
                 w.Write(e.puesto.x); w.Write(e.puesto.y); w.Write(e.puesto.z);
+                w.Write(e.nombre ?? "");
             }
 
             w.Write(pickups.Count);
@@ -133,6 +139,9 @@ public class WorldState
             w.Write(match.llavesArcade);
             w.Write(match.botinArcade);
             w.Write(match.faltaParaAbrir);
+            w.Write(match.twitchCanal ?? "");
+            w.Write(match.twitchTono);
+            w.Write(match.twitchPuede);
             w.Write(match.lives);
             w.Write(match.tercio);
             w.Write(match.faseBomba);
@@ -210,7 +219,8 @@ public class WorldState
                         health = r.ReadSingle(),
                         maxHealth = r.ReadSingle(),
                         vigilante = r.ReadBoolean(),
-                        puesto = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())
+                        puesto = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()),
+                        nombre = r.ReadString()
                     });
                 }
 
@@ -232,6 +242,9 @@ public class WorldState
                 state.match.llavesArcade = r.ReadInt32();
                 state.match.botinArcade = r.ReadBoolean();
                 state.match.faltaParaAbrir = r.ReadSingle();
+                state.match.twitchCanal = r.ReadString();
+                state.match.twitchTono = r.ReadByte();
+                state.match.twitchPuede = r.ReadByte();
                 state.match.lives = r.ReadInt32();
                 state.match.tercio = r.ReadInt32();
                 state.match.faseBomba = r.ReadInt32();

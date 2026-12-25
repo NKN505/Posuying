@@ -13,6 +13,28 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 **Pendiente:** lo que queda por hacer o probar.
 ```
 
+## 2026-12-25 · El chat de Twitch juega
+
+| El chat vota | Zombis con el nombre de gente del chat |
+|---|---|
+| ![Una votación del chat durante la partida](img/twitch-votacion.jpg) | ![Zombis con nombres encima de la barra de vida](img/twitch-nombres.jpg) |
+
+**Nuevo:** quien crea la partida escribe su canal en la sala de espera y su chat participa. No hay que iniciar sesión en Twitch.
+
+- **Votaciones:** el chat elige entre tres cosas, buenas o malas, escribiendo 1, 2 o 3.
+- **Zombis con nombre:** algunos llevan el de alguien del chat.
+- **Órdenes:** `!horda`, `!niebla`, `!botiquin` y diez más, con espera entre una y otra.
+- **Tono** suave, normal o cruel, y cada cosa se puede apagar por separado.
+- **Moderación:** `!parar` y `!seguir`. A quien expulsan del chat, su zombi pierde el nombre.
+
+**Cambia:** las barras de vida de los zombis comunes están más bajas, justo encima de la cabeza, y encogen al tenerlos pegados.
+
+**Decidido:** nada de puntos del canal, que obligan a iniciar sesión. Con el chat activo se tapa el código de la partida, para que no salga en el directo; se puede copiar igual.
+
+**Ojo:** Twitch permite leer el chat sin cuenta, pero no lo documenta. Si algún día lo cierra, tocará pedir que se inicie sesión.
+
+**Pendiente:** probarlo en un directo de verdad y en Android.
+
 ## 2026-12-25 · Revisión automática en GitHub
 
 **Nuevo:** en cada subida a `dev`, GitHub busca los fallos típicos de trabajar varios en Unity: archivos sin su `.meta`, conflictos a medias, claves publicadas por error, audio fuera de Git LFS o prefabs de red sin registrar. También compila el launcher. [Todo lo que mira](05-builds-y-pruebas.md#comprobaciones-automáticas-en-github).

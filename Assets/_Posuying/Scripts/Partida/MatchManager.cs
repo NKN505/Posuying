@@ -163,6 +163,12 @@ public class MatchManager : NetworkBehaviour
             : "Última vida gastada: no quedan más");
     }
 
+    /// <summary>Una vida mas para el equipo, sin pasar del tope (la regala el chat de Twitch).</summary>
+    public void RegalarVida()
+    {
+        if (IsServer && !netMatchOver.Value) netLives.Value = Mathf.Min(coopLives, netLives.Value + 1);
+    }
+
     // Se llama cada vez que alguien queda eliminado
     public void CheckDefeat()
     {
@@ -232,6 +238,7 @@ public class MatchManager : NetworkBehaviour
         if (ProgresoTercios.Instance != null) ProgresoTercios.Instance.Reiniciar();
         if (MisionBomba.Instance != null) MisionBomba.Instance.Reiniciar();
         if (ModoArcade.Instance != null) ModoArcade.Instance.Reiniciar();
+        if (ModoTwitch.Instance != null) ModoTwitch.Instance.Reiniciar();
         if (EstadisticasPartida.Instance != null) EstadisticasPartida.Instance.Reiniciar();
 
         // Todos vuelven a estar en pie y en su punto de aparicion

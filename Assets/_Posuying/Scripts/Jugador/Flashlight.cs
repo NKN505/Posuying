@@ -83,7 +83,8 @@ public class Flashlight : NetworkBehaviour
 
         if (netIsOn.Value)
         {
-            _battery -= drainPerSecond * Time.deltaTime;
+            // El apagon del chat no gasta: si no, al acabar no quedaria bateria para volver a encender
+            if (!ModoTwitch.Dura(EventoTwitch.Apagon)) _battery -= drainPerSecond * Time.deltaTime;
             if (_battery <= 0f)
             {
                 _battery = 0f;
@@ -133,7 +134,8 @@ public class Flashlight : NetworkBehaviour
     {
         if (spotLight == null) return;
 
-        if (!netIsOn.Value)
+        // Con el apagon del chat no se enciende ninguna; al acabar, cada una vuelve como estaba
+        if (!netIsOn.Value || ModoTwitch.Dura(EventoTwitch.Apagon))
         {
             spotLight.enabled = false;
             return;

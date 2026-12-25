@@ -39,6 +39,9 @@ public static class GameSettings
     private const string KeyVoiceVol = "opt_vol_voice";
     private const string KeyMic = "opt_mic";
     private const string KeyGore = "opt_gore";
+    private const string KeyTwitchCanal = "opt_twitch_canal";
+    private const string KeyTwitchTono = "opt_twitch_tono";
+    private const string KeyTwitchPuede = "opt_twitch_puede";
 
     // ---------- Valores disponibles ----------
     // Un unico control para los fotogramas: VSync y limite manual se excluyen
@@ -106,6 +109,22 @@ public static class GameSettings
     public static int Gore = 2;
     public static readonly string[] GoreNames = { "Desactivada", "Baja", "Alta" };
 
+    // Twitch: lo ultimo que se eligio en la sala (ver ModoTwitch). Solo cuenta el anfitrion.
+    public static string TwitchCanal = "";
+    public static int TwitchTono = 1;      // TonoTwitch: suave, normal o cruel
+    public static int TwitchPuede = 7;     // bits: votaciones, nombres y ordenes
+
+    public static bool TwitchDePrueba;     // las pruebas automaticas no tocan lo del jugador
+
+    public static void GuardarTwitch()
+    {
+        if (TwitchDePrueba) return;
+        PlayerPrefs.SetString(KeyTwitchCanal, TwitchCanal);
+        PlayerPrefs.SetInt(KeyTwitchTono, TwitchTono);
+        PlayerPrefs.SetInt(KeyTwitchPuede, TwitchPuede);
+        PlayerPrefs.Save();
+    }
+
     // Avisa a quien dependa de un ajuste (camara del jugador, contador de FPS...)
     public static event System.Action Changed;
 
@@ -153,6 +172,10 @@ public static class GameSettings
         VoiceVolume = PlayerPrefs.GetFloat(KeyVoiceVol, 1f);
         MicDevice = PlayerPrefs.GetString(KeyMic, "");
         Gore = Mathf.Clamp(PlayerPrefs.GetInt(KeyGore, 2), 0, 2);
+
+        TwitchCanal = PlayerPrefs.GetString(KeyTwitchCanal, "");
+        TwitchTono = Mathf.Clamp(PlayerPrefs.GetInt(KeyTwitchTono, 1), 0, 2);
+        TwitchPuede = PlayerPrefs.GetInt(KeyTwitchPuede, 7) & 7;
 
         _loaded = true;
     }

@@ -11,6 +11,7 @@ public class SlowEnemy : EnemyBehaviour
 
     protected override void Chase()
     {
+        agent.speed = GetSpeed() * FactorVelocidad;
         PedirDestino(player.position);
     }
 }

@@ -143,6 +143,14 @@ public class RitmoHordas
         if (Fase == FaseHorda.Calma) _hasta = Mathf.Max(_hasta, Time.time + calmaAlLlegar);
     }
 
+    /// <summary>Que venga ya la siguiente (lo pide el chat de Twitch). False si ya hay una en camino.</summary>
+    public bool Adelantar()
+    {
+        if (!_empezado || Fase == FaseHorda.Aviso || Fase == FaseHorda.Horda) return false;
+        Entrar(FaseHorda.Aviso, aviso);
+        return true;
+    }
+
     public void HaSalidoUno() => Pendientes = Mathf.Max(0, Pendientes - 1);
 
     /// <summary>Cuantos especiales vienen con esta horda: ninguno, uno o dos.</summary>

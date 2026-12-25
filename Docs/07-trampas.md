@@ -15,6 +15,8 @@ Fallos que ya costaron horas. Mira aquí antes de investigar.
 | Al irse el anfitrión, el Arcade se vuelve Historia o se regresa a la sala | El aviso `SessionMigrated` llega cuando los objetos ya han aparecido. Usa `OnlineSession.SigueLaPartida` |
 | Tras el cambio de anfitrión faltan inventarios y enemigos | La foto de la nube de Unity falla a veces. La buena es la que manda el anfitrión por la partida (`WorldRestorer`) |
 | Un fallo del cambio de anfitrión no sale en la prueba | Se simuló en local. Solo vale por internet, con `-pruebarelevo` |
+| El chat de Twitch dice que el canal no existe, y existe | Por WebSocket, Twitch solo atiende la primera orden de cada mensaje. `CAP`, `NICK` y `JOIN` van por separado |
+| Alguien se queda en «Entrando en la partida…», sin error, y ya no puede ni reintentarlo | Sin arreglar: hay que reiniciar el juego. Si el Relay no contesta a la petición de entrar, Unity Transport 2.7.3 espera sin límite. Pasó una vez, al volver a entrar tras un cambio de anfitrión |
 | Una partida nueva empieza con las vidas, las puertas o la derrota de la anterior | Las `NetworkVariable` de la escena conservan su valor al apagar la red. Ponlas a cero si no `SigueLaPartida` |
 
 ## Builds

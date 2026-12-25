@@ -39,6 +39,13 @@
 4. Ejecuta **Posuying › Arcade › Comprobar bloques**. Todo tiene que salir a cero, menos las balas que pasan: hasta un 5 % es normal, son objetos que no llegan a la rodilla.
 5. Pruébalo con `ModoArcade.semillaFija` puesta.
 
+## Añadir algo que pueda hacer el chat de Twitch
+
+1. Valor nuevo al final de `EventoTwitch` y su línea en `EventosTwitch.Todos`: nombre, orden y aviso, y los segundos si dura un rato.
+2. Si ocurre de golpe, su caso en `ModoTwitch.Aplicar`. Si a veces no tiene sentido (curar a quien está sano), también en `SePuede`.
+3. Si dura un rato, pregunta `ModoTwitch.Dura(EventoTwitch.X)` donde tenga efecto. Vale en todas las máquinas.
+4. Añade la orden a la lista de `Depuracion/PruebaTwitch.cs` y pásala con dos copias.
+
 ## Añadir una opción al menú
 
 1. Valor, clave de guardado y aplicación en `Ajustes/GameSettings.cs`.

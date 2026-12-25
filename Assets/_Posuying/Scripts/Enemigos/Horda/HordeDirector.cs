@@ -356,6 +356,16 @@ public class HordeDirector : MonoBehaviour
         _panicTimer = segundos + Random.Range(panicEverySeconds.x, panicEverySeconds.y);
     }
 
+    /// <summary>Se puede llamar a Adelantar: ahora mismo no hay una horda encima.</summary>
+    public bool PuedeAdelantarse => PorRachas ? ritmo.Fase == FaseHorda.Calma || ritmo.Fase == FaseHorda.Respiro : !IsPanicking;
+
+    /// <summary>Una horda ya, sin esperar a la siguiente (lo pide el chat de Twitch).</summary>
+    public void Adelantar()
+    {
+        if (PorRachas) ritmo.Adelantar();
+        else Forzar(20f);
+    }
+
     private void UpdatePanic()
     {
         if (IsPanicking) return;
@@ -546,6 +556,7 @@ public class HordeDirector : MonoBehaviour
         // La vida se fija DESPUES de Spawn (antes no existe la variable de red)
         if (!usarVidaDelPrefab)
             enemy.SetMaxHealth(enemyHealth);
+        ModoTwitch.Bautizar(enemy);
 
         _alive.Add(enemy);
         return enemy;
@@ -595,7 +606,8 @@ public class HordeDirector : MonoBehaviour
     // Recrea un enemigo tal y como estaba antes de cambiar de host
     // (con 'puesto', es un vigilante que sigue guardando ese sitio)
     public EnemyBehaviour RestoreEnemy(int prefabIndex, Vector3 position, float yaw,
-                                       float health, float maxHealth, Vector3? puesto = null)
+                                       float health, float maxHealth, Vector3? puesto = null,
+                                       string nombre = "")
     {
         // Un enemigo guardado sin vida no se recrea: volveria como inmortal
         if (health <= 0f) return null;
@@ -621,6 +633,8 @@ public class HordeDirector : MonoBehaviour
 
         enemy.SetMaxHealth(maxHealth);
         enemy.SetHealth(health);
+        enemy.PonerNombre(nombre);
+        ModoTwitch.Anotar(enemy);
 
         if (puesto != null) HacerVigilante(enemy, puesto.Value);
         else _alive.Add(enemy);

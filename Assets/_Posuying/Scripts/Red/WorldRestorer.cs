@@ -137,6 +137,7 @@ public class WorldRestorer : MonoBehaviour
             state.match.lives = MatchManager.Instance.Lives;
             if (EstadisticasPartida.Instance != null) state.match.segundosJugados = EstadisticasPartida.Instance.Segundos;
             if (ModoArcade.Instance != null) ModoArcade.Instance.Guardar(state.match);
+            if (ModoTwitch.Instance != null) ModoTwitch.Instance.Guardar(state.match);
             if (ProgresoTercios.Instance != null) state.match.tercio = ProgresoTercios.Instance.TercioAlcanzado;
             if (MisionBomba.Instance != null) MisionBomba.Instance.Guardar(state.match);
         }
@@ -199,7 +200,8 @@ public class WorldRestorer : MonoBehaviour
             health = enemy.GetHealth(),
             maxHealth = enemy.GetMaxHealth(),
             vigilante = puesto != null,
-            puesto = puesto ?? Vector3.zero
+            puesto = puesto ?? Vector3.zero,
+            nombre = enemy.Nombre
         });
     }
 
@@ -289,6 +291,7 @@ public class WorldRestorer : MonoBehaviour
 
         // Estaba entrando justo cuando se fue el anfitrion: todo lo que sabe es la foto
         if (ModoArcade.Instance != null) ModoArcade.Instance.Restaurar(_pending.match);
+        if (ModoTwitch.Instance != null) ModoTwitch.Instance.Restaurar(_pending.match);
         if (SalaEspera.Instance != null && _pending.match.enJuego) SalaEspera.Instance.EmpezarAhora();
         if (MatchManager.Instance != null) MatchManager.Instance.RestaurarVidas(_pending.match.lives);
         if (ProgresoTercios.Instance != null) ProgresoTercios.Instance.Restaurar(_pending.match.tercio);
@@ -304,7 +307,7 @@ public class WorldRestorer : MonoBehaviour
 
         foreach (var e in _pending.enemies)
             director.RestoreEnemy(e.prefabIndex, e.position, e.yaw, e.health, e.maxHealth,
-                                  e.vigilante ? e.puesto : (Vector3?)null);
+                                  e.vigilante ? e.puesto : (Vector3?)null, e.nombre);
     }
 
     private void RestorePickups()

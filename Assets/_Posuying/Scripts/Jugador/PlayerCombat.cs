@@ -264,7 +264,7 @@ public class PlayerCombat : MonoBehaviour
         if (Vista != null) Vista.OnMeleeHit(_tajo);
         ManoMachete.Clavar(_cam, true);
 
-        float dano = meleeDamage * (_conFuerza ? 1f : 0.5f);
+        float dano = meleeDamage * (_conFuerza ? 1f : 0.5f) * ModoTwitch.FactorDano;
 
         bool mata = objetivo.GetHealth() - dano <= 0f;
         FeedbackCombate.Impacto(punto, dano, mata);
