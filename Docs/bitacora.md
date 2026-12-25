@@ -13,6 +13,12 @@ Qué se ha hecho, cuándo y por qué. Lo más nuevo, arriba.
 **Pendiente:** lo que queda por hacer o probar.
 ```
 
+## 2026-12-25 · Revisión automática en GitHub
+
+**Nuevo:** en cada subida a `dev`, GitHub busca los fallos típicos de trabajar varios en Unity: archivos sin su `.meta`, conflictos a medias, claves publicadas por error, audio fuera de Git LFS o prefabs de red sin registrar. También compila el launcher. [Todo lo que mira](05-builds-y-pruebas.md#comprobaciones-automáticas-en-github).
+
+**Decidido:** no compilar el juego en la nube. Cada vez descargaría 4 GB de Git LFS, que tiene cuota, y habría que guardar allí una licencia de Unity. Hoy no compensa.
+
 ## 2026-12-25 · Edificios del Arcade
 
 | Antes | Después |

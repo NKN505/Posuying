@@ -40,6 +40,7 @@
 - La mecánica del poseído (un jugador impostor), sin empezar.
 - Compras en Steam, App Store y tienda propia. La base de cuentas y licencias ya está.
 - **A futuro:** integrar el juego con Twitch. Falta decidir qué haría.
+- **A futuro:** iconos propios (ventana, `.exe`, móvil y web) y quitar el «Made with Unity» del arranque.
 
 ## Limpieza pendiente
 

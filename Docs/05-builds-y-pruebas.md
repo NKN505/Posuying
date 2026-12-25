@@ -89,6 +89,27 @@ Posuying.exe -fotosbruma C:\fotos [-arcade]
 
 Fotos del menú, la sala y la partida, siempre desde los mismos sitios, para comparar un antes y un después (~1 min). Con `-arcade` usa siempre el mismo mapa y añade una foto de cada parcela. Acaba al aparecer `fin.txt`.
 
+## Comprobaciones automáticas en GitHub
+
+En cada subida a `dev` o `main`, y en cada pull request, GitHub repasa el proyecto en un par de minutos. El resultado sale en la pestaña **Actions**; si algo falla, avisa por correo a quien lo subió.
+
+| Qué busca | Qué evita |
+|---|---|
+| Archivos de `Assets` sin su `.meta`, o identificadores repetidos | Que a los demás se les rompan las referencias |
+| Conflictos de git a medias | Escenas que no abren y código que no compila |
+| Claves privadas y tokens (GitHub, Google, AWS…) | Publicarlos: el repositorio es público |
+| Audio, modelos e imágenes fuera de Git LFS | Que el repositorio engorde para siempre |
+| Prefabs de red sin registrar o con la raíz apagada | Enemigos y objetos invisibles para los invitados |
+| Ajustes gráficos con otro nombre en el launcher | Que dejen de hacer efecto |
+| Catálogo de scripts sin rehacer y enlaces rotos | Documentación vieja |
+| Que el launcher compile | Enterarse el día de publicarlo |
+
+Lo mismo en tu PC, antes de subir (8 s): `git add` de lo tuyo y `python .github/revisar.py`.
+
+**No compila el juego:** habría que descargar 4 GB de Git LFS cada vez, con cuota, y guardar allí una licencia de Unity. Las builds se hacen en el PC.
+
+Está en `.github/revisar.py` y `.github/workflows/revision.yml`.
+
 ## Qué probar según lo que toques
 
 | Cambio | Prueba mínima |

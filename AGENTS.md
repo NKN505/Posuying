@@ -47,5 +47,6 @@ El código, los comentarios y la interfaz están en español.
 
 - `main` es la rama estable, `dev` la de trabajo. Cada tarea, en una rama nueva desde `dev`.
 - Al unir una rama a `dev`, añade tu entrada arriba del todo en `Docs/bitacora.md` y ejecuta `python Docs/generar_pdf.py`.
+- Antes de subir: `python .github/revisar.py` (8 s, sobre lo que ya tenga `git add`). GitHub lo repite en cada subida a `dev`.
 - Audio, FBX, PNG, EXR, TIF y MP4 van por Git LFS, que tiene cuota: música en estéreo a 32 kHz y como mucho 90 s.
 - Tras compilar, Unity puede marcar como cambiados algunos `.meta` de `Assets/Wwise/API/Runtime/Plugins`. No los subas.

@@ -1,0 +1,50 @@
+# Repasa cada subida a dev o main y cada pull request. No abre Unity ni descarga los archivos
+# de Git LFS: tarda un par de minutos, es gratis y no gasta la cuota.
+# Que mira y que hacer si falla: Docs/05-builds-y-pruebas.md
+name: Revisión
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revision-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proyecto:
+    name: Proyecto
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          persist-credentials: false
+      - name: Repasar el proyecto
+        run: python3 .github/revisar.py
+      - name: Catálogo de scripts al día
+        if: always()
+        run: |
+          python3 Docs/generar_catalogo.py
+          git diff --exit-code --stat -- Docs/catalogo-scripts.md || {
+            echo "::error file=Docs/catalogo-scripts.md::Hay scripts nuevos o cambiados. Ejecuta: python Docs/generar_catalogo.py"; exit 1; }
+
+  launcher:
+    name: Launcher
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          persist-credentials: false
+      - name: Compilar el launcher
+        run: dotnet build Launcher/PosuyingLauncher.csproj -c Release
+      - name: Compilar el publicador
+        run: dotnet build Launcher/Publicador/Publicador.csproj -c Release
