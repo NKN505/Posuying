@@ -7,14 +7,18 @@ using UnityEngine.SceneManagement;
 // Bruma espesa y volumetrica, al estilo del primer Silent Hill: a unas decenas de
 // metros todo se pierde en un gris azulado y los enemigos salen de la nada.
 //
-//   - NIEBLA: la de Unity (RenderSettings), pero mucho mas densa que la de la
-//     escena, y que se abre y se cierra despacio. Va con el reloj de la partida,
-//     asi que todos los jugadores la ven igual de cerrada en cada momento.
-//   - VOLUMEN: encima, el paquete "URP Volumetric Fog" recorre el aire de cada
-//     pixel: la luz de linternas, farolas y la luna se ve EN la niebla (el haz de
-//     la linterna), con sus sombras.
-//   - CIELO: se tapa con el color de la bruma. La niebla de Unity no afecta al
-//     cielo, y sin esto los edificios lejanos se recortarian contra la luna.
+//   - CUANTA HAY: se abre y se cierra despacio. Va con el reloj de la partida, asi
+//     que todos los jugadores la ven igual de cerrada en cada momento.
+//   - VOLUMEN (BrumaVolumen.cs): recorre el aire de cada pixel. Bancos que se mueven,
+//     mas espesa a ras de suelo, y la luz de la luna, las linternas y los faroles se
+//     ve EN la bruma, con sus sombras. Por arriba asoman el cielo y la luna.
+//   - NIEBLA NORMAL: la de Unity (RenderSettings), un color liso que tapa segun la
+//     distancia. Es la unica en el navegador y en calidad "Sin volumen"; con volumen
+//     se queda solo para lo transparente (humo, sangre...).
+//     OJO: Unity solo mete en la build los sombreadores con niebla de los tipos que
+//     se le digan (Project Settings > Graphics > Fog Modes). Tiene que estar
+//     "Exponential Squared", que es la de aqui: sin ella, en la build las cosas salen
+//     SIN niebla contra un fondo gris liso, y en el editor se ve bien.
 //   - Lo que queda mas alla de la bruma no se dibuja (no se ve, y ahorra trabajo).
 //
 // El aspecto se ajusta en el asset Resources/Bruma/AjustesBruma; la calidad y la
@@ -39,13 +43,17 @@ public class Bruma : MonoBehaviour
         return (a - b).sqrMagnitude > v * v;
     }
 
+    /// <summary>Lo que se distingue un punto desde el otro: 1 = nitido, 0 = perdido en la bruma.</summary>
+    public static float Nitidez(Vector3 a, Vector3 b) => !Activa ? 1f :
+        1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.8f, Vector3.Distance(a, b) / _instancia._visibilidad));
+
     // Con niebla "exponencial al cuadrado" de densidad d, a 2.4 / d metros solo
     // llega el 0.3 % del color de las cosas: no se distinguen del fondo.
     private const float Corte = 2.4f;
 
     private AjustesBruma _ajustes;
     private bool _puesta;
-    private float _visibilidad = 40f;
+    private float _visibilidad = 40f, _lejos = 40f;
 
     // Lo que tenia la escena, para devolverlo si se apaga la bruma
     private bool _guardado;
@@ -70,14 +78,19 @@ public class Bruma : MonoBehaviour
     void Awake()
     {
         _ajustes = Resources.Load<AjustesBruma>("Bruma/AjustesBruma");
+        // En el navegador no se puede: alli, solo la niebla normal
+        if (_ajustes != null && Plataforma.HayBrumaVolumetrica) _volumen = new BrumaVolumen(_ajustes);
         // Cada escena trae su propia niebla: al cambiar se empieza de cero
         SceneManager.activeSceneChanged += AlCambiarDeEscena;
     }
 
+    void OnEnable() { RenderPipelineManager.beginCameraRendering += AntesDePintar; }
+    void OnDisable() { RenderPipelineManager.beginCameraRendering -= AntesDePintar; }
+
     void OnDestroy()
     {
         SceneManager.activeSceneChanged -= AlCambiarDeEscena;
-        if (_volumen != null && _volumen.profile != null) Destroy(_volumen.profile);
+        if (_volumen != null) _volumen.Soltar();
     }
 
     private void AlCambiarDeEscena(Scene antes, Scene ahora)
@@ -120,7 +133,7 @@ public class Bruma : MonoBehaviour
                           * GameSettings.FogVisibilityFactor;
         // En el menu (aun sin personaje) la bruma es mas cerrada: las calles se pierden
         // antes y el fondo gana misterio. Al entrar en partida hay un fundido a negro.
-        if (NetworkPlayer.LocalPlayer == null) visibilidad *= 0.62f;
+        if (NetworkPlayer.LocalPlayer == null) visibilidad *= _conVolumen ? 0.85f : 0.62f;
         // En el plato de la sala de espera manda el plato
         if (EnPlato) visibilidad = _platoVisibilidad;
         if (!EsNumero(visibilidad) || visibilidad < 1f)
@@ -218,12 +231,14 @@ public class Bruma : MonoBehaviour
     private static bool _avisoRelojRed;
 
     // ---------- Camaras: cielo tapado y distancia recortada ----------
+    // Con volumen el cielo lo pinta el propio volumen, asi que da igual lo que haya de fondo.
 
     private void PonerCamaras()
     {
         // Margen sobre la visibilidad mas larga posible, fijo, para que el corte no vaya y venga
         float lejos = _ajustes.visibilidadMaxima * GameSettings.FogVisibilityFactor * 1.15f;
         if (EnPlato) lejos = Mathf.Max(lejos, _platoVisibilidad * 1.2f);
+        _lejos = lejos;
 
         foreach (var camara in Camera.allCameras)
         {
@@ -237,7 +252,7 @@ public class Bruma : MonoBehaviour
                 _camaras[camara] = antes;
             }
 
-            if (_ajustes.taparCielo)
+            if (_ajustes.taparCielo || _conVolumen)
             {
                 camara.clearFlags = CameraClearFlags.SolidColor;
                 camara.backgroundColor = ColorActual;
@@ -271,92 +286,46 @@ public class Bruma : MonoBehaviour
             par.Key.farClipPlane = par.Value.lejos;
         }
         _camaras.Clear();
-        if (_volumen != null) _volumen.enabled = false;
+        _conVolumen = false;
     }
 
     // ---------- Volumen ----------
 
-    // El volumen lo pinta el paquete "URP Volumetric Fog" (com.cqf.urpvolumetricfog,
-    // de Cristian Qiu). Tiene su "Renderer Feature" en PC_Renderer y Mobile_Renderer
-    // y se maneja como cualquier efecto de postprocesado: con un Volume. Aqui se
-    // crea uno global por codigo y se le van pasando los valores.
-
-    private Volume _volumen;
-    private VolumetricFogVolumeComponent _niebla;
-    private float _siguienteRepaso;
+    private BrumaVolumen _volumen;
+    private bool _conVolumen;
+    private float _suelo;
 
     private void PrepararVolumen()
     {
-        // En navegador la libreria no funciona: solo la niebla normal
-        int calidad = Plataforma.HayBrumaVolumetrica ? Mathf.Clamp(GameSettings.FogQuality, 0, 3) : 0;
+        int calidad = Mathf.Clamp(GameSettings.FogQuality, 0, 3);
+        _conVolumen = calidad > 0 && _volumen != null && _volumen.Disponible;
+        if (!_conVolumen) return;
 
-        if (_niebla == null)
+        _volumen.Preparar(new BrumaVolumen.Momento
         {
-            var go = new GameObject("Volumen de bruma");
-            go.transform.SetParent(transform, false);
-            _volumen = go.AddComponent<Volume>();
-            _volumen.isGlobal = true;
-            _volumen.priority = 50f;
-            _volumen.profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            _niebla = _volumen.profile.Add<VolumetricFogVolumeComponent>(true);
-        }
-        _volumen.enabled = true;
-
-        _niebla.enabled.value = calidad > 0;
-        if (calidad == 0) return;
-
-        // Hasta donde se calcula: mas alla la niebla de fondo ya lo ha tapado todo
-        _niebla.distance.value = Mathf.Min(_visibilidad, 512f);
-        _niebla.density.value = _ajustes.densidadVolumen;
-        // Alto: el oscurecer con la distancia ya lo hace la niebla de fondo
-        _niebla.attenuationDistance.value = _visibilidad * 4f;
-
-        // La altura va con la camara: el mapa tiene desniveles y no hay un "suelo" unico.
-        // En el plato, desde su suelo: la luz de los focos se ve en el aire de toda la sala
-        Camera camara = Camera.main;
-        float y = camara != null ? camara.transform.position.y : 0f;
-        _niebla.baseHeight.value = EnPlato ? _platoSuelo - 0.5f : y + 2f;
-        _niebla.maximumHeight.value = EnPlato ? _platoSuelo + 7f : y + _ajustes.alturaVolumen;
-        _niebla.enableGround.value = false;
-
-        // La luna
-        _niebla.enableMainLightContribution.value = _ajustes.luzDeLuna > 0f;
-        _niebla.scattering.value = Mathf.Clamp01(_ajustes.luzDeLuna);
-        _niebla.anisotropy.value = 0.5f;
-
-        // Linternas, farolas, fogonazos
-        _niebla.enableAdditionalLightsContribution.value = true;
-
-        _niebla.maxSteps.value = calidad == 1 ? _ajustes.pasos.x : calidad == 2 ? _ajustes.pasos.y : _ajustes.pasos.z;
-        _niebla.blurIterations.value = calidad;
-
-        MarcarLuces();
+            visibilidad = _visibilidad,
+            alcance = Mathf.Min(_lejos, _visibilidad * 1.3f),
+            suelo = Suelo(),
+            color = ColorActual,
+            plato = EnPlato,
+            alturas = AspectoVisual.HayAlturas,
+            calidad = calidad,
+        });
     }
 
-    // El paquete solo tiene en cuenta las luces que llevan su componente
-    // VolumetricAdditionalLight. Se les pone por codigo (asi no hay que tocar
-    // prefabs ni la escena) y se repasa cada poco: aparecen linternas, fogonazos,
-    // luces de objetos soltados...
-    private void MarcarLuces()
+    // El suelo desde el que se cuenta la altura de la bruma: el que pisa quien mira. El mapa
+    // tiene desniveles y no hay uno unico. Se sigue despacio, para que saltar no la mueva.
+    private float Suelo()
     {
-        if (Time.unscaledTime < _siguienteRepaso) return;
-        _siguienteRepaso = Time.unscaledTime + 1f;
+        if (EnPlato) return _suelo = _platoSuelo;
+        Camera camara = Camera.main;
+        if (camara == null) return _suelo;
+        float y = camara.transform.position.y - 1.6f;
+        return _suelo = Mathf.Abs(y - _suelo) > 4f ? y : Mathf.Lerp(_suelo, y, 1f - Mathf.Exp(-Time.deltaTime));
+    }
 
-        foreach (var luz in FindObjectsByType<Light>(FindObjectsSortMode.None))
-        {
-            if (luz.type != LightType.Spot && luz.type != LightType.Point) continue;
-
-            var volumetrica = luz.GetComponent<VolumetricAdditionalLight>();
-            if (volumetrica == null) volumetrica = luz.gameObject.AddComponent<VolumetricAdditionalLight>();
-
-            bool foco = luz.type == LightType.Spot;
-            var ajuste = luz.GetComponent<AjusteLuzBruma>();
-            float propio = ajuste != null ? ajuste.dispersion : 1f;
-            volumetrica.Scattering = (foco ? _ajustes.brilloFocos : _ajustes.brilloPuntuales) * propio;
-            volumetrica.Anisotropy = _ajustes.concentracion;
-            // En un foco, radio alto: si no, mirando a lo largo del haz (tu propia
-            // linterna) el arranque de la luz quema la pantalla en blanco
-            volumetrica.Radius = foco ? 1f : 0.3f;
-        }
+    private void AntesDePintar(ScriptableRenderContext _, Camera camara)
+    {
+        if (_puesta && _conVolumen && _camaras.ContainsKey(camara)) _volumen.Pintar(camara);
     }
 }

@@ -15,6 +15,7 @@ using UnityEngine.Rendering.Universal;
 // varias veces y compara. En el editor no sale bien (se mezcla con sus ventanas):
 // hay que hacerlo en una build de desarrollo.
 //   -escala <n>   escala de render, para que mande la grafica y no el procesador
+//   -solo <texto> mide solo los casos que lo llevan en el nombre (p. ej. -solo bruma)
 //   -fotos        guarda ademas una imagen de cada caso junto al fichero
 public class MedirRendimiento : MonoBehaviour
 {
@@ -26,6 +27,7 @@ public class MedirRendimiento : MonoBehaviour
     private string _fichero;
     private float _escala = 1f;
     private bool _fotos;
+    private string _solo = "";
     private readonly List<Caso> _casos = new List<Caso>();
     private readonly FrameTiming[] _tiempo = new FrameTiming[1];
     private double _gpu, _cpu;
@@ -42,12 +44,17 @@ public class MedirRendimiento : MonoBehaviour
         var m = go.AddComponent<MedirRendimiento>();
         m._fichero = args[i + 1];
         m._fotos = Array.IndexOf(args, "-fotos") >= 0;
+        int s = Array.IndexOf(args, "-solo");
+        if (s >= 0 && s + 1 < args.Length) m._solo = args[s + 1];
         int e = Array.IndexOf(args, "-escala");
         if (e >= 0 && e + 1 < args.Length)
             float.TryParse(args[e + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out m._escala);
     }
 
-    private void Anadir(string nombre, Action<bool> poner) { _casos.Add(new Caso { nombre = nombre, poner = poner }); }
+    private void Anadir(string nombre, Action<bool> poner)
+    {
+        if (nombre.IndexOf(_solo, StringComparison.OrdinalIgnoreCase) >= 0) _casos.Add(new Caso { nombre = nombre, poner = poner });
+    }
 
     private IEnumerator Start()
     {
@@ -112,7 +119,8 @@ public class MedirRendimiento : MonoBehaviour
             float t = Time.unscaledTime - inicio;
             jugador.rotation = antes * Quaternion.Euler(0f, Mathf.Max(0f, t - Descarte) / Vuelta * 360f, 0f);
             FrameTimingManager.CaptureFrameTimings();
-            if (t > Descarte && FrameTimingManager.GetLatestTimings(1, _tiempo) > 0 && _tiempo[0].gpuFrameTime > 0)
+            if (t > Descarte && FrameTimingManager.GetLatestTimings(1, _tiempo) > 0 && _tiempo[0].gpuFrameTime > 0 &&
+                _tiempo[0].gpuFrameTime < 1000)     // de vez en cuando Unity da un numero disparatado
             {
                 _gpu += _tiempo[0].gpuFrameTime;
                 _cpu += _tiempo[0].cpuMainThreadFrameTime;
@@ -150,7 +158,10 @@ public class MedirRendimiento : MonoBehaviour
         }
 
         int calidad = GameSettings.FogQuality;
+        Anadir("sin bruma volumetrica", si => GameSettings.FogQuality = si ? 0 : calidad);
         Anadir("bruma en Baja", si => GameSettings.FogQuality = si ? 1 : calidad);
+        Anadir("bruma en Media", si => GameSettings.FogQuality = si ? 2 : calidad);
+        Anadir("bruma en Alta", si => GameSettings.FogQuality = si ? 3 : calidad);
 
         Light luna = null;
         foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))

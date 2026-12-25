@@ -28,6 +28,9 @@ public class AspectoVisual : MonoBehaviour
 
     private const float Techo = 200f, Fondo = -200f;
 
+    /// <summary>La textura de alturas del mapa actual esta lista (la usa tambien la bruma, para saber que esta bajo techo).</summary>
+    public static bool HayAlturas { get; private set; }
+
     private AjustesAspecto _ajustes;
     private AspectoPersonajes _personajes;
     private Texture2D _ruido, _lluvia;
@@ -54,6 +57,7 @@ public class AspectoVisual : MonoBehaviour
 
     void OnDestroy()
     {
+        HayAlturas = false;
         Shader.SetGlobalVector(IdA, Vector4.zero);
         if (_volumen != null && _volumen.profile != null) Destroy(_volumen.profile);
         if (_ruido != null) Destroy(_ruido);
@@ -65,6 +69,7 @@ public class AspectoVisual : MonoBehaviour
         bool toca = _ajustes.activo && System.Array.IndexOf(_ajustes.escenas, SceneManager.GetActiveScene().name) >= 0;
         if (toca && !_midiendo) Medir();
         bool superficies = toca && _hechoPara != null;
+        HayAlturas = superficies;
         // Los charcos son los pixeles del ruido por encima de este valor
         Shader.SetGlobalVector(IdA, superficies
             ? new Vector4(_ajustes.humedad, 1f - _ajustes.charcos, _ajustes.suciedad, _ajustes.chorretones) : Vector4.zero);

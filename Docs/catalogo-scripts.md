@@ -77,6 +77,7 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 
 | Script | Qué hace |
 |---|---|
+| [FotosBruma.cs](../Assets/_Posuying/Scripts/Depuracion/FotosBruma.cs) | Fotos de la bruma, siempre desde los mismos sitios, para comparar un antes y un despues. NO hace nada en una partida normal: solo con "-fotosbruma ". |
 | [MedirHorda.cs](../Assets/_Posuying/Scripts/Depuracion/MedirHorda.cs) | Cuanto cuesta la horda, con los enemigos vivos y atacando. NO hace nada en una partida normal: solo con "-medirhorda " (junto con -autohost). Con "-arcade" se mide en un mapa generado en vez de en Historia. |
 | [MedirRendimiento.cs](../Assets/_Posuying/Scripts/Depuracion/MedirRendimiento.cs) | Cuanto cuesta cada efecto, en milisegundos de grafica. NO hace nada en una partida normal: solo si el juego se arranca con "-medir " (junto con -autohost). |
 | [PruebaArcade.cs](../Assets/_Posuying/Scripts/Depuracion/PruebaArcade.cs) | Prueba automatica del Arcade con dos copias del juego. NO hace nada en una partida normal: solo con el argumento -pruebaarcade , junto a los de SondaPruebas |
@@ -163,6 +164,8 @@ Generado con `python Docs/generar_catalogo.py`: no lo edites a mano. El texto sa
 | [Bosque.cs](../Assets/_Posuying/Scripts/Entorno/Bosque.cs) | Pinar alrededor del mapa: que el mundo no se acabe en el borde jugable. |
 | [BosqueDatos.cs](../Assets/_Posuying/Scripts/Entorno/BosqueDatos.cs) | Datos del bosque que rodea el mapa: los genera el menu Posuying > Entorno > Generar bosque (Editor/GenerarBosque.cs) y los dibuja Bosque.cs al jugar. |
 | [Bruma.cs](../Assets/_Posuying/Scripts/Entorno/Bruma.cs) | Bruma espesa y volumetrica, al estilo del primer Silent Hill: a unas decenas de metros todo se pierde en un gris azulado y los enemigos salen de la nada. |
+| [BrumaVolumen.cs](../Assets/_Posuying/Scripts/Entorno/BrumaVolumen.cs) | La bruma volumetrica: el pase que recorre el aire de cada pixel (el sombreador es Resources/Bruma/BrumaVolumen). La maneja Bruma.cs, que decide cuanta hay y de que color. |
+| [RuidoBruma.cs](../Assets/_Posuying/Scripts/Entorno/RuidoBruma.cs) | La forma de los bancos de bruma: un cubo de ruido que se repite sin costuras en las tres direcciones. R: manchas anchas; G: jirones finos. Se calcula al arrancar (unas centesimas de segundo), asi no hace falta guardar otro archivo en el proyecto. |
 
 ## Scripts/Gore
 

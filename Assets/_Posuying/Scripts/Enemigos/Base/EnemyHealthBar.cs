@@ -46,15 +46,16 @@ public class EnemyHealthBar : MonoBehaviour
         Transform cam = ActiveCamera();
         if (cam == null) return;
 
-        // Perdido en la bruma: la barra no puede delatar a un enemigo que no se ve
-        bool tapada = Bruma.Tapa(transform.position, cam.position);
+        // Se deshace en la bruma con el enemigo: la barra no puede delatar a uno que no se ve
+        float nitidez = Bruma.Nitidez(transform.position, cam.position);
+        bool tapada = nitidez < 0.02f;
         if (fillBar != null) fillBar.enabled = !tapada;
         if (background != null) background.enabled = !tapada;
         if (tapada) return;
 
         FaceCamera(cam);
 
-        if (background != null) background.color = EstiloHud.FondoBarra;
+        if (background != null) background.color = Aclarar(EstiloHud.FondoBarra, nitidez);
         if (fillBar == null) return;
 
         EnsureFullWidth();
@@ -66,7 +67,7 @@ public class EnemyHealthBar : MonoBehaviour
         Vector2 size = fillBar.rectTransform.sizeDelta;
         size.x = _fullWidth * ratio;
         fillBar.rectTransform.sizeDelta = size;
-        fillBar.color = RojoVida;
+        fillBar.color = Aclarar(RojoVida, nitidez);
 
         // Centrar va DESPUES de cambiar la anchura, y cada frame en vez de una
         // sola vez al arrancar: hacerlo en Start dependia de cuando se activaba
@@ -136,6 +137,12 @@ public class EnemyHealthBar : MonoBehaviour
     private static bool IsUsable(Camera cam)
     {
         return cam != null && cam.enabled && cam.gameObject.activeInHierarchy;
+    }
+
+    private static Color Aclarar(Color color, float cuanto)
+    {
+        color.a *= cuanto;
+        return color;
     }
 
     private void EnsureFullWidth()

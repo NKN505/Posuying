@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 // Camara de la escena que se usa solo antes de conectarse (menu de Host/Cliente).
 // En cuanto aparece nuestro jugador en red, se apaga para no estorbar a su camara.
@@ -15,6 +16,8 @@ public class MenuCamera : MonoBehaviour
         _listener = GetComponent<AudioListener>();
         // El fondo vivo del menu: recorre el mapa mientras esta camara esta encendida
         if (GetComponent<FondoMenu>() == null) gameObject.AddComponent<FondoMenu>();
+        // Con el mismo posprocesado que en partida (tonos, vineta, grano): si no, el fondo sale lavado
+        _cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
     }
 
     // En Start y no en Awake: el motor de Wwise se inicia en el Awake de
